@@ -1,24 +1,139 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+import { ActionPlanPanel } from "@/components/eco/ActionPlanPanel";
+import { AppShell } from "@/components/eco/AppShell";
+import { MetricDeviationCard } from "@/components/eco/MetricDeviationCard";
+import { StatusHero } from "@/components/eco/StatusHero";
+import { WhyPanel } from "@/components/eco/WhyPanel";
+import { levelChip } from "@/components/eco/status";
+import { Button } from "@/components/ui/button";
+import { useEco } from "@/lib/eco/provider";
+
+const TITLE = "EcoVitals — Your personal health baseline & early-warning system";
+const DESCRIPTION =
+  "EcoVitals learns your personal health baseline, detects meaningful changes, explains what changed and suggests safe next steps.";
+
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: TITLE },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+const LOOP = [
+  { step: "Baseline", detail: "Learn what is normal for you" },
+  { step: "Change detection", detail: "Compare recent days with that baseline" },
+  { step: "Explanation", detail: "Show what changed and what we can't know" },
+  { step: "Action", detail: "Safe, non-diagnostic next steps" },
+  { step: "Recheck", detail: "Watch the pattern return or persist" },
+];
+
 function Index() {
+  const { pattern, baseline, timeline, hydrated } = useEco();
+  const [whyOpen, setWhyOpen] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
+    <AppShell
+      title="How am I doing compared with my normal pattern?"
+      subtitle="EcoVitals answers that first — not with raw numbers, but by comparing your recent days with your own historical baseline."
     >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+      {!hydrated ? (
+        <div className="surface-card h-56 animate-pulse" aria-hidden />
+      ) : (
+        <div className="space-y-10">
+          <StatusHero
+            pattern={pattern}
+            baseline={baseline}
+            onWhy={() => setWhyOpen(true)}
+            onActions={() => setActionsOpen(true)}
+          />
+
+          <section aria-label="Recent versus baseline">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-bold">Recent vs your baseline</h2>
+                <p className="text-sm text-muted-foreground">
+                  Last {baseline.recentWindowDays} logged days against the{" "}
+                  {baseline.baselineWindowDays} days before them.
+                </p>
+              </div>
+              <Button variant="ghost" asChild>
+                <Link to="/vitals">Log or view vitals</Link>
+              </Button>
+            </div>
+            {pattern.changes.length === 0 ? (
+              <p className="surface-card p-6 text-muted-foreground">
+                No measurements yet. Add data on the Vitals page, or start Demo
+                Mode above.
+              </p>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {pattern.changes.map((change) => (
+                  <MetricDeviationCard key={change.key} change={change} />
+                ))}
+              </div>
+            )}
+          </section>
+
+          {actionsOpen || pattern.status === "important" ? (
+            <section aria-label="Next steps">
+              <h2 className="mb-4 text-xl font-bold">What you can do next</h2>
+              <ActionPlanPanel pattern={pattern} />
+            </section>
+          ) : null}
+
+          <section aria-label="Recent days">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+              <h2 className="text-xl font-bold">Last few days</h2>
+              <Button variant="ghost" asChild>
+                <Link to="/timeline">Full timeline</Link>
+              </Button>
+            </div>
+            <ol className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              {timeline.slice(-5).map((point) => (
+                <li key={point.date} className="surface-card p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    {new Date(`${point.date}T12:00:00Z`).toLocaleDateString(undefined, {
+                      weekday: "short",
+                      day: "numeric",
+                      month: "short",
+                    })}
+                  </p>
+                  <p
+                    className={`mt-2 inline-block rounded-full px-2 py-1 text-xs font-bold ${levelChip[point.level]}`}
+                  >
+                    {point.label}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section aria-label="How EcoVitals works" className="surface-card p-6">
+            <h2 className="text-xl font-bold">The EcoVitals loop</h2>
+            <ol className="mt-4 grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
+              {LOOP.map((item, i) => (
+                <li key={item.step}>
+                  <span className="brand-gradient-bg grid size-8 place-items-center rounded-lg font-display text-sm font-bold text-primary-foreground">
+                    {i + 1}
+                  </span>
+                  <p className="mt-2 font-display font-bold">{item.step}</p>
+                  <p className="text-sm text-muted-foreground">{item.detail}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+      )}
+
+      <WhyPanel open={whyOpen} onOpenChange={setWhyOpen} pattern={pattern} />
+    </AppShell>
   );
 }
