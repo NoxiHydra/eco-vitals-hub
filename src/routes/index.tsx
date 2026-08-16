@@ -98,7 +98,7 @@ function Index() {
             </div>
             <ol className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
               {timeline.slice(-5).map((point) => (
-                <li key={point.date} className="surface-card p-4">
+                <li key={point.date} className="surface-card p-4 transition-shadow hover:shadow-lift">
                   <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     {new Date(`${point.date}T12:00:00Z`).toLocaleDateString(undefined, {
                       weekday: "short",
@@ -120,8 +120,8 @@ function Index() {
             <h2 className="text-xl font-bold">The EcoVitals loop</h2>
             <ol className="mt-4 grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
               {LOOP.map((item, i) => (
-                <li key={item.step}>
-                  <span className="brand-gradient-bg grid size-8 place-items-center rounded-lg font-display text-sm font-bold text-primary-foreground">
+                <li key={item.step} className="group">
+                  <span className="brand-gradient-bg grid size-8 place-items-center rounded-lg font-display text-sm font-bold text-primary-foreground shadow-soft transition-transform group-hover:scale-110">
                     {i + 1}
                   </span>
                   <p className="mt-2 font-display font-bold">{item.step}</p>

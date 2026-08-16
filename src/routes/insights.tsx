@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { TrendingDown, TrendingUp, Minus } from "lucide-react";
 import { useState } from "react";
 
 import { ActionPlanPanel } from "@/components/eco/ActionPlanPanel";
@@ -9,6 +10,7 @@ import { WhyPanel } from "@/components/eco/WhyPanel";
 import { statusStyles } from "@/components/eco/status";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { buildInsights, type InsightObservation } from "@/lib/eco/patterns";
 import { useEco } from "@/lib/eco/provider";
 import { METRICS, METRIC_KEYS, type MetricKey } from "@/lib/eco/types";
 
@@ -28,11 +30,24 @@ export const Route = createFileRoute("/insights")({
   component: InsightsPage,
 });
 
+const OBSERVATION_ICON = {
+  significant: TrendingDown,
+  mild: TrendingUp,
+  stable: Minus,
+} as const;
+
+const OBSERVATION_STYLE: Record<InsightObservation["level"], string> = {
+  significant: "border-status-important/30 bg-status-important-soft/40",
+  mild: "border-status-change/30 bg-status-change-soft/40",
+  stable: "border-border bg-card/50",
+};
+
 function InsightsPage() {
   const { pattern, baseline, records } = useEco();
   const [metric, setMetric] = useState<MetricKey>("sleepHours");
   const [whyOpen, setWhyOpen] = useState(false);
   const s = statusStyles[pattern.status];
+  const observations = buildInsights(records, baseline, pattern);
 
   return (
     <AppShell
@@ -69,7 +84,7 @@ function InsightsPage() {
               </p>
               <div className="mt-2 h-2 rounded-full bg-muted">
                 <div
-                  className="h-2 rounded-full bg-primary"
+                  className="h-2 rounded-full bg-primary transition-all"
                   style={{ width: `${Math.max(3, pattern.strength)}%` }}
                 />
               </div>
@@ -91,6 +106,36 @@ function InsightsPage() {
           <div className="mt-6">
             <Button onClick={() => setWhyOpen(true)}>Why? Show the breakdown</Button>
           </div>
+        </section>
+
+        <section aria-label="Observations">
+          <h2 className="mb-4 text-xl font-bold">What EcoVitals noticed</h2>
+          {observations.length === 0 ? (
+            <p className="surface-card p-6 text-muted-foreground">
+              Not enough history yet. Log data on the Vitals page or start Demo Mode.
+            </p>
+          ) : (
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {observations.map((obs) => {
+                const Icon = OBSERVATION_ICON[obs.level];
+                return (
+                  <li
+                    key={obs.key}
+                    className={`rounded-xl border p-4 transition-shadow hover:shadow-soft ${OBSERVATION_STYLE[obs.level]}`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <Icon
+                        className={`size-4 ${obs.level === "significant" ? "text-status-important" : obs.level === "mild" ? "text-status-change" : "text-muted-foreground"}`}
+                        aria-hidden
+                      />
+                      <h3 className="font-display text-sm font-bold">{obs.label}</h3>
+                    </div>
+                    <p className="mt-2 text-sm text-muted-foreground">{obs.text}</p>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </section>
 
         <section aria-label="Baseline and deviations">

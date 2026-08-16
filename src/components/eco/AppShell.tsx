@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Activity, Brain, CalendarClock, HeartPulse, Home, Siren } from "lucide-react";
+import { Activity, Brain, CalendarClock, HeartPulse, Hop as Home, Siren } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { DemoModeBar } from "./DemoModeBar";
@@ -24,10 +24,10 @@ export function AppShell({
 }) {
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
           <Link to="/" className="flex items-center gap-2.5">
-            <span className="brand-gradient-bg grid size-9 place-items-center rounded-xl text-primary-foreground">
+            <span className="brand-gradient-bg grid size-9 place-items-center rounded-xl text-primary-foreground shadow-soft">
               <HeartPulse className="size-5" aria-hidden />
             </span>
             <span className="font-display text-xl font-bold tracking-tight">
@@ -45,7 +45,7 @@ export function AppShell({
                     className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
                     activeProps={{
                       className:
-                        "flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground",
+                        "flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground shadow-soft",
                     }}
                   >
                     <Icon className="size-4" aria-hidden />
@@ -62,7 +62,7 @@ export function AppShell({
 
       <main className="mx-auto max-w-6xl px-4 pb-20 pt-8 sm:px-6">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold sm:text-4xl">{title}</h1>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
           {subtitle ? (
             <p className="mt-2 max-w-2xl text-muted-foreground">{subtitle}</p>
           ) : null}

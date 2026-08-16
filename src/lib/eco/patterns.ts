@@ -147,6 +147,63 @@ export function detectPattern(
   };
 }
 
+export interface InsightObservation {
+  key: MetricKey;
+  label: string;
+  text: string;
+  level: ChangeLevel | "stable";
+}
+
+export function buildInsights(
+  records: DailyRecord[],
+  baseline: BaselineResult,
+  pattern: PatternResult,
+): InsightObservation[] {
+  const observations: InsightObservation[] = [];
+
+  for (const change of pattern.changes) {
+    const m = change.baselineDetail;
+    const meta = METRICS[change.key];
+    const dev = m.deviationPct;
+    const absDev = Math.abs(dev);
+
+    if (change.level === "normal" || absDev < 5) {
+      observations.push({
+        key: change.key,
+        label: meta.label,
+        level: "stable",
+        text: `${meta.label} has remained stable near your baseline of ${m.baseline.toFixed(meta.decimals)} ${meta.unit}.`,
+      });
+      continue;
+    }
+
+    const direction = dev < 0 ? "below" : "above";
+    const verb = change.direction === "down" ? "decreased" : "increased";
+    const duration = pattern.durationDays;
+    const durationText =
+      duration >= 2
+        ? ` for the last ${duration} days`
+        : " over the recent window";
+
+    observations.push({
+      key: change.key,
+      label: meta.label,
+      level: change.level,
+      text:
+        change.level === "significant"
+          ? `${meta.label} has ${verb} by ${absDev.toFixed(0)}% from your baseline (${m.baseline.toFixed(meta.decimals)} → ${m.recent.toFixed(meta.decimals)} ${meta.unit})${durationText}. This is a significant change worth monitoring.`
+          : `${meta.label} is ${absDev.toFixed(0)}% ${direction} your baseline of ${m.baseline.toFixed(meta.decimals)} ${meta.unit}.`,
+    });
+  }
+
+  observations.sort((a, b) => {
+    const order = { significant: 0, mild: 1, stable: 2 };
+    return order[a.level] - order[b.level];
+  });
+
+  return observations;
+}
+
 /** Per-day label used by the Timeline view. */
 export interface TimelinePoint {
   date: string;

@@ -20,6 +20,13 @@ export const Route = createFileRoute("/timeline")({
   component: TimelinePage,
 });
 
+const DOT_COLOR: Record<string, string> = {
+  significant: "bg-status-important",
+  mild: "bg-status-change",
+  recovering: "bg-primary",
+  normal: "bg-status-normal",
+};
+
 function TimelinePage() {
   const { timeline, demoMode } = useEco();
 
@@ -33,24 +40,21 @@ function TimelinePage() {
           No days logged yet. Add measurements on the Vitals page or start Demo Mode.
         </p>
       ) : (
-        <ol className="relative space-y-3 border-l border-border pl-6">
-          {[...timeline].reverse().map((point) => {
+        <ol className="relative space-y-3 border-l-2 border-border/60 pl-6">
+          {[...timeline].reverse().map((point, i) => {
             const date = new Date(`${point.date}T12:00:00Z`);
+            const isLatest = i === 0;
             return (
               <li key={point.date} className="relative">
                 <span
-                  className={`absolute -left-[1.9rem] top-5 size-3 rounded-full ring-4 ring-background ${
-                    point.level === "significant"
-                      ? "bg-status-important"
-                      : point.level === "mild"
-                        ? "bg-status-change"
-                        : point.level === "recovering"
-                          ? "bg-primary"
-                          : "bg-status-normal"
-                  }`}
+                  className={`absolute -left-[1.85rem] top-5 size-3.5 rounded-full ring-4 ring-background transition-transform ${DOT_COLOR[point.level] ?? "bg-muted-foreground"} ${isLatest ? "scale-125" : ""}`}
                   aria-hidden
                 />
-                <div className="surface-card flex flex-wrap items-center gap-3 p-4">
+                <div
+                  className={`surface-card flex flex-wrap items-center gap-3 p-4 transition-shadow hover:shadow-lift ${
+                    isLatest ? "ring-1 ring-primary/30" : ""
+                  }`}
+                >
                   <div className="min-w-28">
                     <p className="font-display font-bold uppercase">
                       {date.toLocaleDateString(undefined, { weekday: "short" })}
