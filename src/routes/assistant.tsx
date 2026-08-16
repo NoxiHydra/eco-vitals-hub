@@ -5,6 +5,7 @@ import { Send } from "lucide-react";
 import { useState } from "react";
 
 import { AppShell } from "@/components/eco/AppShell";
+import { RichText } from "@/components/eco/RichText";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { buildAiContext } from "@/lib/eco/aiContext";
@@ -96,13 +97,13 @@ function AssistantPage() {
             {messages.map((m, i) => (
               <li
                 key={i}
-                className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
+                className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                   m.role === "user"
                     ? "ml-auto bg-primary text-primary-foreground"
                     : "bg-secondary text-secondary-foreground"
                 }`}
               >
-                {m.content}
+                <RichText text={m.content} />
               </li>
             ))}
             {mutation.isPending ? (
