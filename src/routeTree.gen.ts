@@ -10,33 +10,91 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AssistantRouteImport } from './routes/assistant'
+import { Route as InsightsRouteImport } from './routes/insights'
+import { Route as SmartAidRouteImport } from './routes/smart-aid'
+import { Route as TimelineRouteImport } from './routes/timeline'
+import { Route as VitalsRouteImport } from './routes/vitals'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AssistantRoute = AssistantRouteImport.update({
+  id: '/assistant',
+  path: '/assistant',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InsightsRoute = InsightsRouteImport.update({
+  id: '/insights',
+  path: '/insights',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SmartAidRoute = SmartAidRouteImport.update({
+  id: '/smart-aid',
+  path: '/smart-aid',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TimelineRoute = TimelineRouteImport.update({
+  id: '/timeline',
+  path: '/timeline',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VitalsRoute = VitalsRouteImport.update({
+  id: '/vitals',
+  path: '/vitals',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/assistant': typeof AssistantRoute
+  '/insights': typeof InsightsRoute
+  '/smart-aid': typeof SmartAidRoute
+  '/timeline': typeof TimelineRoute
+  '/vitals': typeof VitalsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/assistant': typeof AssistantRoute
+  '/insights': typeof InsightsRoute
+  '/smart-aid': typeof SmartAidRoute
+  '/timeline': typeof TimelineRoute
+  '/vitals': typeof VitalsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/assistant': typeof AssistantRoute
+  '/insights': typeof InsightsRoute
+  '/smart-aid': typeof SmartAidRoute
+  '/timeline': typeof TimelineRoute
+  '/vitals': typeof VitalsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    '/' | '/assistant' | '/insights' | '/smart-aid' | '/timeline' | '/vitals'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/assistant' | '/insights' | '/smart-aid' | '/timeline' | '/vitals'
+  id:
+    | '__root__'
+    | '/'
+    | '/assistant'
+    | '/insights'
+    | '/smart-aid'
+    | '/timeline'
+    | '/vitals'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AssistantRoute: typeof AssistantRoute
+  InsightsRoute: typeof InsightsRoute
+  SmartAidRoute: typeof SmartAidRoute
+  TimelineRoute: typeof TimelineRoute
+  VitalsRoute: typeof VitalsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +106,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/assistant': {
+      id: '/assistant'
+      path: '/assistant'
+      fullPath: '/assistant'
+      preLoaderRoute: typeof AssistantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/insights': {
+      id: '/insights'
+      path: '/insights'
+      fullPath: '/insights'
+      preLoaderRoute: typeof InsightsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/smart-aid': {
+      id: '/smart-aid'
+      path: '/smart-aid'
+      fullPath: '/smart-aid'
+      preLoaderRoute: typeof SmartAidRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/timeline': {
+      id: '/timeline'
+      path: '/timeline'
+      fullPath: '/timeline'
+      preLoaderRoute: typeof TimelineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vitals': {
+      id: '/vitals'
+      path: '/vitals'
+      fullPath: '/vitals'
+      preLoaderRoute: typeof VitalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AssistantRoute: AssistantRoute,
+  InsightsRoute: InsightsRoute,
+  SmartAidRoute: SmartAidRoute,
+  TimelineRoute: TimelineRoute,
+  VitalsRoute: VitalsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
