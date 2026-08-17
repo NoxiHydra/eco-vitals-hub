@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Activity, Brain, CalendarClock, HeartPulse, Hop as Home, Siren } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { ThemeToggle } from "./ThemeToggle";
 import { DemoModeBar } from "./DemoModeBar";
 import { HubBackdrop } from "./HubBackdrop";
 
@@ -57,6 +58,9 @@ export function AppShell({
               ))}
             </ul>
           </nav>
+          <div className="flex items-center gap-2 lg:ml-auto">
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 

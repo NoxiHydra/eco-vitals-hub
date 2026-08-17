@@ -127,53 +127,54 @@
 }
 
 .dark {
-  --background: oklch(0.156 0.055 293);
-  --foreground: oklch(0.94 0.03 300);
-  --card: oklch(0.24 0.075 293);
-  --card-foreground: oklch(0.94 0.03 300);
-  --popover: oklch(0.24 0.075 293);
-  --popover-foreground: oklch(0.94 0.03 300);
-  --primary: oklch(0.72 0.16 293);
-  --primary-foreground: oklch(0.156 0.055 293);
-  --secondary: oklch(0.29 0.07 293);
-  --secondary-foreground: oklch(0.94 0.03 300);
-  --muted: oklch(0.29 0.07 293);
-  --muted-foreground: oklch(0.72 0.16 293);
-  --accent: oklch(0.31 0.08 293);
-  --accent-foreground: oklch(0.94 0.03 300);
+  /* Deep luminous violet night theme — not flat black */
+  --background: oklch(0.18 0.035 285);
+  --foreground: oklch(0.95 0.02 300);
+  --card: oklch(0.24 0.045 285);
+  --card-foreground: oklch(0.95 0.02 300);
+  --popover: oklch(0.26 0.05 285);
+  --popover-foreground: oklch(0.95 0.02 300);
+  --primary: oklch(0.74 0.17 293);
+  --primary-foreground: oklch(0.16 0.04 285);
+  --secondary: oklch(0.3 0.055 285);
+  --secondary-foreground: oklch(0.92 0.03 300);
+  --muted: oklch(0.27 0.045 285);
+  --muted-foreground: oklch(0.74 0.05 295);
+  --accent: oklch(0.32 0.075 290);
+  --accent-foreground: oklch(0.95 0.02 300);
   --destructive: oklch(0.7 0.19 22);
   --destructive-foreground: oklch(0.98 0.01 300);
-  --border: oklch(0.72 0.16 293 / 22%);
-  --input: oklch(0.72 0.16 293 / 28%);
-  --ring: oklch(0.72 0.16 293);
-  --chart-1: oklch(0.72 0.16 293);
-  --chart-2: oklch(0.81 0.1 293);
-  --chart-3: oklch(0.66 0.2 293);
-  --chart-4: oklch(0.769 0.188 70.08);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.24 0.075 293);
-  --sidebar-foreground: oklch(0.94 0.03 300);
-  --sidebar-primary: oklch(0.72 0.16 293);
-  --sidebar-primary-foreground: oklch(0.156 0.055 293);
-  --sidebar-accent: oklch(0.31 0.08 293);
-  --sidebar-accent-foreground: oklch(0.94 0.03 300);
-  --sidebar-border: oklch(0.72 0.16 293 / 22%);
-  --sidebar-ring: oklch(0.72 0.16 293);
+  --border: oklch(0.36 0.06 290 / 45%);
+  --input: oklch(0.36 0.06 290 / 55%);
+  --ring: oklch(0.74 0.17 293);
+  --chart-1: oklch(0.74 0.17 293);
+  --chart-2: oklch(0.82 0.11 293);
+  --chart-3: oklch(0.7 0.18 293);
+  --chart-4: oklch(0.78 0.16 70);
+  --chart-5: oklch(0.66 0.22 16);
+  --sidebar: oklch(0.22 0.04 285);
+  --sidebar-foreground: oklch(0.95 0.02 300);
+  --sidebar-primary: oklch(0.74 0.17 293);
+  --sidebar-primary-foreground: oklch(0.16 0.04 285);
+  --sidebar-accent: oklch(0.32 0.075 290);
+  --sidebar-accent-foreground: oklch(0.95 0.02 300);
+  --sidebar-border: oklch(0.36 0.06 290 / 45%);
+  --sidebar-ring: oklch(0.74 0.17 293);
 
-  --status-normal: oklch(0.72 0.16 155);
-  --status-normal-soft: oklch(0.35 0.09 155);
-  --status-change: oklch(0.8 0.15 75);
-  --status-change-soft: oklch(0.36 0.09 75);
-  --status-important: oklch(0.72 0.19 20);
-  --status-important-soft: oklch(0.36 0.1 20);
+  --status-normal: oklch(0.74 0.16 155);
+  --status-normal-soft: oklch(0.32 0.08 155 / 50%);
+  --status-change: oklch(0.82 0.15 75);
+  --status-change-soft: oklch(0.34 0.09 75 / 50%);
+  --status-important: oklch(0.74 0.19 20);
+  --status-important-soft: oklch(0.34 0.1 20 / 50%);
   --gradient-brand: linear-gradient(135deg, #a78bfa, #c4b5fd);
-  --gradient-surface: linear-gradient(160deg, oklch(0.25 0.075 293), oklch(0.21 0.065 293));
-  --shadow-soft: 0 0 20px rgb(124 58 237 / 0.25);
-  --shadow-lift: 0 0 45px rgb(167 139 250 / 0.4);
-  --blob-1: rgb(91 33 182 / 0.35);
-  --blob-2: rgb(109 40 217 / 0.28);
-  --blob-3: rgb(167 139 250 / 0.15);
-  --doodle-opacity: 0.22;
+  --gradient-surface: linear-gradient(160deg, oklch(0.26 0.05 286), oklch(0.21 0.04 284));
+  --shadow-soft: 0 6px 28px rgb(124 58 237 / 0.28);
+  --shadow-lift: 0 14px 48px rgb(167 139 250 / 0.38);
+  --blob-1: rgb(124 58 237 / 0.32);
+  --blob-2: rgb(139 92 246 / 0.24);
+  --blob-3: rgb(167 139 250 / 0.14);
+  --doodle-opacity: 0.2;
 }
 
 @layer base {
@@ -185,6 +186,20 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-body);
+  }
+
+  .dark body {
+    background-image: radial-gradient(
+      circle at 18% 12%,
+      oklch(0.26 0.07 290 / 0.5),
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 82% 88%,
+      oklch(0.24 0.06 296 / 0.4),
+      transparent 45%
+    );
+    background-attachment: fixed;
   }
 
   h1,
