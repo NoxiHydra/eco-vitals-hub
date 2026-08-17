@@ -30,15 +30,17 @@ export const Route = createFileRoute("/insights")({
   component: InsightsPage,
 });
 
-const OBSERVATION_ICON = {
+const OBSERVATION_ICON: Record<InsightObservation["level"], typeof Minus> = {
   significant: TrendingDown,
   mild: TrendingUp,
+  normal: Minus,
   stable: Minus,
-} as const;
+};
 
 const OBSERVATION_STYLE: Record<InsightObservation["level"], string> = {
   significant: "border-status-important/30 bg-status-important-soft/40",
   mild: "border-status-change/30 bg-status-change-soft/40",
+  normal: "border-border bg-card/50",
   stable: "border-border bg-card/50",
 };
 
