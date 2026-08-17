@@ -98,7 +98,7 @@ function Index() {
             </div>
             <ol className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
               {timeline.slice(-5).map((point) => (
-                <li key={point.date} className="surface-card p-4 transition-shadow hover:shadow-lift">
+                <li key={point.date} className="hub-card eco-fade-up p-4">
                   <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     {new Date(`${point.date}T12:00:00Z`).toLocaleDateString(undefined, {
                       weekday: "short",

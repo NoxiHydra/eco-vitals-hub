@@ -3,6 +3,7 @@ import { Activity, Brain, CalendarClock, HeartPulse, Hop as Home, Siren } from "
 import type { ReactNode } from "react";
 
 import { DemoModeBar } from "./DemoModeBar";
+import { HubBackdrop } from "./HubBackdrop";
 
 const NAV = [
   { to: "/", label: "Home", icon: Home },
@@ -23,29 +24,30 @@ export function AppShell({
   children: ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+    <div className="relative min-h-screen overflow-x-hidden bg-background">
+      <HubBackdrop />
+      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/90 backdrop-blur-[18px]">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
           <Link to="/" className="flex items-center gap-2.5">
-            <span className="brand-gradient-bg grid size-9 place-items-center rounded-xl text-primary-foreground shadow-soft">
+            <span className="brand-gradient-bg grid size-9 place-items-center rounded-full text-primary-foreground shadow-soft">
               <HeartPulse className="size-5" aria-hidden />
             </span>
-            <span className="font-display text-xl font-bold tracking-tight">
-              Eco<span className="brand-gradient-text">Vitals</span>
+            <span className="font-display text-[1.45rem] font-bold tracking-tight text-primary">
+              EcoVitals
             </span>
           </Link>
 
           <nav aria-label="Main" className="-mx-1 overflow-x-auto">
-            <ul className="flex items-center gap-1 px-1">
+            <ul className="flex items-center gap-1.5 px-1">
               {NAV.map(({ to, label, icon: Icon }) => (
                 <li key={to}>
                   <Link
                     to={to}
                     activeOptions={{ exact: to === "/" }}
-                    className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+                    className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-transparent px-4 py-1.5 text-[0.88rem] font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-primary"
                     activeProps={{
                       className:
-                        "flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground shadow-soft",
+                        "flex items-center gap-1.5 whitespace-nowrap rounded-full border border-transparent bg-primary px-4 py-1.5 text-[0.88rem] font-semibold text-primary-foreground shadow-soft",
                     }}
                   >
                     <Icon className="size-4" aria-hidden />
@@ -60,15 +62,19 @@ export function AppShell({
 
       <DemoModeBar />
 
-      <main className="mx-auto max-w-6xl px-4 pb-20 pt-8 sm:px-6">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
+      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6">
+        <div className="eco-fade-up mb-8 text-center sm:text-left">
+          <h1 className="text-3xl font-bold leading-[1.12] tracking-tight sm:text-[2.6rem]">
+            {title}
+          </h1>
           {subtitle ? (
-            <p className="mt-2 max-w-2xl text-muted-foreground">{subtitle}</p>
+            <p className="mx-auto mt-3 max-w-2xl leading-[1.75] text-muted-foreground sm:mx-0">
+              {subtitle}
+            </p>
           ) : null}
         </div>
         {children}
-        <p className="mt-16 border-t border-border pt-6 text-xs leading-relaxed text-muted-foreground">
+        <p className="mt-16 border-t border-border pt-8 text-center text-xs leading-relaxed text-muted-foreground">
           EcoVitals compares your recent measurements with your own historical
           baseline. It does not diagnose conditions and is not a medical device.
           Always speak with a healthcare professional about health concerns.
