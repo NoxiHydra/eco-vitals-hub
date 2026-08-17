@@ -182,6 +182,15 @@
     border-color: var(--color-border);
   }
 
+  *,
+  *::before,
+  *::after {
+    transition-property: background-color, border-color, color, fill, stroke,
+      box-shadow;
+    transition-duration: 0.3s;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
