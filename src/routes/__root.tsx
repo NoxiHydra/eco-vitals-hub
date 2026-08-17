@@ -86,7 +86,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "EcoVitals learns your personal health baseline, detects meaningful changes early, explains them and suggests safe next steps.",
       },
       { name: "author", content: "EcoVitals" },
-      { name: "theme-color", content: "#2f9e6f" },
+      { name: "theme-color", content: "#7c3aed" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
