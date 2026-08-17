@@ -197,7 +197,12 @@ export function buildInsights(
   }
 
   observations.sort((a, b) => {
-    const order = { significant: 0, mild: 1, stable: 2 };
+    const order: Record<ChangeLevel | "stable", number> = {
+      significant: 0,
+      mild: 1,
+      normal: 2,
+      stable: 3,
+    };
     return order[a.level] - order[b.level];
   });
 
