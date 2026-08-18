@@ -360,11 +360,11 @@
 @utility hub-card {
   position: relative;
   overflow: hidden;
-  background: var(--gradient-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 20px;
-  box-shadow: var(--shadow-soft);
-  backdrop-filter: blur(8px);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(20px) saturate(150%);
   transition:
     transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
     box-shadow 0.3s,
@@ -384,12 +384,128 @@
   }
 
   &:hover {
-    transform: translateY(-8px);
+    transform: translateY(-6px);
     box-shadow: var(--shadow-lift);
-    border-color: color-mix(in oklab, var(--color-primary) 30%, transparent);
+    border-color: var(--glass-border-hover);
   }
 
   &:hover::after {
     transform: scaleX(1);
+  }
+}
+
+/* ── Glass layer ─────────────────────────────────────────────── */
+
+/* Primary frosted container. Use for major sections, not every element. */
+@utility glass-panel {
+  position: relative;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 28px;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(26px) saturate(160%);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      160deg,
+      var(--glass-highlight),
+      transparent 42%
+    );
+    opacity: 0.7;
+  }
+}
+
+/* Denser glass for the most important content. */
+@utility glass-strong {
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border-hover);
+  border-radius: 28px;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(30px) saturate(170%);
+}
+
+/* Quiet inner tile — a layer *inside* glass, deliberately not another card. */
+@utility glass-tile {
+  background: color-mix(in oklab, var(--color-card) 32%, transparent);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  transition:
+    background 0.3s,
+    border-color 0.3s,
+    transform 0.3s;
+
+  &:hover {
+    border-color: var(--glass-border-hover);
+  }
+}
+
+@utility glass-chip {
+  background: color-mix(in oklab, var(--color-card) 45%, transparent);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  backdrop-filter: blur(12px);
+}
+
+/* Very subtle grain to keep large glass areas from looking flat. */
+@utility eco-grain {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+@keyframes ecoPulseRing {
+  0% {
+    box-shadow: 0 0 0 0 currentColor;
+    opacity: 0.55;
+  }
+  70% {
+    box-shadow: 0 0 0 14px currentColor;
+    opacity: 0;
+  }
+  100% {
+    box-shadow: 0 0 0 0 currentColor;
+    opacity: 0;
+  }
+}
+
+@utility eco-pulse-ring {
+  animation: ecoPulseRing 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes ecoDrawIn {
+  from {
+    stroke-dashoffset: var(--draw-length, 1000);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@utility eco-draw {
+  animation: ecoDrawIn 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@utility eco-rise {
+  animation: ecoFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eco-fade-up,
+  .eco-rise,
+  .eco-draw,
+  .eco-pulse-ring,
+  .eco-blob,
+  .eco-doodle {
+    animation: none !important;
   }
 }
