@@ -25,7 +25,7 @@ export function MetricDeviationCard({ change }: { change: MetricChange }) {
   const isNormal = change.level === "normal";
 
   return (
-    <article className="surface-card group p-5 transition-all hover:shadow-lift hover:-translate-y-0.5">
+    <article className="glass-panel group p-5 transition-all hover:-translate-y-0.5 hover:shadow-lift">
       <div className="flex items-start justify-between gap-3">
         <h3 className="font-display text-base font-bold">{meta.label}</h3>
         <span

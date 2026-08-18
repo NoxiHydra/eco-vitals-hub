@@ -80,13 +80,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "EcoVitals — personal health baseline & early-warning system" },
+      { title: "EcoVitals 2.0 — personal health baseline & early-warning system" },
       {
         name: "description",
         content:
-          "EcoVitals learns your personal health baseline, detects meaningful changes early, explains them and suggests safe next steps.",
+          "EcoVitals 2.0 learns your personal health baseline, detects meaningful changes early, explains them and suggests safe next steps.",
       },
-      { name: "author", content: "EcoVitals" },
+      { name: "author", content: "EcoVitals 2.0" },
       { name: "theme-color", content: "#7c3aed" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

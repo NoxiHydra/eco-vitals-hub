@@ -10,9 +10,9 @@ import { levelChip } from "@/components/eco/status";
 import { Button } from "@/components/ui/button";
 import { useEco } from "@/lib/eco/provider";
 
-const TITLE = "EcoVitals — Your personal health baseline & early-warning system";
+const TITLE = "EcoVitals 2.0 — Your personal health baseline & early-warning system";
 const DESCRIPTION =
-  "EcoVitals learns your personal health baseline, detects meaningful changes, explains what changed and suggests safe next steps.";
+  "EcoVitals 2.0 learns your personal health baseline, detects meaningful changes, explains what changed and suggests safe next steps.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -42,10 +42,10 @@ function Index() {
   return (
     <AppShell
       title="How am I doing compared with my normal pattern?"
-      subtitle="EcoVitals answers that first — not with raw numbers, but by comparing your recent days with your own historical baseline."
+      subtitle="EcoVitals 2.0 answers that first — not with raw numbers, but by comparing your recent days with your own historical baseline."
     >
       {!hydrated ? (
-        <div className="surface-card h-56 animate-pulse" aria-hidden />
+        <div className="glass-panel h-56 animate-pulse" aria-hidden />
       ) : (
         <div className="space-y-10">
           <StatusHero
@@ -69,7 +69,7 @@ function Index() {
               </Button>
             </div>
             {pattern.changes.length === 0 ? (
-              <p className="surface-card p-6 text-muted-foreground">
+              <p className="glass-panel p-6 text-muted-foreground">
                 No measurements yet. Add data on the Vitals page, or start Demo
                 Mode above.
               </p>
@@ -116,8 +116,8 @@ function Index() {
             </ol>
           </section>
 
-          <section aria-label="How EcoVitals works" className="surface-card p-6">
-            <h2 className="text-xl font-bold">The EcoVitals loop</h2>
+          <section aria-label="How EcoVitals works" className="glass-panel p-6">
+            <h2 className="text-xl font-bold">The EcoVitals 2.0 loop</h2>
             <ol className="mt-4 grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
               {LOOP.map((item, i) => (
                 <li key={item.step} className="group">

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AlertTriangle, LifeBuoy } from "lucide-react";
+import { AlertTriangle, LifeBuoy, LocateFixed, MapPin } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -19,7 +19,7 @@ import { useEco } from "@/lib/eco/provider";
 
 const TITLE = "Smart Aid — report an emergency and get safe guidance";
 const DESCRIPTION =
-  "Log an emergency or environmental incident in EcoVitals Smart Aid and see calm, non-diagnostic first-response guidance.";
+  "Log an emergency or environmental incident in EcoVitals 2.0 Smart Aid and see calm, non-diagnostic first-response guidance.";
 
 export const Route = createFileRoute("/smart-aid")({
   head: () => ({
@@ -66,9 +66,52 @@ const GUIDANCE: Record<string, string[]> = {
   ],
 };
 
+interface GeoLocation {
+  lat: number;
+  lon: number;
+  accuracy: number;
+  label: string;
+}
+
 function SmartAidPage() {
   const { dataset, addAid, clearAid, demoMode } = useEco();
   const [form, setForm] = useState({ type: TYPES[0]!, location: "", description: "" });
+  const [geo, setGeo] = useState<GeoLocation | null>(null);
+  const [locating, setLocating] = useState(false);
+
+  function detectLocation() {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      toast.error("Location is not available on this device or browser.");
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude, accuracy } = pos.coords;
+        const label = `${latitude.toFixed(5)}, ${longitude.toFixed(5)} (±${Math.round(accuracy)} m)`;
+        setGeo({ lat: latitude, lon: longitude, accuracy, label });
+        setForm((prev) => ({
+          ...prev,
+          location: prev.location.trim() || label,
+        }));
+        setLocating(false);
+        toast.success("Current location detected and filled in.");
+      },
+      (err) => {
+        setLocating(false);
+        const msg =
+          err.code === err.PERMISSION_DENIED
+            ? "Location permission was denied. Enable it in your browser settings."
+            : err.code === err.POSITION_UNAVAILABLE
+              ? "Your position could not be determined right now."
+              : err.code === err.TIMEOUT
+                ? "Location request timed out. Try again."
+                : "Could not detect your location.";
+        toast.error(msg);
+      },
+      { enableHighAccuracy: true, timeout: 10_000, maximumAge: 0 },
+    );
+  }
 
   function submit() {
     if (demoMode) {
@@ -88,6 +131,7 @@ function SmartAidPage() {
     });
     toast.success("Report saved on this device.");
     setForm({ ...form, location: "", description: "" });
+    setGeo(null);
   }
 
   const guidance = GUIDANCE[form.type] ?? GUIDANCE["default"]!;
@@ -98,7 +142,7 @@ function SmartAidPage() {
       subtitle="Report an incident and get calm first-response guidance. Smart Aid never replaces emergency services."
     >
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-        <section className="surface-card p-6">
+        <section className="glass-panel p-6">
           <h2 className="text-xl font-bold">Report an incident</h2>
           <div className="mt-5 space-y-4">
             <div className="space-y-1.5">
@@ -131,6 +175,21 @@ function SmartAidPage() {
                 placeholder="Street, area or landmark"
                 onChange={(e) => setForm({ ...form, location: e.target.value })}
               />
+              <button
+                type="button"
+                onClick={detectLocation}
+                disabled={locating}
+                className="mt-1.5 inline-flex items-center gap-2 rounded-full border border-border bg-card/50 px-3 py-1.5 text-xs font-semibold text-primary transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-soft disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <LocateFixed className={`size-3.5 ${locating ? "animate-spin" : ""}`} aria-hidden />
+                {locating ? "Detecting…" : "Detect my current location"}
+              </button>
+              {geo ? (
+                <p className="mt-1.5 flex items-start gap-1.5 text-xs text-muted-foreground">
+                  <MapPin className="mt-0.5 size-3 shrink-0 text-primary" aria-hidden />
+                  Detected: {geo.label}
+                </p>
+              ) : null}
             </div>
             <div className="space-y-1.5">
               <Label
@@ -162,7 +221,7 @@ function SmartAidPage() {
         </section>
 
         <aside className="space-y-4">
-          <div className="surface-card border-status-important/35 p-5">
+          <div className="glass-panel border-status-important/35 p-5">
             <div className="flex items-center gap-2">
               <AlertTriangle className="size-4 text-status-important" aria-hidden />
               <h2 className="font-display text-base font-bold">Immediate guidance</h2>
@@ -179,7 +238,7 @@ function SmartAidPage() {
               ))}
             </ul>
           </div>
-          <div className="surface-card p-5">
+          <div className="glass-panel p-5">
             <div className="flex items-center gap-2">
               <LifeBuoy className="size-4 text-primary" aria-hidden />
               <h2 className="font-display text-base font-bold">Saved reports</h2>
@@ -189,9 +248,12 @@ function SmartAidPage() {
             ) : (
               <ul className="mt-3 space-y-2">
                 {dataset.aid.slice(0, 6).map((r) => (
-                  <li key={r.id} className="rounded-lg border border-border p-3 text-sm">
+                  <li key={r.id} className="glass-tile p-3 text-sm">
                     <p className="font-semibold">{r.type}</p>
-                    <p className="text-muted-foreground">{r.location}</p>
+                    <p className="flex items-start gap-1 text-muted-foreground">
+                      <MapPin className="mt-0.5 size-3 shrink-0" aria-hidden />
+                      {r.location}
+                    </p>
                     <p className="mt-1 text-xs text-muted-foreground">
                       {new Date(r.date).toLocaleString()}
                     </p>

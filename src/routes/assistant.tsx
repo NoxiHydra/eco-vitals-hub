@@ -89,10 +89,10 @@ function AssistantPage() {
   return (
     <AppShell
       title="AI assistant"
-      subtitle="Grounded in your own EcoVitals data. It interprets your baseline and deviations — it does not invent numbers and does not diagnose."
+      subtitle="Grounded in your own EcoVitals 2.0 data. It interprets your baseline and deviations — it does not invent numbers and does not diagnose."
     >
       <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-        <section className="surface-card flex min-h-[28rem] flex-col p-6">
+        <section className="glass-panel flex min-h-[28rem] flex-col p-6">
           <ol className="flex-1 space-y-4" aria-live="polite">
             {messages.map((m, i) => (
               <li
@@ -140,7 +140,7 @@ function AssistantPage() {
         </section>
 
         <aside className="space-y-4">
-          <div className="surface-card p-5">
+          <div className="glass-panel p-5">
             <h2 className="font-display text-base font-bold">Try asking</h2>
             <ul className="mt-3 space-y-2">
               {SUGGESTIONS.map((s) => (
@@ -156,7 +156,7 @@ function AssistantPage() {
               ))}
             </ul>
           </div>
-          <div className="surface-card p-5 text-sm text-muted-foreground">
+          <div className="glass-panel p-5 text-sm text-muted-foreground">
             <h2 className="font-display text-base font-bold text-foreground">
               What it can see
             </h2>

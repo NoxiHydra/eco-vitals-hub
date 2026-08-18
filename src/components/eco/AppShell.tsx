@@ -27,14 +27,14 @@ export function AppShell({
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-background">
       <HubBackdrop />
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/90 backdrop-blur-[18px]">
+      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/70 backdrop-blur-[24px] saturate-150">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
           <Link to="/" className="flex items-center gap-2.5">
             <span className="brand-gradient-bg grid size-9 place-items-center rounded-full text-primary-foreground shadow-soft">
               <HeartPulse className="size-5" aria-hidden />
             </span>
             <span className="font-display text-[1.45rem] font-bold tracking-tight text-primary">
-              EcoVitals
+              EcoVitals <span className="brand-gradient-text text-sm align-top">2.0</span>
             </span>
           </Link>
 
@@ -79,7 +79,7 @@ export function AppShell({
         </div>
         {children}
         <p className="mt-16 border-t border-border pt-8 text-center text-xs leading-relaxed text-muted-foreground">
-          EcoVitals compares your recent measurements with your own historical
+          EcoVitals 2.0 compares your recent measurements with your own historical
           baseline. It does not diagnose conditions and is not a medical device.
           Always speak with a healthcare professional about health concerns.
         </p>

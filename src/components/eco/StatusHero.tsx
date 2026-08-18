@@ -22,7 +22,7 @@ export function StatusHero({
 
   return (
     <section
-      className={`surface-card relative overflow-hidden p-6 sm:p-9 ${s.border}`}
+      className={`glass-panel relative overflow-hidden p-6 sm:p-9 ${s.border}`}
       aria-label="Current pattern status"
     >
       <div className={`absolute inset-x-0 top-0 h-1.5 ${s.dot}`} aria-hidden />
@@ -50,7 +50,7 @@ export function StatusHero({
         <p className="mt-3 max-w-2xl text-muted-foreground">{pattern.summary}</p>
 
         <dl className="mt-6 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-border/60 bg-card/50 p-3">
+          <div className="glass-tile p-3">
             <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Baseline window
             </dt>
@@ -58,7 +58,7 @@ export function StatusHero({
               {baseline.baselineDates.length} days
             </dd>
           </div>
-          <div className="rounded-xl border border-border/60 bg-card/50 p-3">
+          <div className="glass-tile p-3">
             <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Recent window
             </dt>
@@ -66,7 +66,7 @@ export function StatusHero({
               {baseline.recentDates.length} days
             </dd>
           </div>
-          <div className="rounded-xl border border-border/60 bg-card/50 p-3">
+          <div className="glass-tile p-3">
             <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Change duration
             </dt>
@@ -88,7 +88,7 @@ export function StatusHero({
             </>
           ) : (
             <Button size="lg" variant="outline" onClick={onWhy}>
-              See what EcoVitals compared
+              See what EcoVitals 2.0 compared
             </Button>
           )}
           <Button size="lg" variant="ghost" asChild>
@@ -100,7 +100,7 @@ export function StatusHero({
 
         <p className="mt-6 flex items-start gap-2 text-xs text-muted-foreground">
           <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
-          EcoVitals detects changes from your own baseline. It does not detect or
+          EcoVitals 2.0 detects changes from your own baseline. It does not detect or
           diagnose illness.
         </p>
       </div>

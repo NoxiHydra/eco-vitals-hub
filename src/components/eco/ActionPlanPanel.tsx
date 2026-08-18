@@ -24,7 +24,7 @@ export function ActionPlanPanel({ pattern }: { pattern: PatternResult }) {
         {SECTIONS.map(({ key, title, icon: Icon, hint }) => (
           <article
             key={key}
-            className={`surface-card p-5 ${key === "seekHelp" ? "border-status-important/35" : ""}`}
+            className={`glass-panel p-5 ${key === "seekHelp" ? "border-status-important/35" : ""}`}
           >
             <div className="flex items-center gap-2">
               <span

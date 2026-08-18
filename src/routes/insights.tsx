@@ -14,9 +14,9 @@ import { buildInsights, type InsightObservation } from "@/lib/eco/patterns";
 import { useEco } from "@/lib/eco/provider";
 import { METRICS, METRIC_KEYS, type MetricKey } from "@/lib/eco/types";
 
-const TITLE = "Insights — EcoVitals pattern analysis";
+const TITLE = "Insights — EcoVitals 2.0 pattern analysis";
 const DESCRIPTION =
-  "See your current personal baseline, recent deviations, detected patterns, pattern duration and signal strength in EcoVitals.";
+  "See your current personal baseline, recent deviations, detected patterns, pattern duration and signal strength in EcoVitals 2.0.";
 
 export const Route = createFileRoute("/insights")({
   head: () => ({
@@ -57,7 +57,7 @@ function InsightsPage() {
       subtitle="What your personal baseline is, what moved away from it, how long that has lasted and how strong the combined signal is."
     >
       <div className="space-y-10">
-        <section className="surface-card p-6">
+        <section className="glass-panel p-6">
           <div className="grid gap-6 md:grid-cols-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -111,9 +111,9 @@ function InsightsPage() {
         </section>
 
         <section aria-label="Observations">
-          <h2 className="mb-4 text-xl font-bold">What EcoVitals noticed</h2>
+          <h2 className="mb-4 text-xl font-bold">What EcoVitals 2.0 noticed</h2>
           {observations.length === 0 ? (
-            <p className="surface-card p-6 text-muted-foreground">
+            <p className="glass-panel p-6 text-muted-foreground">
               Not enough history yet. Log data on the Vitals page or start Demo Mode.
             </p>
           ) : (
@@ -143,7 +143,7 @@ function InsightsPage() {
         <section aria-label="Baseline and deviations">
           <h2 className="mb-4 text-xl font-bold">Baseline vs recent deviations</h2>
           {pattern.changes.length === 0 ? (
-            <p className="surface-card p-6 text-muted-foreground">
+            <p className="glass-panel p-6 text-muted-foreground">
               Not enough history yet. Log data on the Vitals page or start Demo Mode.
             </p>
           ) : (
@@ -155,7 +155,7 @@ function InsightsPage() {
           )}
         </section>
 
-        <section aria-label="Trend" className="surface-card p-6">
+        <section aria-label="Trend" className="glass-panel p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-xl font-bold">Trend against your range</h2>
             <Tabs value={metric} onValueChange={(v) => setMetric(v as MetricKey)}>

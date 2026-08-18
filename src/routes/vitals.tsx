@@ -135,7 +135,7 @@ function VitalsPage() {
       <div className="space-y-10">
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {METRIC_KEYS.map((key) => (
-            <div key={key} className="surface-card p-5">
+            <div key={key} className="glass-panel p-5">
               <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 {METRICS[key].label} today
               </p>
@@ -153,7 +153,7 @@ function VitalsPage() {
         </section>
 
         <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
-          <section className="surface-card p-6">
+          <section className="glass-panel p-6">
             <h2 className="text-xl font-bold">Log a day</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Leave a field empty to skip it. Saving the same date updates that day.
@@ -253,7 +253,7 @@ function VitalsPage() {
             </p>
           </section>
 
-          <section className="surface-card p-6">
+          <section className="glass-panel p-6">
             <h2 className="text-xl font-bold">BMI calculator</h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-3">
               <Field label="Age" id="age">
@@ -320,7 +320,7 @@ function VitalsPage() {
           </section>
         </div>
 
-        <section className="surface-card p-6">
+        <section className="glass-panel p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-xl font-bold">History</h2>
             <Tabs value={metric} onValueChange={(v) => setMetric(v as MetricKey)}>

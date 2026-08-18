@@ -4,9 +4,9 @@ import { AppShell } from "@/components/eco/AppShell";
 import { levelChip } from "@/components/eco/status";
 import { useEco } from "@/lib/eco/provider";
 
-const TITLE = "Timeline — how your EcoVitals pattern changed";
+const TITLE = "Timeline — how your EcoVitals 2.0 pattern changed";
 const DESCRIPTION =
-  "A day-by-day timeline of how your measurements moved away from — and back toward — your personal EcoVitals baseline.";
+  "A day-by-day timeline of how your measurements moved away from — and back toward — your personal EcoVitals 2.0 baseline.";
 
 export const Route = createFileRoute("/timeline")({
   head: () => ({
@@ -36,7 +36,7 @@ function TimelinePage() {
       subtitle="Each day is scored against your personal baseline, so a change is visible as it develops and as it settles back."
     >
       {timeline.length === 0 ? (
-        <p className="surface-card p-6 text-muted-foreground">
+        <p className="glass-panel p-6 text-muted-foreground">
           No days logged yet. Add measurements on the Vitals page or start Demo Mode.
         </p>
       ) : (
@@ -51,7 +51,7 @@ function TimelinePage() {
                   aria-hidden
                 />
                 <div
-                  className={`surface-card flex flex-wrap items-center gap-3 p-4 transition-shadow hover:shadow-lift ${
+                  className={`glass-panel flex flex-wrap items-center gap-3 p-4 transition-shadow hover:shadow-lift ${
                     isLatest ? "ring-1 ring-primary/30" : ""
                   }`}
                 >
