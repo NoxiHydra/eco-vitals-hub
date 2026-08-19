@@ -6,6 +6,7 @@ import { ActionPlanPanel } from "@/components/eco/ActionPlanPanel";
 import { AppShell } from "@/components/eco/AppShell";
 import { MetricDeviationCard } from "@/components/eco/MetricDeviationCard";
 import { MetricTrendChart } from "@/components/eco/MetricTrendChart";
+import { TrustPanel } from "@/components/eco/TrustPanel";
 import { WhyPanel } from "@/components/eco/WhyPanel";
 import { statusStyles } from "@/components/eco/status";
 import { Button } from "@/components/ui/button";
@@ -175,6 +176,8 @@ function InsightsPage() {
           <h2 className="mb-4 text-xl font-bold">Suggested next steps</h2>
           <ActionPlanPanel pattern={pattern} />
         </section>
+
+        <TrustPanel baseline={baseline} compact />
       </div>
 
       <WhyPanel open={whyOpen} onOpenChange={setWhyOpen} pattern={pattern} />
