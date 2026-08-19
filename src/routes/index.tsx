@@ -4,7 +4,11 @@ import { useState } from "react";
 import { ActionPlanPanel } from "@/components/eco/ActionPlanPanel";
 import { AppShell } from "@/components/eco/AppShell";
 import { MetricDeviationCard } from "@/components/eco/MetricDeviationCard";
+import { PatternMap } from "@/components/eco/PatternMap";
+import { PatternStability } from "@/components/eco/PatternStability";
 import { StatusHero } from "@/components/eco/StatusHero";
+import { TrustPanel } from "@/components/eco/TrustPanel";
+import { WhatChangedPanel } from "@/components/eco/WhatChangedPanel";
 import { WhyPanel } from "@/components/eco/WhyPanel";
 import { levelChip } from "@/components/eco/status";
 import { Button } from "@/components/ui/button";
@@ -48,12 +52,24 @@ function Index() {
         <div className="glass-panel h-56 animate-pulse" aria-hidden />
       ) : (
         <div className="space-y-10">
-          <StatusHero
-            pattern={pattern}
-            baseline={baseline}
-            onWhy={() => setWhyOpen(true)}
-            onActions={() => setActionsOpen(true)}
-          />
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-stretch">
+            <StatusHero
+              pattern={pattern}
+              baseline={baseline}
+              onWhy={() => setWhyOpen(true)}
+              onActions={() => setActionsOpen(true)}
+            />
+            <div className="glass-panel grid place-items-center p-6">
+              <PatternStability pattern={pattern} />
+            </div>
+          </div>
+
+          {pattern.changes.length > 0 ? (
+            <>
+              <WhatChangedPanel changes={pattern.changes} />
+              <PatternMap pattern={pattern} />
+            </>
+          ) : null}
 
           <section aria-label="Recent versus baseline">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
@@ -89,6 +105,7 @@ function Index() {
             </section>
           ) : null}
 
+          {timeline.length > 0 ? (
           <section aria-label="Recent days">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <h2 className="text-xl font-bold">Last few days</h2>
@@ -115,6 +132,7 @@ function Index() {
               ))}
             </ol>
           </section>
+          ) : null}
 
           <section aria-label="How EcoVitals works" className="glass-panel p-6">
             <h2 className="text-xl font-bold">The EcoVitals 2.0 loop</h2>
@@ -130,6 +148,8 @@ function Index() {
               ))}
             </ol>
           </section>
+
+          <TrustPanel baseline={baseline} />
         </div>
       )}
 

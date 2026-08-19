@@ -36,14 +36,21 @@ function getInitialTheme(): Theme {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>(() =>
-    typeof window === "undefined" ? "light" : getInitialTheme(),
-  );
+  // Always start with the SSR value so hydration matches, then adopt the
+  // stored/system preference after mount.
+  const [theme, setThemeState] = useState<Theme>("light");
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    setThemeState(getInitialTheme());
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
     applyTheme(theme);
     localStorage.setItem(STORAGE_KEY, theme);
-  }, [theme]);
+  }, [theme, ready]);
 
   const setTheme = useCallback((next: Theme) => setThemeState(next), []);
   const toggleTheme = useCallback(
