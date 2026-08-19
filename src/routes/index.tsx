@@ -64,9 +64,12 @@ function Index() {
             </div>
           </div>
 
-          <WhatChangedPanel changes={pattern.changes} />
-
-          {pattern.changes.length > 0 ? <PatternMap pattern={pattern} /> : null}
+          {pattern.changes.length > 0 ? (
+            <>
+              <WhatChangedPanel changes={pattern.changes} />
+              <PatternMap pattern={pattern} />
+            </>
+          ) : null}
 
           <section aria-label="Recent versus baseline">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
@@ -102,6 +105,7 @@ function Index() {
             </section>
           ) : null}
 
+          {timeline.length > 0 ? (
           <section aria-label="Recent days">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <h2 className="text-xl font-bold">Last few days</h2>
@@ -128,6 +132,7 @@ function Index() {
               ))}
             </ol>
           </section>
+          ) : null}
 
           <section aria-label="How EcoVitals works" className="glass-panel p-6">
             <h2 className="text-xl font-bold">The EcoVitals 2.0 loop</h2>
