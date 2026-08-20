@@ -14,7 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      emergency_events: {
+        Row: {
+          code: string
+          created_at: string
+          device_id: string
+          health_snapshot: Json
+          id: string
+          latitude: number | null
+          location_accuracy_m: number | null
+          location_label: string | null
+          longitude: number | null
+          notes: string | null
+          simulated: boolean
+          source: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          device_id: string
+          health_snapshot?: Json
+          id?: string
+          latitude?: number | null
+          location_accuracy_m?: number | null
+          location_label?: string | null
+          longitude?: number | null
+          notes?: string | null
+          simulated?: boolean
+          source?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          device_id?: string
+          health_snapshot?: Json
+          id?: string
+          latitude?: number | null
+          location_accuracy_m?: number | null
+          location_label?: string | null
+          longitude?: number | null
+          notes?: string | null
+          simulated?: boolean
+          source?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

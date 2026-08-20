@@ -12,5 +12,5 @@ export function createGroqProvider(apiKey: string) {
   });
 }
 
-/** Fast, currently-supported Groq model for an interactive assistant. */
-export const GROQ_MODEL = "llama-3.3-70b-versatile";
+/** Groq-hosted open model used by the EcoVitals assistant. */
+export const GROQ_MODEL = "openai/gpt-oss-120b";
