@@ -86,7 +86,7 @@ export async function createEmergencyRecord(input: {
   source: EmergencySource;
   fix: GeoFix | null;
   healthSnapshot: Record<string, unknown>;
-  notes?: string;
+  notes?: string | undefined;
   simulated: boolean;
 }): Promise<{ record: EmergencyRecord | null; error: string | null }> {
   const { data, error } = await supabase

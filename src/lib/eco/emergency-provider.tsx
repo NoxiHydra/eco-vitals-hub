@@ -108,7 +108,7 @@ export function EmergencyProvider({ children }: { children: ReactNode }) {
         source: nextSource,
         fix: gotFix,
         healthSnapshot,
-        notes: notes ?? null ?? undefined,
+        notes: notes,
         simulated: demoMode,
       });
       if (error) setSaveError(error);
