@@ -29,10 +29,11 @@ export const Route = createFileRoute("/assistant")({
 });
 
 const SUGGESTIONS = [
-  "What changed for me this week?",
-  "Why does EcoVitals think something is off?",
-  "What should I watch over the next few days?",
-  "How does my sleep compare with my own baseline?",
+  "What changed this week?",
+  "Compare me with my baseline",
+  "Why did my status change?",
+  "What's my biggest change?",
+  "What should I monitor?",
 ];
 
 interface Msg {
@@ -108,7 +109,7 @@ function AssistantPage() {
             ))}
             {mutation.isPending ? (
               <li className="max-w-[85%] rounded-2xl bg-secondary px-4 py-3 text-sm text-muted-foreground">
-                Reading your baseline…
+                Thinking…
               </li>
             ) : null}
           </ol>
