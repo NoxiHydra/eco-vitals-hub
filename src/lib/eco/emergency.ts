@@ -100,7 +100,7 @@ export async function createEmergencyRecord(input: {
       longitude: input.fix?.lon ?? null,
       location_accuracy_m: input.fix?.accuracy ?? null,
       location_label: input.fix?.label ?? null,
-      health_snapshot: input.healthSnapshot,
+      health_snapshot: input.healthSnapshot as never,
       notes: input.notes ?? null,
       simulated: input.simulated,
     })
