@@ -11,13 +11,7 @@ import {
 import { computeBaseline, sortRecords, type BaselineResult } from "./baseline";
 import { buildDemoDataset, type DemoStage } from "./demo";
 import { buildTimeline, detectPattern, type PatternResult, type TimelinePoint } from "./patterns";
-import {
-  emptyDataset,
-  loadDataset,
-  loadDemoState,
-  saveDataset,
-  saveDemoState,
-} from "./storage";
+import { emptyDataset, loadDataset, loadDemoState, saveDataset, saveDemoState } from "./storage";
 import type { AidReport, BmiRecord, DailyRecord, EcoDataset } from "./types";
 
 interface EcoContextValue {

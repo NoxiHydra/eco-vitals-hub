@@ -1,14 +1,5 @@
-import {
-  dayDeviation,
-  type BaselineResult,
-  type MetricBaseline,
-} from "./baseline";
-import {
-  METRICS,
-  METRIC_KEYS,
-  type DailyRecord,
-  type MetricKey,
-} from "./types";
+import { dayDeviation, type BaselineResult, type MetricBaseline } from "./baseline";
+import { METRICS, METRIC_KEYS, type DailyRecord, type MetricKey } from "./types";
 
 export type ChangeLevel = "normal" | "mild" | "significant";
 export type PatternStatus = "insufficient" | "normal" | "change" | "important";
@@ -51,10 +42,7 @@ function levelFor(adverseZ: number): ChangeLevel {
 }
 
 /** Count how many of the most recent days already showed a combined change. */
-function computeDuration(
-  records: DailyRecord[],
-  baseline: BaselineResult,
-): number {
+function computeDuration(records: DailyRecord[], baseline: BaselineResult): number {
   const recent = records.slice(-baseline.recentWindowDays);
   let streak = 0;
   for (let i = recent.length - 1; i >= 0; i--) {
@@ -71,10 +59,7 @@ function computeDuration(
   return streak;
 }
 
-export function detectPattern(
-  records: DailyRecord[],
-  baseline: BaselineResult,
-): PatternResult {
+export function detectPattern(records: DailyRecord[], baseline: BaselineResult): PatternResult {
   const changes: MetricChange[] = [];
   let adverseSum = 0;
 
@@ -82,8 +67,7 @@ export function detectPattern(
     const m = baseline.metrics[key];
     if (!m) continue;
     const level = levelFor(m.adverseZ);
-    const direction =
-      Math.abs(m.deviationPct) < 2 ? "flat" : m.recent > m.baseline ? "up" : "down";
+    const direction = Math.abs(m.deviationPct) < 2 ? "flat" : m.recent > m.baseline ? "up" : "down";
     const adverse = Math.max(0, m.adverseZ);
     adverseSum += adverse;
     changes.push({
@@ -111,8 +95,7 @@ export function detectPattern(
 
   let status: PatternStatus;
   if (baseline.insufficientData) status = "insufficient";
-  else if (persistent && (significantCount >= 1 || drivers.length >= 3))
-    status = "important";
+  else if (persistent && (significantCount >= 1 || drivers.length >= 3)) status = "important";
   else if (drivers.length >= 2 || significantCount >= 1) status = "change";
   else status = "normal";
 
@@ -181,9 +164,7 @@ export function buildInsights(
     const verb = change.direction === "down" ? "decreased" : "increased";
     const duration = pattern.durationDays;
     const durationText =
-      duration >= 2
-        ? ` for the last ${duration} days`
-        : " over the recent window";
+      duration >= 2 ? ` for the last ${duration} days` : " over the recent window";
 
     observations.push({
       key: change.key,
@@ -236,10 +217,7 @@ export function buildTimeline(
     }[];
 
     const adverse = perMetric.filter((x) => x.dev.adverseZ >= MILD_Z);
-    const score = perMetric.reduce(
-      (acc, x) => acc + Math.max(0, x.dev.adverseZ),
-      0,
-    );
+    const score = perMetric.reduce((acc, x) => acc + Math.max(0, x.dev.adverseZ), 0);
     const prev = points[index - 1];
 
     let level: TimelinePoint["level"] = "normal";
@@ -250,10 +228,7 @@ export function buildTimeline(
     } else if (adverse.length >= 1) {
       level = "mild";
       label = adverse
-        .map(
-          (a) =>
-            `${METRICS[a.key].label} ${a.dev.deviationPct < 0 ? "decreased" : "increased"}`,
-        )
+        .map((a) => `${METRICS[a.key].label} ${a.dev.deviationPct < 0 ? "decreased" : "increased"}`)
         .slice(0, 2)
         .join(" · ");
     }

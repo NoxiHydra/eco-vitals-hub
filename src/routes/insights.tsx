@@ -82,9 +82,7 @@ function InsightsPage() {
               <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Signal strength
               </p>
-              <p className="mt-2 font-display text-2xl font-bold">
-                {pattern.strength}/100
-              </p>
+              <p className="mt-2 font-display text-2xl font-bold">{pattern.strength}/100</p>
               <div className="mt-2 h-2 rounded-full bg-muted">
                 <div
                   className="h-2 rounded-full bg-primary transition-all"

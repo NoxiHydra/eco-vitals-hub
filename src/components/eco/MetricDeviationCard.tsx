@@ -17,10 +17,7 @@ export function MetricDeviationCard({ change }: { change: MetricChange }) {
     meta.decimals === 0 ? Math.round(v).toLocaleString() : v.toFixed(meta.decimals);
 
   const span = m.spread * 2;
-  const pct = Math.min(
-    100,
-    Math.max(0, ((m.recent - (m.baseline - span)) / (span * 2)) * 100),
-  );
+  const pct = Math.min(100, Math.max(0, ((m.recent - (m.baseline - span)) / (span * 2)) * 100));
 
   const isNormal = change.level === "normal";
 

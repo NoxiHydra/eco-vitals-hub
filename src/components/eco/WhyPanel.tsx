@@ -25,12 +25,10 @@ export function WhyPanel({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl">
-            Why EcoVitals flagged this
-          </DialogTitle>
+          <DialogTitle className="font-display text-2xl">Why EcoVitals flagged this</DialogTitle>
           <DialogDescription>
-            Everything below is a comparison between your recent days and your own
-            historical baseline.
+            Everything below is a comparison between your recent days and your own historical
+            baseline.
           </DialogDescription>
         </DialogHeader>
 
@@ -49,7 +47,8 @@ export function WhyPanel({
                   className="flex flex-wrap items-baseline justify-between gap-2 rounded-lg border border-border bg-card px-4 py-3"
                 >
                   <span className="font-semibold">
-                    {meta.label} {Math.abs(dev) < 2 ? "stayed level" : `${verb} by ${Math.abs(dev).toFixed(1)}%`}
+                    {meta.label}{" "}
+                    {Math.abs(dev) < 2 ? "stayed level" : `${verb} by ${Math.abs(dev).toFixed(1)}%`}
                   </span>
                   <span className="text-sm text-muted-foreground">
                     {c.baselineDetail.baseline.toFixed(meta.decimals)} →{" "}
@@ -84,8 +83,7 @@ export function WhyPanel({
               ))}
             {withData.every((c) => c.contribution <= 0.01) ? (
               <li className="text-sm text-muted-foreground">
-                No signal moved outside your personal range, so nothing contributed
-                to a change.
+                No signal moved outside your personal range, so nothing contributed to a change.
               </li>
             ) : null}
           </ul>
@@ -96,16 +94,14 @@ export function WhyPanel({
             <HelpCircle className="size-4" aria-hidden /> What we don&apos;t know
           </h3>
           <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-muted-foreground">
+            <li>These measurements alone cannot determine the cause of the change.</li>
             <li>
-              These measurements alone cannot determine the cause of the change.
+              Travel, exams, stress, heat, caffeine, a late night, a hard workout or a passing
+              infection can all produce this pattern.
             </li>
             <li>
-              Travel, exams, stress, heat, caffeine, a late night, a hard workout
-              or a passing infection can all produce this pattern.
-            </li>
-            <li>
-              EcoVitals does not measure symptoms, medication, mood, or context
-              unless you record it.
+              EcoVitals does not measure symptoms, medication, mood, or context unless you record
+              it.
             </li>
             <li>This does not indicate a diagnosis.</li>
           </ul>

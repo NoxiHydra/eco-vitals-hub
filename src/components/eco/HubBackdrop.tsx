@@ -44,7 +44,14 @@ export function HubBackdrop() {
         style={{ top: "8%", left: "5%", animation: "doodleFloat 7s ease-in-out infinite" }}
       >
         <svg width="65" height="65" viewBox="0 0 65 65" fill="none">
-          <circle cx="32.5" cy="32.5" r="27" stroke="#7c3aed" strokeWidth="2.5" strokeDasharray="7 5" />
+          <circle
+            cx="32.5"
+            cy="32.5"
+            r="27"
+            stroke="#7c3aed"
+            strokeWidth="2.5"
+            strokeDasharray="7 5"
+          />
           <circle cx="32.5" cy="32.5" r="13" stroke="#a78bfa" strokeWidth="2" />
         </svg>
       </div>
@@ -53,7 +60,16 @@ export function HubBackdrop() {
         style={{ top: "14%", right: "7%", animation: "doodleFloat 9s ease-in-out 1s infinite" }}
       >
         <svg width="58" height="58" viewBox="0 0 58 58" fill="none">
-          <rect x="7" y="7" width="44" height="44" rx="12" stroke="#7c3aed" strokeWidth="2.5" strokeDasharray="6 4" />
+          <rect
+            x="7"
+            y="7"
+            width="44"
+            height="44"
+            rx="12"
+            stroke="#7c3aed"
+            strokeWidth="2.5"
+            strokeDasharray="6 4"
+          />
           <rect x="19" y="19" width="20" height="20" rx="6" stroke="#a78bfa" strokeWidth="1.5" />
         </svg>
       </div>
@@ -62,7 +78,13 @@ export function HubBackdrop() {
         style={{ bottom: "22%", left: "6%", animation: "doodleFloat 6s ease-in-out 0.5s infinite" }}
       >
         <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
-          <polygon points="26,4 50,48 2,48" stroke="#7c3aed" strokeWidth="2.5" strokeDasharray="6 4" fill="none" />
+          <polygon
+            points="26,4 50,48 2,48"
+            stroke="#7c3aed"
+            strokeWidth="2.5"
+            strokeDasharray="6 4"
+            fill="none"
+          />
         </svg>
       </div>
       <div

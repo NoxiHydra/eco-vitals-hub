@@ -59,7 +59,8 @@ export function WhatChangedPanel({ changes }: { changes: MetricChange[] }) {
                 <div className="min-w-0">
                   <p className="truncate font-display font-bold">{meta.label}</p>
                   <p className="text-sm tabular-nums text-muted-foreground">
-                    {fmt(m.baseline)} → <span className="font-semibold text-foreground">{fmt(m.recent)}</span>{" "}
+                    {fmt(m.baseline)} →{" "}
+                    <span className="font-semibold text-foreground">{fmt(m.recent)}</span>{" "}
                     {meta.unit}
                   </p>
                 </div>

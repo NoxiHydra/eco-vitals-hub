@@ -91,26 +91,31 @@ export async function createEmergencyRecord(input: {
   notes?: string | undefined;
   simulated: boolean;
 }): Promise<{ record: EmergencyRecord | null; error: string | null }> {
-  const { data, error } = await supabase
-    .from("emergency_events")
-    .insert({
-      code: makeEmergencyCode(),
-      device_id: getDeviceId(),
-      source: input.source,
-      status: "active",
-      latitude: input.fix?.lat ?? null,
-      longitude: input.fix?.lon ?? null,
-      location_accuracy_m: input.fix?.accuracy ?? null,
-      location_label: input.fix?.label ?? null,
-      health_snapshot: input.healthSnapshot as never,
-      notes: input.notes ?? null,
-      simulated: input.simulated,
-    })
-    .select()
-    .single();
+  try {
+    const { data, error } = await supabase
+      .from("emergency_events")
+      .insert({
+        code: makeEmergencyCode(),
+        device_id: getDeviceId(),
+        source: input.source,
+        status: "active",
+        latitude: input.fix?.lat ?? null,
+        longitude: input.fix?.lon ?? null,
+        location_accuracy_m: input.fix?.accuracy ?? null,
+        location_label: input.fix?.label ?? null,
+        health_snapshot: input.healthSnapshot as never,
+        notes: input.notes ?? null,
+        simulated: input.simulated,
+      })
+      .select()
+      .single();
 
-  if (error) return { record: null, error: error.message };
-  return { record: data as unknown as EmergencyRecord, error: null };
+    if (error) return { record: null, error: error.message };
+    return { record: data as unknown as EmergencyRecord, error: null };
+  } catch (error) {
+    // A misconfigured or unreachable database must not break Emergency Mode.
+    return { record: null, error: error instanceof Error ? error.message : String(error) };
+  }
 }
 
 export async function updateEmergencyRecord(
@@ -125,13 +130,17 @@ export async function updateEmergencyRecord(
   },
 ): Promise<{ error: string | null }> {
   const { status, ...rest } = patch;
-  const result = await updateOwnEmergency({
-    data: {
-      id,
-      deviceId: getDeviceId(),
-      ...(status && status !== "active" ? { status } : {}),
-      ...rest,
-    },
-  });
-  return { error: result.error };
+  try {
+    const result = await updateOwnEmergency({
+      data: {
+        id,
+        deviceId: getDeviceId(),
+        ...(status && status !== "active" ? { status } : {}),
+        ...rest,
+      },
+    });
+    return { error: result.error };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : String(error) };
+  }
 }

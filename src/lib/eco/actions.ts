@@ -10,8 +10,7 @@ export interface ActionPlan {
 }
 
 const NOW: Record<MetricKey, string> = {
-  sleepHours:
-    "Plan an earlier wind-down tonight and avoid screens for the 30 minutes before bed.",
+  sleepHours: "Plan an earlier wind-down tonight and avoid screens for the 30 minutes before bed.",
   steps: "Take a short, gentle walk if you feel up to it — no need to push hard.",
   waterMl: "Drink a glass of water now and keep one within reach.",
   restingHr: "Sit down, rest for a few minutes, then re-measure while calm.",
@@ -64,8 +63,7 @@ export function buildActionPlan(pattern: PatternResult): ActionPlan {
   }
 
   const keys = pattern.drivers.map((d) => d.key);
-  const pick = (map: Record<MetricKey, string>) =>
-    keys.map((k) => map[k]).slice(0, 3);
+  const pick = (map: Record<MetricKey, string>) => keys.map((k) => map[k]).slice(0, 3);
 
   const seekHelp = [
     "Consider speaking with a healthcare professional or a trusted adult if this pattern persists for more than a few days or worries you.",

@@ -40,16 +40,8 @@ function todayIso() {
 }
 
 function VitalsPage() {
-  const {
-    records,
-    baseline,
-    dataset,
-    demoMode,
-    upsertRecord,
-    addBmi,
-    clearRecords,
-    clearBmi,
-  } = useEco();
+  const { records, baseline, dataset, demoMode, upsertRecord, addBmi, clearRecords, clearBmi } =
+    useEco();
 
   const [metric, setMetric] = useState<MetricKey>("steps");
   const [waterGoal, setWaterGoal] = useState(2500);
@@ -248,8 +240,8 @@ function VitalsPage() {
               </Button>
             </div>
             <p className="mt-4 text-xs text-muted-foreground">
-              Environmental fields are the same input path a physical EcoVitals sensor
-              will use later — sensor → data layer → pattern engine → AI.
+              Environmental fields are the same input path a physical EcoVitals sensor will use
+              later — sensor → data layer → pattern engine → AI.
             </p>
           </section>
 
@@ -314,8 +306,8 @@ function VitalsPage() {
               </ul>
             )}
             <p className="mt-4 text-xs text-muted-foreground">
-              BMI is a rough population measure and says nothing about your personal
-              baseline pattern on its own.
+              BMI is a rough population measure and says nothing about your personal baseline
+              pattern on its own.
             </p>
           </section>
         </div>
@@ -340,15 +332,7 @@ function VitalsPage() {
   );
 }
 
-function Field({
-  label,
-  id,
-  children,
-}: {
-  label: string;
-  id: string;
-  children: React.ReactNode;
-}) {
+function Field({ label, id, children }: { label: string; id: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
       <Label htmlFor={id} className="text-xs font-semibold text-muted-foreground">

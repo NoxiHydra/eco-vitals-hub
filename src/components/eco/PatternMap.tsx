@@ -8,9 +8,7 @@ import { METRICS } from "@/lib/eco/types";
  * Clicking a measurement explains its contribution.
  */
 export function PatternMap({ pattern }: { pattern: PatternResult }) {
-  const [selected, setSelected] = useState<string | null>(
-    pattern.changes[0]?.key ?? null,
-  );
+  const [selected, setSelected] = useState<string | null>(pattern.changes[0]?.key ?? null);
   const active = pattern.changes.find((c) => c.key === selected) ?? null;
 
   const tone = (level: string) =>
@@ -25,8 +23,8 @@ export function PatternMap({ pattern }: { pattern: PatternResult }) {
       <div className="relative">
         <h2 className="font-display text-xl font-bold">Pattern map</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          How each measurement fed into the pattern EcoVitals detected. Select one
-          to see its contribution.
+          How each measurement fed into the pattern EcoVitals detected. Select one to see its
+          contribution.
         </p>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -83,9 +81,7 @@ export function PatternMap({ pattern }: { pattern: PatternResult }) {
           <aside className="glass-tile p-4">
             {active ? (
               <>
-                <h3 className="font-display font-bold">
-                  {METRICS[active.key].label}
-                </h3>
+                <h3 className="font-display font-bold">{METRICS[active.key].label}</h3>
                 <dl className="mt-3 space-y-2 text-sm">
                   <div className="flex justify-between gap-3">
                     <dt className="text-muted-foreground">Your baseline</dt>
@@ -122,9 +118,7 @@ export function PatternMap({ pattern }: { pattern: PatternResult }) {
                 </p>
               </>
             ) : (
-              <p className="text-sm text-muted-foreground">
-                No measurements available yet.
-              </p>
+              <p className="text-sm text-muted-foreground">No measurements available yet.</p>
             )}
           </aside>
         </div>

@@ -86,8 +86,7 @@ function Index() {
             </div>
             {pattern.changes.length === 0 ? (
               <p className="glass-panel p-6 text-muted-foreground">
-                No measurements yet. Add data on the Vitals page, or start Demo
-                Mode above.
+                No measurements yet. Add data on the Vitals page, or start Demo Mode above.
               </p>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -106,32 +105,32 @@ function Index() {
           ) : null}
 
           {timeline.length > 0 ? (
-          <section aria-label="Recent days">
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-              <h2 className="text-xl font-bold">Last few days</h2>
-              <Button variant="ghost" asChild>
-                <Link to="/timeline">Full timeline</Link>
-              </Button>
-            </div>
-            <ol className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {timeline.slice(-5).map((point) => (
-                <li key={point.date} className="hub-card eco-fade-up p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    {new Date(`${point.date}T12:00:00Z`).toLocaleDateString(undefined, {
-                      weekday: "short",
-                      day: "numeric",
-                      month: "short",
-                    })}
-                  </p>
-                  <p
-                    className={`mt-2 inline-block rounded-full px-2 py-1 text-xs font-bold ${levelChip[point.level]}`}
-                  >
-                    {point.label}
-                  </p>
-                </li>
-              ))}
-            </ol>
-          </section>
+            <section aria-label="Recent days">
+              <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+                <h2 className="text-xl font-bold">Last few days</h2>
+                <Button variant="ghost" asChild>
+                  <Link to="/timeline">Full timeline</Link>
+                </Button>
+              </div>
+              <ol className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                {timeline.slice(-5).map((point) => (
+                  <li key={point.date} className="hub-card eco-fade-up p-4">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      {new Date(`${point.date}T12:00:00Z`).toLocaleDateString(undefined, {
+                        weekday: "short",
+                        day: "numeric",
+                        month: "short",
+                      })}
+                    </p>
+                    <p
+                      className={`mt-2 inline-block rounded-full px-2 py-1 text-xs font-bold ${levelChip[point.level]}`}
+                    >
+                      {point.label}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </section>
           ) : null}
 
           <section aria-label="How EcoVitals works" className="glass-panel p-6">

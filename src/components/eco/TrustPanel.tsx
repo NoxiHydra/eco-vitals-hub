@@ -47,12 +47,10 @@ export function TrustPanel({
           <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted-foreground">
             <li>These measurements cannot determine the cause of a change.</li>
             <li>
-              Symptoms, stress, medication, travel, heat and illness are not
-              measured unless you record them.
+              Symptoms, stress, medication, travel, heat and illness are not measured unless you
+              record them.
             </li>
-            <li>
-              Missing days reduce how confident the comparison can be.
-            </li>
+            <li>Missing days reduce how confident the comparison can be.</li>
             <li>This does not indicate a diagnosis.</li>
           </ul>
         </div>
