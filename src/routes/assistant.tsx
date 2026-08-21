@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
-import { Send } from "lucide-react";
-import { useState } from "react";
+import { Loader2, Mic, Send, Square, Volume2, VolumeX } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 
 import { AppShell } from "@/components/eco/AppShell";
 import { RichText } from "@/components/eco/RichText";
@@ -11,6 +12,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { buildAiContext } from "@/lib/eco/aiContext";
 import { askAssistant } from "@/lib/eco/assistant.functions";
 import { useEco } from "@/lib/eco/provider";
+import {
+  speak,
+  startVoiceCapture,
+  stopSpeaking,
+  transcribeBlob,
+  voiceCaptureSupported,
+  type VoiceCaptureHandle,
+} from "@/lib/eco/voice";
 
 const TITLE = "AI assistant — ask about your EcoVitals pattern";
 const DESCRIPTION =
@@ -41,6 +50,8 @@ interface Msg {
   content: string;
 }
 
+type VoiceState = "idle" | "listening" | "transcribing";
+
 function AssistantPage() {
   const { records, baseline, pattern, demoMode } = useEco();
   const ask = useServerFn(askAssistant);
@@ -53,6 +64,24 @@ function AssistantPage() {
     },
   ]);
 
+  // Voice input: record → server-side Whisper transcription → normal send.
+  const [voiceState, setVoiceState] = useState<VoiceState>("idle");
+  const [heard, setHeard] = useState("");
+  const [voiceSupported, setVoiceSupported] = useState(true);
+  const [speaking, setSpeaking] = useState(false);
+  const captureRef = useRef<VoiceCaptureHandle | null>(null);
+  /** True when the in-flight question came from the microphone. */
+  const voiceOriginRef = useRef(false);
+  const lastReplyRef = useRef("");
+
+  useEffect(() => {
+    setVoiceSupported(voiceCaptureSupported());
+    return () => {
+      captureRef.current?.cancel();
+      stopSpeaking();
+    };
+  }, []);
+
   const mutation = useMutation({
     mutationFn: async (question: string) => {
       const history: Msg[] = [
@@ -63,16 +92,21 @@ function AssistantPage() {
       return ask({ data: { context, messages: history } });
     },
     onSuccess: (result) => {
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          content:
-            result.error ?? result.reply ?? "The assistant could not respond. Please try again.",
-        },
-      ]);
+      const content =
+        result.error ?? result.reply ?? "The assistant could not respond. Please try again.";
+      setMessages((prev) => [...prev, { role: "assistant", content }]);
+      // Speak only successful answers to voice-asked questions — never errors.
+      if (!result.error && result.reply) {
+        lastReplyRef.current = result.reply;
+        if (voiceOriginRef.current) {
+          setSpeaking(true);
+          speak(result.reply, () => setSpeaking(false));
+        }
+      }
+      voiceOriginRef.current = false;
     },
     onError: () => {
+      voiceOriginRef.current = false;
       setMessages((prev) => [
         ...prev,
         {
@@ -83,12 +117,84 @@ function AssistantPage() {
     },
   });
 
-  function send(question: string) {
+  function send(question: string, viaVoice = false) {
     const trimmed = question.trim();
     if (!trimmed || mutation.isPending) return;
+    voiceOriginRef.current = viaVoice;
+    stopSpeaking();
+    setSpeaking(false);
     setMessages((prev) => [...prev, { role: "user", content: trimmed }]);
     setInput("");
     mutation.mutate(trimmed);
+  }
+
+  async function handleAudio(blob: Blob) {
+    setVoiceState("transcribing");
+    const outcome = await transcribeBlob(blob, "en");
+    setVoiceState("idle");
+    if (!outcome.ok) {
+      toast.error(outcome.error);
+      return;
+    }
+    if (!outcome.transcript) {
+      toast.error("I couldn't understand that. Please try again.");
+      return;
+    }
+    setHeard(outcome.transcript);
+    send(outcome.transcript, true);
+  }
+
+  async function toggleVoice() {
+    if (voiceState === "listening") {
+      // Second tap: stop recording now and transcribe what was captured.
+      captureRef.current?.finish();
+      return;
+    }
+    if (voiceState !== "idle") return;
+    if (!voiceCaptureSupported()) {
+      setVoiceSupported(false);
+      toast.error(
+        "Voice recording isn't supported in this browser. Please use a supported browser or type your message instead.",
+      );
+      return;
+    }
+    stopSpeaking();
+    setSpeaking(false);
+    setVoiceState("listening");
+    const handle = await startVoiceCapture({
+      onAudio: (blob) => {
+        captureRef.current = null;
+        void handleAudio(blob);
+      },
+      onEmpty: () => {
+        captureRef.current = null;
+        setVoiceState("idle");
+        toast.error("I couldn't understand that. Please try again.");
+      },
+      onError: (_code, message) => {
+        captureRef.current = null;
+        setVoiceState("idle");
+        toast.error(message);
+      },
+    });
+    if (!handle) {
+      setVoiceState("idle");
+      return;
+    }
+    captureRef.current = handle;
+  }
+
+  function toggleSpeech() {
+    if (speaking) {
+      stopSpeaking();
+      setSpeaking(false);
+      return;
+    }
+    const last = [...messages].reverse().find((m) => m.role === "assistant");
+    const text = lastReplyRef.current || last?.content || "";
+    if (!text) return;
+    setSpeaking(true);
+    speak(text, () => setSpeaking(false));
   }
 
   return (
@@ -118,6 +224,17 @@ function AssistantPage() {
             ) : null}
           </ol>
 
+          {voiceState !== "idle" || heard ? (
+            <p className="mt-4 text-xs text-muted-foreground" aria-live="polite">
+              {voiceState === "listening"
+                ? "Listening… tap the mic again to stop."
+                : voiceState === "transcribing"
+                  ? "Transcribing…"
+                  : null}
+              {heard ? <span className="block">Heard: “{heard}”</span> : null}
+            </p>
+          ) : null}
+
           <form
             className="mt-5 flex items-end gap-3"
             onSubmit={(e) => {
@@ -138,6 +255,41 @@ function AssistantPage() {
                 }
               }}
             />
+            <Button
+              type="button"
+              variant={voiceState === "listening" ? "default" : "outline"}
+              onClick={() => void toggleVoice()}
+              disabled={mutation.isPending || voiceState === "transcribing"}
+              aria-label={voiceState === "listening" ? "Stop recording" : "Ask by voice"}
+              title={
+                voiceSupported
+                  ? voiceState === "listening"
+                    ? "Stop recording"
+                    : "Ask by voice"
+                  : "Voice is unavailable in this browser"
+              }
+            >
+              {voiceState === "listening" ? (
+                <Square className="size-4" aria-hidden />
+              ) : voiceState === "transcribing" ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden />
+              ) : (
+                <Mic className="size-4" aria-hidden />
+              )}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={toggleSpeech}
+              aria-label={speaking ? "Stop speaking" : "Read the last answer aloud"}
+              title={speaking ? "Stop speaking" : "Read the last answer aloud"}
+            >
+              {speaking ? (
+                <VolumeX className="size-4" aria-hidden />
+              ) : (
+                <Volume2 className="size-4" aria-hidden />
+              )}
+            </Button>
             <Button type="submit" disabled={mutation.isPending} aria-label="Send question">
               <Send className="size-4" aria-hidden />
             </Button>

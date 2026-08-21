@@ -1,4 +1,4 @@
-import { Loader2, Mic, MicOff, Volume2, X } from "lucide-react";
+import { Loader2, Mic, MicOff, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -10,21 +10,19 @@ import { useEco } from "@/lib/eco/provider";
 import {
   looksLikeEmergency,
   speak,
-  speechRecognitionSupported,
-  startRecognition,
+  startVoiceCapture,
   stopSpeaking,
+  transcribeBlob,
+  voiceCaptureSupported,
+  type VoiceCaptureHandle,
 } from "@/lib/eco/voice";
 
-type HandsFreeState = "off" | "wake" | "listening" | "thinking" | "speaking";
+type HandsFreeState = "idle" | "listening" | "transcribing" | "thinking" | "speaking" | "error";
 
 const WAKE_PATTERNS = [/\bhey,? ?eco ?vitals\b/, /\bhi,? ?eco ?vitals\b/, /\beco ?vitals\b/];
 
-/**
- * The recognizer emits `isFinal` segments mid-utterance (e.g. after a short
- * pause), so a single event never means the user finished speaking. Speech is
- * buffered and only submitted after this much silence.
- */
-const SILENCE_TIMEOUT_MS = 1600;
+/** Spoken language hint sent to the Whisper STT endpoint. */
+const STT_LANGUAGE = "en";
 
 function hasWakeWord(text: string): boolean {
   const lower = text.toLowerCase();
@@ -39,29 +37,33 @@ function textAfterWakeWord(text: string): string {
     .trim();
 }
 
-const STATE_COPY: Record<Exclude<HandsFreeState, "off">, string> = {
-  wake: 'Say "Hey EcoVitals"',
+const STATE_COPY: Record<Exclude<HandsFreeState, "idle">, string> = {
   listening: "Listening…",
+  transcribing: "Transcribing…",
   thinking: "Thinking…",
   speaking: "Speaking…",
+  error: "Voice unavailable",
 };
 
 /**
- * Floating hands-free control available on every page. Tap to enable, then say
- * "Hey EcoVitals" followed by a question — or an emergency phrase, which opens
- * Emergency Mode and logs a record.
+ * Floating hands-free control available on every page. Tap to enable, then
+ * speak — utterances are recorded with MediaRecorder, transcribed server-side
+ * (Whisper), and answered by the existing AI assistant. An emergency phrase
+ * opens Emergency Mode and logs a record.
  */
 export function HandsFreeMic() {
   const { records, baseline, pattern, demoMode } = useEco();
   const { activate, phase } = useEmergency();
-  const [state, setState] = useState<HandsFreeState>("off");
+  const [state, setState] = useState<HandsFreeState>("idle");
   const [heard, setHeard] = useState("");
   const [reply, setReply] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
   const [supported, setSupported] = useState(true);
+  /** Bumped to restart capture when the state alone doesn't change. */
+  const [take, setTake] = useState(0);
 
   const armedRef = useRef(false);
-  const processingRef = useRef(false);
-  const stateRef = useRef<HandsFreeState>("off");
+  const stateRef = useRef<HandsFreeState>("idle");
   stateRef.current = state;
 
   const phaseRef = useRef(phase);
@@ -73,211 +75,184 @@ export function HandsFreeMic() {
   const ecoRef = useRef({ records, baseline, pattern, demoMode });
   ecoRef.current = { records, baseline, pattern, demoMode };
 
-  // Accumulated speech: final segments plus the latest interim fragment.
-  const finalSegmentsRef = useRef("");
-  const interimRef = useRef("");
-  const silenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Recognition lifecycle guards — one active session, restarted on `onend`.
-  const recognitionRef = useRef<ReturnType<typeof startRecognition>>(null);
-  const recognitionRunningRef = useRef(false);
-  const startListeningRef = useRef<() => void>(() => undefined);
+  const captureRef = useRef<VoiceCaptureHandle | null>(null);
 
   useEffect(() => {
-    setSupported(speechRecognitionSupported());
+    setSupported(voiceCaptureSupported());
   }, []);
 
-  const combinedTranscript = () =>
-    `${finalSegmentsRef.current} ${interimRef.current}`.replace(/\s+/g, " ").trim();
-
-  function clearSilenceTimer() {
-    if (silenceTimerRef.current !== null) {
-      clearTimeout(silenceTimerRef.current);
-      silenceTimerRef.current = null;
-    }
-  }
-
-  function clearSpeechBuffers() {
-    finalSegmentsRef.current = "";
-    interimRef.current = "";
-    clearSilenceTimer();
-  }
-
-  const say = useCallback((text: string) => {
-    setState("speaking");
-    speak(text, () => {
-      processingRef.current = false;
-      armedRef.current = false;
-      setState((prev) => (prev === "off" ? "off" : "wake"));
-    });
-  }, []);
-
-  const handleCommand = useCallback(
-    async (command: string) => {
-      if (processingRef.current) return;
-      processingRef.current = true;
-      setState("thinking");
-      const ctx = ecoRef.current;
-      try {
-        const result = await askAssistant({
-          data: {
-            context: buildAiContext(ctx),
-            clientKey: getDeviceId(),
-            messages: [{ role: "user" as const, content: command }],
-          },
-        });
-        const text =
-          result.error ?? result.reply ?? "I couldn't answer that right now. Please try again.";
-        setReply(text);
-        say(text);
-      } catch {
-        const text = "I couldn't reach the assistant. Please try again.";
-        setReply(text);
-        say(text);
+  const ask = useCallback(async (command: string) => {
+    setState("thinking");
+    const ctx = ecoRef.current;
+    try {
+      const result = await askAssistant({
+        data: {
+          context: buildAiContext(ctx),
+          clientKey: getDeviceId(),
+          messages: [{ role: "user" as const, content: command }],
+        },
+      });
+      if (result.error) {
+        // Don't speak error messages — show them and return to listening.
+        setReply(result.error);
+        toast.error(result.error);
+        setState("listening");
+        return;
       }
-    },
-    [say],
-  );
+      const text = result.reply?.trim() ?? "";
+      if (!text) {
+        setState("listening");
+        return;
+      }
+      setReply(text);
+      setState("speaking");
+      speak(text, () => {
+        if (stateRef.current === "speaking") setState("listening");
+      });
+    } catch {
+      const message = "EcoVitals AI is temporarily unavailable.";
+      setReply(message);
+      toast.error(message);
+      setState("listening");
+    }
+  }, []);
 
-  const handleCommandRef = useRef(handleCommand);
-  handleCommandRef.current = handleCommand;
+  const askRef = useRef(ask);
+  askRef.current = ask;
 
-  /** Handles one completed utterance (called after the user stopped speaking). */
-  function processUtterance(raw: string) {
-    const text = raw.replace(/\s+/g, " ").trim();
-    if (!text || processingRef.current) return;
-
+  /** Routes one finished transcript: emergency, wake-word gating, or question. */
+  function handleTranscript(text: string) {
     if (looksLikeEmergency(text)) {
       armedRef.current = false;
       if (phaseRef.current === "idle") {
         void activateRef.current("handsfree", `Hands-Free trigger: "${text}"`);
       }
+      setState("listening");
       return;
     }
 
-    if (armedRef.current || stateRef.current === "listening") {
+    if (armedRef.current) {
       armedRef.current = false;
       const command = hasWakeWord(text) ? textAfterWakeWord(text) : text;
-      void handleCommandRef.current(command.length > 0 ? command : text);
+      void askRef.current(command.length > 0 ? command : text);
       return;
     }
 
     if (hasWakeWord(text)) {
       const after = textAfterWakeWord(text);
       if (after.length > 3) {
-        void handleCommandRef.current(after);
+        void askRef.current(after);
       } else {
+        // Wake word alone ("Hey EcoVitals") — the next utterance is the command.
         armedRef.current = true;
         setState("listening");
       }
+      return;
     }
+
+    // Not addressed to EcoVitals — keep listening without calling the AI.
+    setState("listening");
   }
 
-  /** Silence detected: the user finished speaking — submit the full utterance. */
-  function flushUtterance() {
-    silenceTimerRef.current = null;
-    const text = combinedTranscript();
-    finalSegmentsRef.current = "";
-    interimRef.current = "";
-    processUtterance(text);
-  }
-
-  function handleResult({ transcript, isFinal }: { transcript: string; isFinal: boolean }) {
-    if (isFinal) {
-      finalSegmentsRef.current = `${finalSegmentsRef.current} ${transcript}`.trim();
-      interimRef.current = "";
-    } else {
-      interimRef.current = transcript;
+  /** One recorded utterance → server transcription → transcript routing. */
+  async function handleAudio(blob: Blob) {
+    setState("transcribing");
+    const outcome = await transcribeBlob(blob, STT_LANGUAGE);
+    if (stateRef.current !== "transcribing") return; // disabled meanwhile
+    if (!outcome.ok) {
+      setErrorMessage(outcome.error);
+      setState("error");
+      return;
     }
-    setHeard(combinedTranscript());
-    // Any speech activity (interim or final) resets the silence timer, so the
-    // request is only sent once the user has actually stopped talking.
-    clearSilenceTimer();
-    silenceTimerRef.current = setTimeout(flushUtterance, SILENCE_TIMEOUT_MS);
+    const text = outcome.transcript;
+    if (!text) {
+      toast.error("I couldn't understand that. Please try again.");
+      setState("listening");
+      return;
+    }
+    setHeard(text);
+    handleTranscript(text);
   }
 
-  const handleResultRef = useRef(handleResult);
-  handleResultRef.current = handleResult;
+  const handleAudioRef = useRef(handleAudio);
+  handleAudioRef.current = handleAudio;
 
-  const stopListening = useCallback(() => {
-    recognitionRunningRef.current = false;
-    recognitionRef.current?.stop();
-    recognitionRef.current = null;
-  }, []);
+  // Capture runs exactly while state === "listening". `take` restarts capture
+  // after a quiet/no-speech recording, where the state itself doesn't change.
+  useEffect(() => {
+    if (state !== "listening") return;
+    let disposed = false;
+    let handle: VoiceCaptureHandle | null = null;
 
-  const startListening = useCallback(() => {
-    if (recognitionRunningRef.current) return;
-    const handle = startRecognition({
-      continuous: true,
-      onResult: (result) => handleResultRef.current(result),
-      onError: (message, code) => {
-        // Benign: no speech detected — the session ends and is restarted quietly.
-        if (code === "no-speech") return;
+    void startVoiceCapture({
+      onAudio: (blob) => {
+        if (!disposed) void handleAudioRef.current(blob);
+      },
+      onEmpty: () => {
+        // Silence or accidental mic noise — never sent anywhere. Keep listening.
+        if (!disposed) setTake((t) => t + 1);
+      },
+      onError: (code, message) => {
+        if (disposed) return;
         toast.error(message);
-        if (code === "not-allowed" || code === "service-not-allowed" || code === "audio-capture") {
-          armedRef.current = false;
-          // Set the ref synchronously so the `onend` handler doesn't restart.
-          stateRef.current = "off";
-          setState("off");
+        if (code === "permission-denied" || code === "no-microphone" || code === "unsupported") {
+          setErrorMessage(message);
+          setState("error");
+        } else {
+          setTake((t) => t + 1);
         }
       },
-      onEnd: () => {
-        recognitionRunningRef.current = false;
-        recognitionRef.current = null;
-        // Restart if recognition ended unexpectedly while Hands-Free Mode is on.
-        const s = stateRef.current;
-        if (s === "wake" || s === "listening") startListeningRef.current();
-      },
+    }).then((h) => {
+      if (disposed) {
+        h?.cancel();
+        return;
+      }
+      handle = h;
+      captureRef.current = h;
     });
-    if (!handle) {
-      toast.error("Voice recognition is not supported in this browser.");
-      stateRef.current = "off";
-      setState("off");
-      return;
-    }
-    recognitionRef.current = handle;
-    recognitionRunningRef.current = true;
-  }, []);
-  startListeningRef.current = startListening;
 
-  // Recognition runs whenever hands-free is on and nothing is being spoken.
-  useEffect(() => {
-    if (state === "wake" || state === "listening") {
-      startListening();
-    } else {
-      stopListening();
-    }
-    return () => stopListening();
-  }, [state, startListening, stopListening]);
-
-  useEffect(() => () => clearSilenceTimer(), []);
+    return () => {
+      disposed = true;
+      captureRef.current = null;
+      handle?.cancel();
+    };
+  }, [state, take]);
 
   function enable() {
-    if (!speechRecognitionSupported()) {
-      toast.error("Voice recognition is not supported in this browser.");
+    if (!voiceCaptureSupported()) {
+      const message =
+        "Voice recognition isn't supported in this browser. Please use a supported browser or type your message instead.";
+      setErrorMessage(message);
+      setState("error");
+      toast.error(message);
       return;
     }
-    clearSpeechBuffers();
     setHeard("");
     setReply("");
+    setErrorMessage("");
     armedRef.current = false;
-    processingRef.current = false;
-    setState("wake");
-    toast.success('Hands-Free Mode on. Say "Hey EcoVitals".');
+    setState("listening");
+    toast.success('Hands-Free Mode on. Say "Hey EcoVitals" followed by a question.');
   }
 
   function disable() {
     armedRef.current = false;
-    processingRef.current = false;
-    clearSpeechBuffers();
-    stopListening();
+    captureRef.current?.cancel();
+    captureRef.current = null;
     stopSpeaking();
-    setState("off");
+    setState("idle");
     setHeard("");
+    setReply("");
+    setErrorMessage("");
     toast.success("Hands-Free Mode off.");
   }
 
-  const active = state !== "off";
+  function haltSpeech() {
+    stopSpeaking();
+    if (stateRef.current === "speaking") setState("listening");
+  }
+
+  const active = state !== "idle";
 
   return (
     <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2 print:hidden">
@@ -285,10 +260,12 @@ export function HandsFreeMic() {
         <div className="glass-panel w-72 p-4 text-sm">
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-2 font-semibold">
-              {state === "thinking" ? (
+              {state === "thinking" || state === "transcribing" ? (
                 <Loader2 className="size-4 animate-spin text-primary" aria-hidden />
               ) : state === "speaking" ? (
                 <Volume2 className="size-4 text-primary" aria-hidden />
+              ) : state === "error" ? (
+                <MicOff className="size-4 text-destructive" aria-hidden />
               ) : (
                 <span className="relative grid size-4 place-items-center">
                   <span className="absolute size-3 animate-ping rounded-full bg-primary/60" />
@@ -297,18 +274,46 @@ export function HandsFreeMic() {
               )}
               {STATE_COPY[state]}
             </span>
-            <button
-              type="button"
-              onClick={disable}
-              aria-label="Exit Hands-Free Mode"
-              className="rounded-full p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-            >
-              <X className="size-4" aria-hidden />
-            </button>
+            <span className="flex items-center gap-1">
+              {state === "speaking" ? (
+                <button
+                  type="button"
+                  onClick={haltSpeech}
+                  aria-label="Stop speaking"
+                  className="rounded-full p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                >
+                  <VolumeX className="size-4" aria-hidden />
+                </button>
+              ) : null}
+              {state === "error" ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setErrorMessage("");
+                    setState("listening");
+                  }}
+                  aria-label="Retry voice input"
+                  className="rounded-full p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                >
+                  <RotateCcw className="size-4" aria-hidden />
+                </button>
+              ) : null}
+              <button
+                type="button"
+                onClick={disable}
+                aria-label="Exit Hands-Free Mode"
+                className="rounded-full p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              >
+                <X className="size-4" aria-hidden />
+              </button>
+            </span>
           </div>
 
           {heard ? (
             <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">Heard: “{heard}”</p>
+          ) : null}
+          {state === "error" && errorMessage ? (
+            <p className="mt-2 text-xs leading-relaxed text-destructive">{errorMessage}</p>
           ) : null}
           {reply ? (
             <p className="mt-2 line-clamp-4 text-xs leading-relaxed text-foreground">{reply}</p>

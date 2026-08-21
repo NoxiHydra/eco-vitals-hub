@@ -1,7 +1,257 @@
 /**
- * Browser speech helpers (Web Speech API). Everything here is browser-only —
- * call from effects or event handlers, never during render/SSR.
+ * Browser voice helpers. Everything here is browser-only — call from effects
+ * or event handlers, never during render/SSR.
+ *
+ * Primary transcription path: microphone audio is captured with MediaRecorder
+ * and uploaded to the server-side Whisper STT endpoint (/api/transcribe).
+ *
+ * The Web Speech API helpers below (startRecognition & friends) are kept ONLY
+ * as an on-device, opt-in fallback for the emergency SOS sentinel — that audio
+ * never leaves the browser. They must not be used for AI transcription.
  */
+
+/* ------------------------------------------------------------------------ */
+/* Microphone capture (primary path)                                        */
+/* ------------------------------------------------------------------------ */
+
+export type VoiceCaptureErrorCode =
+  "unsupported" | "permission-denied" | "no-microphone" | "recorder-error";
+
+export interface VoiceCaptureHandle {
+  /** Stop recording now and emit whatever was captured. */
+  finish: () => void;
+  /** Stop recording and discard the audio. */
+  cancel: () => void;
+}
+
+export function voiceCaptureSupported(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof navigator !== "undefined" &&
+    typeof navigator.mediaDevices?.getUserMedia === "function" &&
+    typeof window.MediaRecorder === "function"
+  );
+}
+
+const MIME_CANDIDATES = [
+  "audio/webm;codecs=opus",
+  "audio/webm",
+  "audio/mp4",
+  "audio/ogg;codecs=opus",
+];
+
+function pickMimeType(): string | null {
+  for (const mime of MIME_CANDIDATES) {
+    if (MediaRecorder.isTypeSupported(mime)) return mime;
+  }
+  return null;
+}
+
+/** RMS below this counts as silence. Mic levels vary, so keep it low. */
+const SPEECH_RMS_THRESHOLD = 0.015;
+/** Recordings shorter than this are discarded as accidental noise. */
+const MIN_RECORDING_MS = 500;
+
+/**
+ * Records one utterance from the microphone. Recording stops automatically
+ * after `silenceMs` of quiet once speech has been detected, or at
+ * `maxDurationMs`, whichever comes first. The captured audio is delivered to
+ * `onAudio` exactly once (unless cancelled).
+ */
+export async function startVoiceCapture(opts: {
+  onAudio: (blob: Blob) => void;
+  /** Called when the recording contained no usable speech — not an error. */
+  onEmpty?: () => void;
+  onError: (code: VoiceCaptureErrorCode, message: string) => void;
+  silenceMs?: number;
+  maxDurationMs?: number;
+}): Promise<VoiceCaptureHandle | null> {
+  if (!voiceCaptureSupported()) {
+    opts.onError(
+      "unsupported",
+      "Voice recording isn't supported in this browser. Please use a supported browser or type your message instead.",
+    );
+    return null;
+  }
+
+  const silenceMs = opts.silenceMs ?? 1600;
+  const maxDurationMs = opts.maxDurationMs ?? 25000;
+
+  let stream: MediaStream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
+    });
+  } catch (error) {
+    const name = error instanceof DOMException ? error.name : "";
+    if (name === "NotAllowedError" || name === "SecurityError") {
+      opts.onError("permission-denied", "Microphone access is required for voice input.");
+    } else if (name === "NotFoundError" || name === "OverconstrainedError") {
+      opts.onError("no-microphone", "No microphone was found on this device.");
+    } else {
+      opts.onError("recorder-error", "The microphone could not be started.");
+    }
+    return null;
+  }
+
+  const chunks: Blob[] = [];
+  let recorder: MediaRecorder;
+  try {
+    const mimeType = pickMimeType();
+    recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+  } catch {
+    stream.getTracks().forEach((track) => track.stop());
+    opts.onError("unsupported", "Voice recording isn't supported in this browser.");
+    return null;
+  }
+
+  let cancelled = false;
+  let finished = false;
+  let hasSpeech = false;
+  let lastSpeechAt = Date.now();
+  const startedAt = Date.now();
+
+  // Silence detection via an analyser node. If AudioContext is unavailable,
+  // recording simply runs until maxDurationMs or a manual finish().
+  let audioContext: AudioContext | null = null;
+  let meter: ReturnType<typeof setInterval> | null = null;
+  try {
+    const Ctor =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (Ctor) {
+      audioContext = new Ctor();
+      const analyser = audioContext.createAnalyser();
+      analyser.fftSize = 2048;
+      audioContext.createMediaStreamSource(stream).connect(analyser);
+      const buffer = new Uint8Array(analyser.fftSize);
+      meter = setInterval(() => {
+        analyser.getByteTimeDomainData(buffer);
+        let sum = 0;
+        for (let i = 0; i < buffer.length; i += 1) {
+          const v = (buffer[i]! - 128) / 128;
+          sum += v * v;
+        }
+        const rms = Math.sqrt(sum / buffer.length);
+        if (rms > SPEECH_RMS_THRESHOLD) {
+          hasSpeech = true;
+          lastSpeechAt = Date.now();
+        } else if (hasSpeech && Date.now() - lastSpeechAt >= silenceMs) {
+          finish();
+        }
+      }, 100);
+    }
+  } catch {
+    audioContext = null;
+  }
+
+  let maxTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const cleanup = () => {
+    if (meter !== null) clearInterval(meter);
+    if (maxTimer !== null) clearTimeout(maxTimer);
+    stream.getTracks().forEach((track) => track.stop());
+    void audioContext?.close().catch(() => undefined);
+  };
+
+  const emit = () => {
+    cleanup();
+    if (cancelled) return;
+    const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+    const longEnough = Date.now() - startedAt >= MIN_RECORDING_MS;
+    if (!hasSpeech || !longEnough || blob.size === 0) {
+      opts.onEmpty?.();
+      return;
+    }
+    opts.onAudio(blob);
+  };
+
+  function finish() {
+    if (finished) return;
+    finished = true;
+    try {
+      if (recorder.state !== "inactive") recorder.stop();
+    } catch {
+      emit();
+    }
+  }
+
+  recorder.ondataavailable = (event) => {
+    if (event.data.size > 0) chunks.push(event.data);
+  };
+  recorder.onstop = emit;
+  recorder.onerror = () => {
+    if (finished) return;
+    finished = true;
+    cleanup();
+    if (!cancelled) opts.onError("recorder-error", "The recording failed. Please try again.");
+  };
+
+  recorder.start(250);
+  maxTimer = setTimeout(finish, maxDurationMs);
+
+  return {
+    finish,
+    cancel: () => {
+      cancelled = true;
+      finish();
+    },
+  };
+}
+
+/* ------------------------------------------------------------------------ */
+/* Transcription upload (primary path)                                      */
+/* ------------------------------------------------------------------------ */
+
+export type TranscriptionOutcome = { ok: true; transcript: string } | { ok: false; error: string };
+
+/** Uploads one recording to the server-side Whisper STT endpoint. */
+export async function transcribeBlob(blob: Blob, language = "en"): Promise<TranscriptionOutcome> {
+  const form = new FormData();
+  form.append("audio", blob, "voice.webm");
+  form.append("language", language);
+
+  let response: Response;
+  try {
+    response = await fetch("/api/transcribe", { method: "POST", body: form });
+  } catch {
+    return {
+      ok: false,
+      error: "Voice transcription couldn't connect. Please check your connection.",
+    };
+  }
+
+  let payload: { transcript?: unknown; error?: unknown } = {};
+  try {
+    payload = (await response.json()) as typeof payload;
+  } catch {
+    payload = {};
+  }
+
+  if (!response.ok) {
+    return {
+      ok: false,
+      error:
+        typeof payload.error === "string"
+          ? payload.error
+          : "Voice transcription failed. Please try again.",
+    };
+  }
+  return {
+    ok: true,
+    transcript: typeof payload.transcript === "string" ? payload.transcript.trim() : "",
+  };
+}
+
+/* ------------------------------------------------------------------------ */
+/* On-device Web Speech API fallback (SOS sentinel only — do not use for AI) */
+/* ------------------------------------------------------------------------ */
+
+/**
+ * Default recognition language for the on-device fallback: Indian English.
+ * Browsers that don't know `en-IN` fall back to their own default English.
+ */
+export const SPEECH_LANG = "en-IN";
 
 export interface RecognitionResultLike {
   transcript: string;
@@ -55,7 +305,7 @@ export function startRecognition(opts: {
   if (!Ctor) return null;
 
   const recognition = new Ctor();
-  recognition.lang = "en-US";
+  recognition.lang = SPEECH_LANG;
   recognition.continuous = opts.continuous ?? false;
   recognition.interimResults = true;
 
