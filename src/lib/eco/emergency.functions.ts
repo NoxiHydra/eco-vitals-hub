@@ -18,7 +18,7 @@ const Input = z.object({
  * scopes every update to the matching device id.
  */
 export const updateOwnEmergency = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.parse(input))
+  .validator((input: unknown) => Input.parse(input))
   .handler(async ({ data }) => {
     const { id, deviceId, ...patch } = data;
     const entries = Object.entries(patch).filter(([, value]) => value !== undefined);

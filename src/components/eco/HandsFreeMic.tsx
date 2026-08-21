@@ -19,7 +19,11 @@ import {
 
 type HandsFreeState = "idle" | "listening" | "transcribing" | "thinking" | "speaking" | "error";
 
-const WAKE_PATTERNS = [/\bhey,? ?eco ?vitals\b/, /\bhi,? ?eco ?vitals\b/, /\beco ?vitals\b/];
+const WAKE_PATTERNS = [
+  /\bhey,? ?eco[- ]?vitals\b/,
+  /\bhi,? ?eco[- ]?vitals\b/,
+  /\beco[- ]?vitals\b/,
+];
 
 /** Spoken language hint sent to the Whisper STT endpoint. */
 const STT_LANGUAGE = "en";
@@ -33,7 +37,7 @@ function hasWakeWord(text: string): boolean {
 function textAfterWakeWord(text: string): string {
   return text
     .toLowerCase()
-    .replace(/^.*?eco ?vitals\b[,.! ]*/, "")
+    .replace(/^.*?eco[- ]?vitals\b[,.! ]*/, "")
     .trim();
 }
 
@@ -81,7 +85,12 @@ export function HandsFreeMic() {
     setSupported(voiceCaptureSupported());
   }, []);
 
+  /** True while one AI request is in flight — prevents duplicate calls. */
+  const processingRef = useRef(false);
+
   const ask = useCallback(async (command: string) => {
+    if (processingRef.current) return;
+    processingRef.current = true;
     setState("thinking");
     const ctx = ecoRef.current;
     try {
@@ -114,6 +123,8 @@ export function HandsFreeMic() {
       setReply(message);
       toast.error(message);
       setState("listening");
+    } finally {
+      processingRef.current = false;
     }
   }, []);
 
@@ -132,9 +143,15 @@ export function HandsFreeMic() {
     }
 
     if (armedRef.current) {
-      armedRef.current = false;
       const command = hasWakeWord(text) ? textAfterWakeWord(text) : text;
-      void askRef.current(command.length > 0 ? command : text);
+      if (command.trim().length === 0) {
+        // Wake word repeated with no command — stay armed, never send an
+        // empty question to the AI.
+        setState("listening");
+        return;
+      }
+      armedRef.current = false;
+      void askRef.current(command);
       return;
     }
 
@@ -160,7 +177,10 @@ export function HandsFreeMic() {
     const outcome = await transcribeBlob(blob, STT_LANGUAGE);
     if (stateRef.current !== "transcribing") return; // disabled meanwhile
     if (!outcome.ok) {
+      // Clear error, visible in the panel and as a toast, with a retry path —
+      // the UI must never sit on "Transcribing…".
       setErrorMessage(outcome.error);
+      toast.error(outcome.error);
       setState("error");
       return;
     }

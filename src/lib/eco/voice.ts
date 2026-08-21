@@ -54,8 +54,9 @@ const MIN_RECORDING_MS = 500;
 
 /**
  * Records one utterance from the microphone. Recording stops automatically
- * after `silenceMs` of quiet once speech has been detected, or at
- * `maxDurationMs`, whichever comes first. The captured audio is delivered to
+ * after `silenceMs` of quiet once speech has been detected, at
+ * `maxDurationMs`, or when no speech at all is heard within `noSpeechMs` of
+ * starting — whichever comes first. The captured audio is delivered to
  * `onAudio` exactly once (unless cancelled).
  */
 export async function startVoiceCapture(opts: {
@@ -65,6 +66,8 @@ export async function startVoiceCapture(opts: {
   onError: (code: VoiceCaptureErrorCode, message: string) => void;
   silenceMs?: number;
   maxDurationMs?: number;
+  /** Max wait for the first sound before giving up quietly. */
+  noSpeechMs?: number;
 }): Promise<VoiceCaptureHandle | null> {
   if (!voiceCaptureSupported()) {
     opts.onError(
@@ -74,8 +77,11 @@ export async function startVoiceCapture(opts: {
     return null;
   }
 
-  const silenceMs = opts.silenceMs ?? 1600;
-  const maxDurationMs = opts.maxDurationMs ?? 25000;
+  // Long enough for natural mid-sentence pauses — a pause must not cut the
+  // sentence, and a sensible maximum keeps recordings (and uploads) bounded.
+  const silenceMs = opts.silenceMs ?? 2500;
+  const maxDurationMs = opts.maxDurationMs ?? 30000;
+  const noSpeechMs = opts.noSpeechMs ?? 10000;
 
   let stream: MediaStream;
   try {
@@ -137,6 +143,10 @@ export async function startVoiceCapture(opts: {
           hasSpeech = true;
           lastSpeechAt = Date.now();
         } else if (hasSpeech && Date.now() - lastSpeechAt >= silenceMs) {
+          finish();
+        } else if (!hasSpeech && Date.now() - startedAt >= noSpeechMs) {
+          // Nobody started speaking — end this take quietly instead of
+          // holding the microphone open until maxDurationMs.
           finish();
         }
       }, 100);
@@ -205,16 +215,30 @@ export async function startVoiceCapture(opts: {
 
 export type TranscriptionOutcome = { ok: true; transcript: string } | { ok: false; error: string };
 
-/** Uploads one recording to the server-side Whisper STT endpoint. */
-export async function transcribeBlob(blob: Blob, language = "en"): Promise<TranscriptionOutcome> {
+/**
+ * Uploads one recording to the server-side Whisper STT endpoint. Aborted
+ * after `timeoutMs` so the UI can never stay stuck on "Transcribing…".
+ */
+export async function transcribeBlob(
+  blob: Blob,
+  language = "en",
+  timeoutMs = 20000,
+): Promise<TranscriptionOutcome> {
   const form = new FormData();
   form.append("audio", blob, "voice.webm");
   form.append("language", language);
 
   let response: Response;
   try {
-    response = await fetch("/api/transcribe", { method: "POST", body: form });
-  } catch {
+    response = await fetch("/api/transcribe", {
+      method: "POST",
+      body: form,
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "TimeoutError") {
+      return { ok: false, error: "Transcription took too long. Please try again." };
+    }
     return {
       ok: false,
       error: "Voice transcription couldn't connect. Please check your connection.",
