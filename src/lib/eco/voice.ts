@@ -47,7 +47,8 @@ export interface RecognitionHandle {
 export function startRecognition(opts: {
   continuous?: boolean;
   onResult: (result: RecognitionResultLike) => void;
-  onError?: (message: string) => void;
+  /** Receives a human-readable message and the raw SpeechRecognition error code. */
+  onError?: (message: string, code: string) => void;
   onEnd?: () => void;
 }): RecognitionHandle | null {
   const Ctor = getRecognitionCtor();
@@ -81,14 +82,14 @@ export function startRecognition(opts: {
           : code === "audio-capture"
             ? "No microphone was found on this device."
             : "Voice input stopped unexpectedly.";
-    opts.onError?.(message);
+    opts.onError?.(message, code);
   };
   recognition.onend = () => opts.onEnd?.();
 
   try {
     recognition.start();
   } catch {
-    opts.onError?.("Voice input could not start.");
+    opts.onError?.("Voice input could not start.", "start-failed");
     return null;
   }
 
