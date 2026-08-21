@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AssistantRouteImport } from './routes/assistant'
+import { Route as EmergencyConsoleRouteImport } from './routes/emergency-console'
 import { Route as InsightsRouteImport } from './routes/insights'
 import { Route as SmartAidRouteImport } from './routes/smart-aid'
 import { Route as TimelineRouteImport } from './routes/timeline'
@@ -24,6 +25,11 @@ const IndexRoute = IndexRouteImport.update({
 const AssistantRoute = AssistantRouteImport.update({
   id: '/assistant',
   path: '/assistant',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmergencyConsoleRoute = EmergencyConsoleRouteImport.update({
+  id: '/emergency-console',
+  path: '/emergency-console',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InsightsRoute = InsightsRouteImport.update({
@@ -50,6 +56,7 @@ const VitalsRoute = VitalsRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/assistant': typeof AssistantRoute
+  '/emergency-console': typeof EmergencyConsoleRoute
   '/insights': typeof InsightsRoute
   '/smart-aid': typeof SmartAidRoute
   '/timeline': typeof TimelineRoute
@@ -58,6 +65,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/assistant': typeof AssistantRoute
+  '/emergency-console': typeof EmergencyConsoleRoute
   '/insights': typeof InsightsRoute
   '/smart-aid': typeof SmartAidRoute
   '/timeline': typeof TimelineRoute
@@ -67,6 +75,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/assistant': typeof AssistantRoute
+  '/emergency-console': typeof EmergencyConsoleRoute
   '/insights': typeof InsightsRoute
   '/smart-aid': typeof SmartAidRoute
   '/timeline': typeof TimelineRoute
@@ -75,13 +84,27 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/assistant' | '/insights' | '/smart-aid' | '/timeline' | '/vitals'
+    | '/'
+    | '/assistant'
+    | '/emergency-console'
+    | '/insights'
+    | '/smart-aid'
+    | '/timeline'
+    | '/vitals'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/assistant' | '/insights' | '/smart-aid' | '/timeline' | '/vitals'
+  to:
+    | '/'
+    | '/assistant'
+    | '/emergency-console'
+    | '/insights'
+    | '/smart-aid'
+    | '/timeline'
+    | '/vitals'
   id:
     | '__root__'
     | '/'
     | '/assistant'
+    | '/emergency-console'
     | '/insights'
     | '/smart-aid'
     | '/timeline'
@@ -91,6 +114,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AssistantRoute: typeof AssistantRoute
+  EmergencyConsoleRoute: typeof EmergencyConsoleRoute
   InsightsRoute: typeof InsightsRoute
   SmartAidRoute: typeof SmartAidRoute
   TimelineRoute: typeof TimelineRoute
@@ -111,6 +135,13 @@ declare module '@tanstack/react-router' {
       path: '/assistant'
       fullPath: '/assistant'
       preLoaderRoute: typeof AssistantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/emergency-console': {
+      id: '/emergency-console'
+      path: '/emergency-console'
+      fullPath: '/emergency-console'
+      preLoaderRoute: typeof EmergencyConsoleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/insights': {
@@ -147,6 +178,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AssistantRoute: AssistantRoute,
+  EmergencyConsoleRoute: EmergencyConsoleRoute,
   InsightsRoute: InsightsRoute,
   SmartAidRoute: SmartAidRoute,
   TimelineRoute: TimelineRoute,

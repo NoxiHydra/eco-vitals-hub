@@ -1,6 +1,8 @@
 import { supabase } from "@/integrations/supabase/client";
 
-export type EmergencySource = "voice" | "manual" | "watch";
+import { updateOwnEmergency } from "./emergency.functions";
+
+export type EmergencySource = "voice" | "manual" | "watch" | "handsfree";
 export type EmergencyStatus = "active" | "cancelled" | "resolved" | "false_alarm";
 
 export interface EmergencyRecord {
@@ -113,26 +115,23 @@ export async function createEmergencyRecord(input: {
 
 export async function updateEmergencyRecord(
   id: string,
-  patch: Partial<Pick<EmergencyRecord, "status" | "notes">> & {
+  patch: {
+    status?: EmergencyStatus;
+    notes?: string | null;
     latitude?: number | null;
     longitude?: number | null;
     location_accuracy_m?: number | null;
     location_label?: string | null;
   },
 ): Promise<{ error: string | null }> {
-  const { error } = await supabase.from("emergency_events").update(patch).eq("id", id);
-  return { error: error ? error.message : null };
-}
-
-export async function listEmergencyRecords(limit = 50): Promise<{
-  records: EmergencyRecord[];
-  error: string | null;
-}> {
-  const { data, error } = await supabase
-    .from("emergency_events")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(limit);
-  if (error) return { records: [], error: error.message };
-  return { records: (data ?? []) as unknown as EmergencyRecord[], error: null };
+  const { status, ...rest } = patch;
+  const result = await updateOwnEmergency({
+    data: {
+      id,
+      deviceId: getDeviceId(),
+      ...(status && status !== "active" ? { status } : {}),
+      ...rest,
+    },
+  });
+  return { error: result.error };
 }

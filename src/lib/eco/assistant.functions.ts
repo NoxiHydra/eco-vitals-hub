@@ -5,16 +5,42 @@ import { z } from "zod";
 import { createGroqProvider, GROQ_MODEL } from "@/lib/groq.server";
 
 const Input = z.object({
-  context: z.string(),
+  context: z.string().max(20000),
+  clientKey: z.string().min(3).max(64).optional(),
   messages: z
     .array(
       z.object({
         role: z.enum(["user", "assistant"]),
-        content: z.string(),
+        content: z.string().max(4000),
       }),
     )
-    .min(1),
+    .min(1)
+    .max(30),
 });
+
+const RATE_LIMIT_PER_MINUTE = 12;
+
+/** Returns an error message when the caller has exceeded the request budget. */
+async function checkRateLimit(clientKey: string): Promise<string | null> {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const since = new Date(Date.now() - 60_000).toISOString();
+    const { count } = await supabaseAdmin
+      .from("ai_request_log")
+      .select("id", { count: "exact", head: true })
+      .eq("client_key", clientKey)
+      .gte("created_at", since);
+
+    if ((count ?? 0) >= RATE_LIMIT_PER_MINUTE) {
+      return "You're sending messages very quickly — please wait a moment and try again.";
+    }
+    await supabaseAdmin.from("ai_request_log").insert({ client_key: clientKey });
+    return null;
+  } catch {
+    // Never block the assistant because the limiter itself failed.
+    return null;
+  }
+}
 
 const SYSTEM_PROMPT = `You are the EcoVitals 2.0 AI health-data assistant. EcoVitals 2.0 is a personal health pattern and early-warning app: it learns a user's own baseline, detects deviations from it, explains what changed, and suggests safe next steps.
 
@@ -40,6 +66,14 @@ Rules you must always follow:
 export const askAssistant = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => Input.parse(input))
   .handler(async ({ data }) => {
+    const { getRequestHeader } = await import("@tanstack/react-start/server");
+    const ip =
+      getRequestHeader("x-forwarded-for")?.split(",")[0]?.trim() ??
+      getRequestHeader("cf-connecting-ip") ??
+      "unknown";
+    const limitError = await checkRateLimit(`${data.clientKey ?? "anon"}:${ip}`.slice(0, 120));
+    if (limitError) return { reply: "", error: limitError };
+
     const apiKey = process.env["GROQ_API_KEY"];
     if (!apiKey) {
       return {
