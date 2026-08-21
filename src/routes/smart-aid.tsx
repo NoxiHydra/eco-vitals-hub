@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AlertTriangle, LifeBuoy, LocateFixed, MapPin } from "lucide-react";
+import { AlertTriangle, LifeBuoy, LocateFixed, MapPin, Mic, Siren, Watch } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -15,7 +15,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useEmergency } from "@/lib/eco/emergency-provider";
 import { useEco } from "@/lib/eco/provider";
+import { emitWatchSos } from "@/lib/eco/watchBridge";
 
 const TITLE = "Smart Aid — report an emergency and get safe guidance";
 const DESCRIPTION =
@@ -75,9 +77,18 @@ interface GeoLocation {
 
 function SmartAidPage() {
   const { dataset, addAid, clearAid, demoMode } = useEco();
+  const { activate, phase, sentinelOn, sentinelSupported, toggleSentinel } = useEmergency();
   const [form, setForm] = useState({ type: TYPES[0]!, location: "", description: "" });
   const [geo, setGeo] = useState<GeoLocation | null>(null);
   const [locating, setLocating] = useState(false);
+
+  function activateEmergencyMode() {
+    const confirmed = window.confirm(
+      "This opens Emergency Mode: your location and a health summary are saved as an emergency record. Calling, messaging and sharing still ask for your confirmation. Continue?",
+    );
+    if (!confirmed) return;
+    void activate("manual");
+  }
 
   function detectLocation() {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
@@ -141,6 +152,51 @@ function SmartAidPage() {
       title="Smart Aid"
       subtitle="Report an incident and get calm first-response guidance. Smart Aid never replaces emergency services."
     >
+      <section
+        aria-label="Emergency Mode"
+        className="glass-panel mb-6 border-status-important/35 p-6"
+      >
+        <div className="flex flex-wrap items-center gap-4">
+          <span className="eco-pulse-ring grid size-11 shrink-0 place-items-center rounded-full bg-status-important/15 text-status-important">
+            <Siren className="size-5" aria-hidden />
+          </span>
+          <div className="min-w-56 flex-1">
+            <h2 className="font-display text-lg font-bold">Emergency Mode</h2>
+            <p className="text-sm text-muted-foreground">
+              Saves your location and a health summary as an emergency record for the responder
+              dashboard. Calling, messaging and sharing always ask for your confirmation first.
+            </p>
+          </div>
+          <Button onClick={activateEmergencyMode} disabled={phase !== "idle"}>
+            <Siren className="size-4" aria-hidden />
+            Activate Emergency Mode
+          </Button>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Button variant="outline" onClick={toggleSentinel} disabled={!sentinelSupported}>
+            <Mic className="size-4" aria-hidden />
+            {sentinelOn ? "Voice SOS: listening…" : "Enable voice SOS"}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => {
+              emitWatchSos({ transport: "simulated", deviceName: "Demo watch" });
+            }}
+            disabled={phase !== "idle"}
+          >
+            <Watch className="size-4" aria-hidden />
+            Simulate watch SOS
+          </Button>
+        </div>
+        <p className="mt-3 text-xs text-muted-foreground">
+          {sentinelSupported
+            ? 'Voice SOS listens for "EcoVitals, I need help" while it is on.'
+            : "Voice SOS is not supported in this browser."}{" "}
+          The watch button simulates a future SmartAid Watch — no hardware is connected. The
+          hands-free mic (bottom right) answers voice questions on every page.
+        </p>
+      </section>
+
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
         <section className="glass-panel p-6">
           <h2 className="text-xl font-bold">Report an incident</h2>
@@ -192,10 +248,7 @@ function SmartAidPage() {
               ) : null}
             </div>
             <div className="space-y-1.5">
-              <Label
-                htmlFor="description"
-                className="text-xs font-semibold text-muted-foreground"
-              >
+              <Label htmlFor="description" className="text-xs font-semibold text-muted-foreground">
                 What is happening?
               </Label>
               <Textarea

@@ -41,10 +41,7 @@ export function AnimatedNumber({
     };
   }, [value, duration]);
 
-  const text =
-    decimals === 0
-      ? Math.round(display).toLocaleString()
-      : display.toFixed(decimals);
+  const text = decimals === 0 ? Math.round(display).toLocaleString() : display.toFixed(decimals);
 
   return <span className={className}>{text}</span>;
 }

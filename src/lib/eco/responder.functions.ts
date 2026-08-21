@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
+import type { Json } from "@/integrations/supabase/types";
+
 export interface ResponderEvent {
   id: string;
   code: string;
@@ -11,7 +13,7 @@ export interface ResponderEvent {
   longitude: number | null;
   location_accuracy_m: number | null;
   location_label: string | null;
-  health_snapshot: Record<string, unknown>;
+  health_snapshot: { [key: string]: Json | undefined };
   notes: string | null;
   simulated: boolean;
   created_at: string;
@@ -56,7 +58,8 @@ export const listResponderEvents = createServerFn({ method: "POST" })
       .order("created_at", { ascending: false })
       .limit(100);
 
-    if (error) return { events: [] as ResponderEvent[], error: "Could not load emergency records." };
+    if (error)
+      return { events: [] as ResponderEvent[], error: "Could not load emergency records." };
     return { events: (rows ?? []) as unknown as ResponderEvent[], error: null as string | null };
   });
 

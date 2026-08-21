@@ -100,8 +100,8 @@ export function StatusHero({
 
         <p className="mt-6 flex items-start gap-2 text-xs text-muted-foreground">
           <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
-          EcoVitals 2.0 detects changes from your own baseline. It does not detect or
-          diagnose illness.
+          EcoVitals 2.0 detects changes from your own baseline. It does not detect or diagnose
+          illness.
         </p>
       </div>
     </section>

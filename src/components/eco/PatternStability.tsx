@@ -78,18 +78,13 @@ export function PatternStability({ pattern }: { pattern: PatternResult }) {
               <AnimatedNumber value={value} />
               <span className="text-2xl align-top">%</span>
             </p>
-            <p className={`mt-1 text-xs font-bold uppercase tracking-wide ${s.text}`}>
-              {label}
-            </p>
+            <p className={`mt-1 text-xs font-bold uppercase tracking-wide ${s.text}`}>{label}</p>
           </div>
         </div>
       </div>
-      <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
-        {note}
-      </p>
+      <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">{note}</p>
       <p className="mt-2 max-w-xs text-[0.7rem] leading-relaxed text-muted-foreground/80">
-        A similarity measure against your own history — not a health score or
-        diagnosis.
+        A similarity measure against your own history — not a health score or diagnosis.
       </p>
     </div>
   );

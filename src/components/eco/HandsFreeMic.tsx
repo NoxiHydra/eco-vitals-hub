@@ -115,7 +115,10 @@ export function HandsFreeMic() {
         }
 
         if (hasWakeWord(text)) {
-          const after = text.toLowerCase().replace(/^.*?eco ?vitals[,.! ]*/, "").trim();
+          const after = text
+            .toLowerCase()
+            .replace(/^.*?eco ?vitals[,.! ]*/, "")
+            .trim();
           if (after.length > 3) {
             void handleCommand(after);
           } else {
@@ -217,9 +220,7 @@ export function HandsFreeMic() {
             : "Voice is unavailable in this browser"
         }
         className={`grid size-14 place-items-center rounded-full shadow-lift transition-transform hover:-translate-y-0.5 ${
-          active
-            ? "bg-primary text-primary-foreground"
-            : "glass-strong text-primary"
+          active ? "bg-primary text-primary-foreground" : "glass-strong text-primary"
         }`}
       >
         {active ? (

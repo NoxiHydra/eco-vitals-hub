@@ -19,14 +19,8 @@ function migrateLegacy(): EcoDataset {
   const legacyHealth = safeParse<
     { date?: string; heartRate?: number; steps?: number; waterIntake?: number }[]
   >(localStorage.getItem("healthData"), []);
-  const legacyBmi = safeParse<Record<string, unknown>[]>(
-    localStorage.getItem("bmiRecords"),
-    [],
-  );
-  const legacyAid = safeParse<Record<string, unknown>[]>(
-    localStorage.getItem("reports"),
-    [],
-  );
+  const legacyBmi = safeParse<Record<string, unknown>[]>(localStorage.getItem("bmiRecords"), []);
+  const legacyAid = safeParse<Record<string, unknown>[]>(localStorage.getItem("reports"), []);
 
   const records: DailyRecord[] = legacyHealth
     .filter((r) => typeof r.date === "string")
@@ -75,10 +69,7 @@ export function saveDataset(dataset: EcoDataset) {
 
 export function loadDemoState(): { active: boolean; stage: string } | null {
   if (typeof window === "undefined") return null;
-  return safeParse<{ active: boolean; stage: string } | null>(
-    localStorage.getItem(DEMO_KEY),
-    null,
-  );
+  return safeParse<{ active: boolean; stage: string } | null>(localStorage.getItem(DEMO_KEY), null);
 }
 
 export function saveDemoState(state: { active: boolean; stage: string }) {

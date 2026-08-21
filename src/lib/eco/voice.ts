@@ -25,9 +25,7 @@ type RecognitionCtor = new () => SpeechRecognitionLike;
 function getRecognitionCtor(): RecognitionCtor | null {
   if (typeof window === "undefined") return null;
   const w = window as unknown as Record<string, unknown>;
-  return (w["SpeechRecognition"] ?? w["webkitSpeechRecognition"] ?? null) as
-    | RecognitionCtor
-    | null;
+  return (w["SpeechRecognition"] ?? w["webkitSpeechRecognition"] ?? null) as RecognitionCtor | null;
 }
 
 export function speechRecognitionSupported(): boolean {
@@ -119,7 +117,10 @@ export function speak(text: string, onEnd?: () => void): void {
   }
   window.speechSynthesis.cancel();
   // Strip light markdown so the voice doesn't read asterisks.
-  const clean = text.replace(/[*_`#>]/g, "").replace(/\s+/g, " ").trim();
+  const clean = text
+    .replace(/[*_`#>]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
   if (!clean) {
     onEnd?.();
     return;

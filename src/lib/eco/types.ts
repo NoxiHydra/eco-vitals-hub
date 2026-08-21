@@ -109,8 +109,6 @@ export function formatMetric(key: MetricKey, value: number | undefined): string 
   if (value === undefined || Number.isNaN(value)) return "—";
   const meta = METRICS[key];
   const rounded =
-    meta.decimals === 0
-      ? Math.round(value).toLocaleString()
-      : value.toFixed(meta.decimals);
+    meta.decimals === 0 ? Math.round(value).toLocaleString() : value.toFixed(meta.decimals);
   return `${rounded} ${meta.unit}`;
 }

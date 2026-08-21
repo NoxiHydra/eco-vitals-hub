@@ -12,4 +12,10 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  vite: {
+    server: {
+      // Allow the sandboxed preview hosts used by the development environment.
+      allowedHosts: [".prod-runtime.all-hands.dev"],
+    },
+  },
 });

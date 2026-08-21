@@ -1,9 +1,4 @@
-import {
-  METRICS,
-  METRIC_KEYS,
-  type DailyRecord,
-  type MetricKey,
-} from "./types";
+import { METRICS, METRIC_KEYS, type DailyRecord, type MetricKey } from "./types";
 
 export interface MetricBaseline {
   key: MetricKey;
@@ -44,9 +39,7 @@ function mean(values: number[]) {
 function stdDev(values: number[]) {
   if (values.length < 2) return 0;
   const m = mean(values);
-  return Math.sqrt(
-    values.reduce((acc, v) => acc + (v - m) ** 2, 0) / (values.length - 1),
-  );
+  return Math.sqrt(values.reduce((acc, v) => acc + (v - m) ** 2, 0) / (values.length - 1));
 }
 
 export function sortRecords(records: DailyRecord[]): DailyRecord[] {

@@ -18,6 +18,13 @@ import { speak, stopSpeaking } from "@/lib/eco/voice";
 
 const CONTACT_KEY = "ecovitals:trustedContact";
 
+const SOURCE_LABEL: Record<string, string> = {
+  voice: "voice command",
+  handsfree: "Hands-Free voice",
+  watch: "SmartAid Watch",
+  manual: "manual button",
+};
+
 const STEPS = [
   "Stay where you are if it is safe. Do not move an injured person unless they are in danger.",
   "Keep the phone with you and stay on the line once help answers.",
@@ -63,9 +70,13 @@ export function EmergencyOverlay() {
 
   if (phase === "idle") return null;
 
-  const latest = healthSnapshot["latestDay"] as
-    | { date: string; sleepHours: number | null; steps: number | null; waterMl: number | null; restingHr: number | null }
-    | null;
+  const latest = healthSnapshot["latestDay"] as {
+    date: string;
+    sleepHours: number | null;
+    steps: number | null;
+    waterMl: number | null;
+    restingHr: number | null;
+  } | null;
 
   function saveContact() {
     localStorage.setItem(CONTACT_KEY, contact.trim());
@@ -97,7 +108,7 @@ export function EmergencyOverlay() {
               <p className="text-sm text-muted-foreground">
                 {phase === "activating"
                   ? "Getting your location and saving the record…"
-                  : `Activated by ${source === "voice" ? "voice command" : source === "watch" ? "SmartAid Watch" : "manual button"}.`}
+                  : `Activated by ${SOURCE_LABEL[source ?? "manual"]}.`}
               </p>
             </div>
           </div>
@@ -113,8 +124,7 @@ export function EmergencyOverlay() {
 
         {phase === "activating" ? (
           <p className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" aria-hidden /> Preparing your emergency
-            record…
+            <Loader2 className="size-4 animate-spin" aria-hidden /> Preparing your emergency record…
           </p>
         ) : (
           <div className="mt-6 grid gap-4 md:grid-cols-2">
@@ -148,16 +158,15 @@ export function EmergencyOverlay() {
 
             <section className="glass-tile p-4">
               <h3 className="flex items-center gap-2 font-display text-sm font-bold">
-                <ShieldCheck className="size-4 text-primary" aria-hidden /> Health summary
-                shared
+                <ShieldCheck className="size-4 text-primary" aria-hidden /> Health summary shared
               </h3>
               <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
                 <li>Pattern status: {String(healthSnapshot["patternStatus"] ?? "unknown")}</li>
                 <li>Days logged: {String(healthSnapshot["daysLogged"] ?? 0)}</li>
                 {latest ? (
                   <li>
-                    Latest day ({latest.date}): resting HR {latest.restingHr ?? "n/a"} BPM,
-                    sleep {latest.sleepHours ?? "n/a"} h, steps {latest.steps ?? "n/a"}
+                    Latest day ({latest.date}): resting HR {latest.restingHr ?? "n/a"} BPM, sleep{" "}
+                    {latest.sleepHours ?? "n/a"} h, steps {latest.steps ?? "n/a"}
                   </li>
                 ) : (
                   <li>No daily measurements logged yet.</li>
@@ -167,8 +176,8 @@ export function EmergencyOverlay() {
 
             <section className="glass-tile p-4 md:col-span-2">
               <h3 className="flex items-center gap-2 font-display text-sm font-bold">
-                <AlertTriangle className="size-4 text-status-important" aria-hidden /> What to
-                do now
+                <AlertTriangle className="size-4 text-status-important" aria-hidden /> What to do
+                now
               </h3>
               <ul className="mt-2 space-y-1.5 text-sm text-muted-foreground">
                 {STEPS.map((s) => (
@@ -217,7 +226,10 @@ export function EmergencyOverlay() {
               {editContact ? (
                 <div className="mt-3 flex flex-wrap items-end gap-2">
                   <div className="space-y-1.5">
-                    <Label htmlFor="trusted" className="text-xs font-semibold text-muted-foreground">
+                    <Label
+                      htmlFor="trusted"
+                      className="text-xs font-semibold text-muted-foreground"
+                    >
                       Trusted contact number
                     </Label>
                     <Input
@@ -234,8 +246,8 @@ export function EmergencyOverlay() {
 
             <p className="md:col-span-2 text-xs leading-relaxed text-muted-foreground">
               Record {record?.code ?? "—"}
-              {record?.simulated ? " (simulated — Demo Mode)" : ""} saved to the EcoVitals
-              emergency database and visible on the responder dashboard.{" "}
+              {record?.simulated ? " (simulated — Demo Mode)" : ""} saved to the EcoVitals emergency
+              database and visible on the responder dashboard.{" "}
               {saveError
                 ? `The record could not be saved (${saveError}) — call emergency services directly.`
                 : "EcoVitals does not contact emergency services for you; it prepares the information and you confirm every action."}

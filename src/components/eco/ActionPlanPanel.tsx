@@ -53,9 +53,8 @@ export function ActionPlanPanel({ pattern }: { pattern: PatternResult }) {
         ))}
       </div>
       <p className="rounded-xl border border-border bg-secondary/60 p-4 text-sm text-muted-foreground">
-        {plan.disclaimer} EcoVitals never prescribes medication or treatment.
-        Consider speaking with a healthcare professional if this persists or
-        concerns you.
+        {plan.disclaimer} EcoVitals never prescribes medication or treatment. Consider speaking with
+        a healthcare professional if this persists or concerns you.
       </p>
     </section>
   );

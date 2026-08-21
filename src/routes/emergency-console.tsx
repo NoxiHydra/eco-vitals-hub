@@ -257,11 +257,19 @@ function ConsolePage() {
                 <ShieldCheck className="size-4" aria-hidden />
                 Mark resolved
               </Button>
-              <Button size="sm" variant="outline" onClick={() => void setStatus(event.id, "false_alarm")}>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => void setStatus(event.id, "false_alarm")}
+              >
                 False alarm
               </Button>
               {event.status !== "active" ? (
-                <Button size="sm" variant="outline" onClick={() => void setStatus(event.id, "active")}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void setStatus(event.id, "active")}
+                >
                   Re-open
                 </Button>
               ) : null}

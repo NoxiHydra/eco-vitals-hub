@@ -5,8 +5,7 @@ import { DEMO_STAGES } from "@/lib/eco/demo";
 import { useEco } from "@/lib/eco/provider";
 
 export function DemoModeBar() {
-  const { demoMode, demoStage, enableDemo, setDemoStage, disableDemo, resetDemo } =
-    useEco();
+  const { demoMode, demoStage, enableDemo, setDemoStage, disableDemo, resetDemo } = useEco();
 
   if (!demoMode) {
     return (
@@ -45,13 +44,7 @@ export function DemoModeBar() {
                 size="sm"
                 variant={stage.id === demoStage ? "default" : "outline"}
                 onClick={() => setDemoStage(stage.id)}
-                className={
-                  stage.id === demoStage
-                    ? ""
-                    : i < activeIndex
-                      ? "opacity-60"
-                      : ""
-                }
+                className={stage.id === demoStage ? "" : i < activeIndex ? "opacity-60" : ""}
               >
                 <span
                   className={`grid size-5 place-items-center rounded-full text-[10px] font-bold ${

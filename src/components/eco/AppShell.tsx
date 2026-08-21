@@ -79,9 +79,9 @@ export function AppShell({
         </div>
         {children}
         <p className="mt-16 border-t border-border pt-8 text-center text-xs leading-relaxed text-muted-foreground">
-          EcoVitals 2.0 compares your recent measurements with your own historical
-          baseline. It does not diagnose conditions and is not a medical device.
-          Always speak with a healthcare professional about health concerns.
+          EcoVitals 2.0 compares your recent measurements with your own historical baseline. It does
+          not diagnose conditions and is not a medical device. Always speak with a healthcare
+          professional about health concerns.
         </p>
       </main>
     </div>

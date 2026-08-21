@@ -55,7 +55,10 @@ function AssistantPage() {
 
   const mutation = useMutation({
     mutationFn: async (question: string) => {
-      const history: Msg[] = [...messages.filter((m, i) => i > 0), { role: "user", content: question }];
+      const history: Msg[] = [
+        ...messages.filter((m, i) => i > 0),
+        { role: "user", content: question },
+      ];
       const context = buildAiContext({ records, baseline, pattern, demoMode });
       return ask({ data: { context, messages: history } });
     },
@@ -65,16 +68,17 @@ function AssistantPage() {
         {
           role: "assistant",
           content:
-            result.error ??
-            result.reply ??
-            "The assistant could not respond. Please try again.",
+            result.error ?? result.reply ?? "The assistant could not respond. Please try again.",
         },
       ]);
     },
     onError: () => {
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", content: "Something went wrong reaching the assistant. Please try again." },
+        {
+          role: "assistant",
+          content: "Something went wrong reaching the assistant. Please try again.",
+        },
       ]);
     },
   });
@@ -158,13 +162,11 @@ function AssistantPage() {
             </ul>
           </div>
           <div className="glass-panel p-5 text-sm text-muted-foreground">
-            <h2 className="font-display text-base font-bold text-foreground">
-              What it can see
-            </h2>
+            <h2 className="font-display text-base font-bold text-foreground">What it can see</h2>
             <p className="mt-2">
-              {records.length} logged day{records.length === 1 ? "" : "s"}, your personal
-              baseline windows, per-metric deviations and the current pattern
-              ({pattern.strengthLabel} signal).
+              {records.length} logged day{records.length === 1 ? "" : "s"}, your personal baseline
+              windows, per-metric deviations and the current pattern ({pattern.strengthLabel}{" "}
+              signal).
             </p>
             {demoMode ? (
               <p className="mt-2 font-semibold text-foreground">

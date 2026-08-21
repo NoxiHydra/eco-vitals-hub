@@ -12,6 +12,8 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { EcoDataProvider } from "@/lib/eco/provider";
+import { EmergencyProvider } from "@/lib/eco/emergency-provider";
+import { HandsFreeMic } from "@/components/eco/HandsFreeMic";
 import { ThemeProvider, themeInitScript } from "@/lib/eco/theme";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -130,9 +132,12 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <EcoDataProvider>
-          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-          <Outlet />
-          <Toaster />
+          <EmergencyProvider>
+            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+            <Outlet />
+            <HandsFreeMic />
+            <Toaster />
+          </EmergencyProvider>
         </EcoDataProvider>
       </ThemeProvider>
     </QueryClientProvider>
