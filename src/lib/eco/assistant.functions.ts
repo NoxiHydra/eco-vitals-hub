@@ -66,6 +66,14 @@ Rules you must always follow:
 export const askAssistant = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => Input.parse(input))
   .handler(async ({ data }) => {
+    const { getRequestHeader } = await import("@tanstack/react-start/server");
+    const ip =
+      getRequestHeader("x-forwarded-for")?.split(",")[0]?.trim() ??
+      getRequestHeader("cf-connecting-ip") ??
+      "unknown";
+    const limitError = await checkRateLimit(`${data.clientKey ?? "anon"}:${ip}`.slice(0, 120));
+    if (limitError) return { reply: "", error: limitError };
+
     const apiKey = process.env["GROQ_API_KEY"];
     if (!apiKey) {
       return {
