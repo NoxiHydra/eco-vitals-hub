@@ -335,13 +335,23 @@ export function HandsFreeMic() {
 
   const active = state !== "idle";
 
-  // The wake-word listener runs silently in the background.
-  if (supported) return null;
-
+  // The wake-word listener runs silently in the background, while the physical
+  // control stays visible so hands-free mode can be enabled or disabled.
   return (
-    <div className="sr-only" aria-live="polite">
-      {active ? (
-        <div className="glass-panel w-72 p-4 text-sm">
+    <>
+      <div className="sr-only" aria-live="polite">
+        {active ? (
+          <div>
+            <p>{STATE_COPY[state]}</p>
+            {heard ? <p>Heard: {heard}</p> : null}
+            {errorMessage ? <p>{errorMessage}</p> : null}
+            {reply ? <p>{reply}</p> : null}
+          </div>
+        ) : null}
+      </div>
+      <div className="fixed bottom-6 right-6 z-50">
+        {active ? (
+          <div className="glass-panel absolute bottom-16 right-0 w-72 p-4 text-sm">
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-2 font-semibold">
               {state === "thinking" || state === "transcribing" ? (
@@ -405,10 +415,10 @@ export function HandsFreeMic() {
           <p className="mt-3 text-[0.7rem] leading-relaxed text-muted-foreground">
             Say “EcoVitals, I need help” to open Emergency Mode.
           </p>
-        </div>
-      ) : null}
+          </div>
+        ) : null}
 
-      <button
+        <button
         type="button"
         onClick={active ? disable : enable}
         aria-pressed={active}
@@ -429,7 +439,8 @@ export function HandsFreeMic() {
         ) : (
           <MicOff className="size-6" aria-hidden />
         )}
-      </button>
-    </div>
+        </button>
+      </div>
+    </>
   );
 }
