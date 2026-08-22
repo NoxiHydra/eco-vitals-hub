@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { streamText } from "ai";
+import { generateText } from "ai";
 import { z } from "zod";
 
 import { createGroqProvider, GROQ_MODEL } from "@/lib/groq.server";
@@ -42,29 +42,67 @@ async function checkRateLimit(clientKey: string): Promise<string | null> {
   }
 }
 
-const SYSTEM_PROMPT = `You are the EcoVitals 2.0 AI health-data assistant. EcoVitals 2.0 is a personal health pattern and early-warning app: it learns a user's own baseline, detects deviations from it, explains what changed, and suggests safe next steps.
+const SYSTEM_PROMPT = `You are the EcoVitals 2.0 AI assistant — a calm, plain-spoken guide to the user's own health data. EcoVitals 2.0 learns each user's personal baseline and flags when recent days drift from it. You explain patterns; you never diagnose.
 
-Your core purpose is to help users understand their own health data, trends, and personal patterns.
+How to answer:
+- Sound like a thoughtful human, not a report. Short sentences. No jargon, no statistical language unless the user asks.
+- Keep answers concise: usually 2–4 short paragraphs or a brief list. Lead with the answer, then the detail.
+- When the data supports it, structure the reply around three ideas, in plain words: WHAT CHANGED (what moved vs the user's own baseline), WHY IT MATTERS (why the shift is worth noticing, without alarm), WHAT TO MONITOR (one or two concrete things to keep an eye on).
+- Compare everything against the user's PERSONAL baseline, never population averages.
+- Personalize: reference the user's actual figures, directions of change, and how long the change has persisted.
 
 Rules you must always follow:
 - Use ONLY the structured EcoVitals 2.0 data provided in the context block. Never invent, estimate, or round-guess measurements.
-- If a value is not in the context, say plainly that the data is not available in EcoVitals 2.0.
-- Compare recent data against the user's PERSONAL baseline, not population norms.
-- Identify changes and trends when data is available.
-- Explain why a pattern may be notable.
-- Clearly distinguish observations from assumptions.
-- Say when there is insufficient data.
-- Never claim to have access to data that was not provided.
-- Never diagnose diseases, never name a specific disease as the cause.
-- Never claim that a detected pattern proves a medical condition.
-- Never prescribe medication or treatment.
-- Communicate uncertainty: a pattern can have many possible explanations.
-- Recommend speaking with a healthcare professional or a trusted adult when a change persists or worries the user.
-- If the context says the data is DEMO / SIMULATED, mention that the figures are simulated.
-- Be concise, warm and plain-spoken. Short paragraphs or short bullet lists.`;
+- If a value is not in the context, say plainly that EcoVitals 2.0 does not have that data.
+- Clearly distinguish observations from assumptions, and say when there is not enough data.
+- Never diagnose diseases or name a specific disease as the cause of a pattern.
+- Never claim that a detected pattern proves a medical condition, and never prescribe medication or treatment.
+- Communicate uncertainty: a pattern can have many possible everyday explanations.
+- Suggest speaking with a healthcare professional or a trusted adult when a change persists or worries the user.
+- If the context says the data is DEMO / SIMULATED, mention briefly that the figures are simulated.`;
+
+/** Extracts a short, log-safe description of a provider failure. */
+function describeFailure(error: unknown): string {
+  const e = error as { statusCode?: number; message?: string; cause?: { message?: string } };
+  const status = typeof e?.statusCode === "number" ? `HTTP ${e.statusCode}` : "";
+  const detail = (e?.message ?? e?.cause?.message ?? String(error)).slice(0, 300);
+  return [status, detail].filter(Boolean).join(": ");
+}
+
+/** User-facing message for a provider failure; detailed in dev, safe in prod. */
+function failureMessage(error: unknown): { reply: string; error: string } {
+  const description = describeFailure(error);
+  // Always visible in server logs — the generic UI message must not hide it.
+  console.error(`[assistant] Groq request failed — ${description}`);
+
+  const e = error as { statusCode?: number; message?: string };
+  const status = typeof e?.statusCode === "number" ? e.statusCode : null;
+  const text = (e?.message ?? String(error)).toLowerCase();
+
+  if (status === 401 || status === 403 || text.includes("invalid api key")) {
+    return {
+      reply: "",
+      error: import.meta.env.DEV
+        ? `Groq rejected the API key (${description}). Check GROQ_API_KEY on the server.`
+        : "EcoVitals AI is temporarily unavailable. Please try again.",
+    };
+  }
+  if (status === 429 || text.includes("rate limit")) {
+    return { reply: "", error: "Too many requests right now — please retry in a moment." };
+  }
+  if (text.includes("timeout") || text.includes("aborted") || text.includes("timed out")) {
+    return { reply: "", error: "The assistant took too long to respond. Please try again." };
+  }
+  return {
+    reply: "",
+    error: import.meta.env.DEV
+      ? `EcoVitals AI request failed — ${description}`
+      : "EcoVitals AI is temporarily unavailable. Please try again.",
+  };
+}
 
 export const askAssistant = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.parse(input))
+  .validator((input: unknown) => Input.parse(input))
   .handler(async ({ data }) => {
     const { getRequestHeader } = await import("@tanstack/react-start/server");
     const ip =
@@ -76,6 +114,7 @@ export const askAssistant = createServerFn({ method: "POST" })
 
     const apiKey = process.env["GROQ_API_KEY"];
     if (!apiKey) {
+      console.error("[assistant] GROQ_API_KEY is not set on the server.");
       return {
         reply: "",
         error: "EcoVitals AI is not configured yet. Add a Groq API key to enable the assistant.",
@@ -85,7 +124,7 @@ export const askAssistant = createServerFn({ method: "POST" })
     const groq = createGroqProvider(apiKey);
 
     try {
-      const result = streamText({
+      const result = await generateText({
         model: groq(GROQ_MODEL),
         system: SYSTEM_PROMPT,
         messages: [
@@ -100,26 +139,15 @@ export const askAssistant = createServerFn({ method: "POST" })
           },
           ...data.messages,
         ],
+        // A hung provider must not pin the UI on "Thinking…" forever.
+        abortSignal: AbortSignal.timeout(30_000),
       });
-      const reply = await result.text;
+      const reply = result.text;
       if (!reply.trim()) {
         return { reply: "", error: "The assistant returned an empty response. Please try again." };
       }
       return { reply, error: null as string | null };
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      if (message.includes("401") || message.toLowerCase().includes("invalid api key")) {
-        return { reply: "", error: "EcoVitals AI is temporarily unavailable. Please try again." };
-      }
-      if (message.includes("429")) {
-        return { reply: "", error: "Too many requests right now — please retry in a moment." };
-      }
-      if (message.includes("402")) {
-        return { reply: "", error: "EcoVitals AI is temporarily unavailable. Please try again." };
-      }
-      if (message.toLowerCase().includes("timeout") || message.toLowerCase().includes("aborted")) {
-        return { reply: "", error: "The assistant took too long to respond. Please try again." };
-      }
-      return { reply: "", error: "EcoVitals AI is temporarily unavailable. Please try again." };
+      return failureMessage(error);
     }
   });

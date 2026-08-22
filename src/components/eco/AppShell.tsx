@@ -18,10 +18,13 @@ const NAV = [
 export function AppShell({
   title,
   subtitle,
+  header,
   children,
 }: {
   title: string;
   subtitle?: string;
+  /** Optional replacement for the default title/subtitle page header. */
+  header?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -67,16 +70,18 @@ export function AppShell({
       <DemoModeBar />
 
       <main className="relative z-10 mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6">
-        <div className="eco-fade-up mb-8 text-center sm:text-left">
-          <h1 className="text-3xl font-bold leading-[1.12] tracking-tight sm:text-[2.6rem]">
-            {title}
-          </h1>
-          {subtitle ? (
-            <p className="mx-auto mt-3 max-w-2xl leading-[1.75] text-muted-foreground sm:mx-0">
-              {subtitle}
-            </p>
-          ) : null}
-        </div>
+        {header ?? (
+          <div className="eco-fade-up mb-8 text-center sm:text-left">
+            <h1 className="text-3xl font-bold leading-[1.12] tracking-tight sm:text-[2.6rem]">
+              {title}
+            </h1>
+            {subtitle ? (
+              <p className="mx-auto mt-3 max-w-2xl leading-[1.75] text-muted-foreground sm:mx-0">
+                {subtitle}
+              </p>
+            ) : null}
+          </div>
+        )}
         {children}
         <p className="mt-16 border-t border-border pt-8 text-center text-xs leading-relaxed text-muted-foreground">
           EcoVitals 2.0 compares your recent measurements with your own historical baseline. It does

@@ -37,7 +37,7 @@ function checkPassword(password: string): string | null {
 const PasswordInput = z.object({ password: z.string().min(1).max(200) });
 
 export const responderSignIn = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => PasswordInput.parse(input))
+  .validator((input: unknown) => PasswordInput.parse(input))
   .handler(async ({ data }) => {
     // Small delay makes brute-forcing the console noticeably slower.
     await new Promise((resolve) => setTimeout(resolve, 400));
@@ -46,7 +46,7 @@ export const responderSignIn = createServerFn({ method: "POST" })
   });
 
 export const listResponderEvents = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => PasswordInput.parse(input))
+  .validator((input: unknown) => PasswordInput.parse(input))
   .handler(async ({ data }) => {
     const authError = checkPassword(data.password);
     if (authError) return { events: [] as ResponderEvent[], error: authError };
@@ -70,7 +70,7 @@ const UpdateInput = PasswordInput.extend({
 });
 
 export const updateResponderEvent = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => UpdateInput.parse(input))
+  .validator((input: unknown) => UpdateInput.parse(input))
   .handler(async ({ data }) => {
     const authError = checkPassword(data.password);
     if (authError) return { error: authError };

@@ -81,6 +81,7 @@ export async function transcribeAudio(opts: {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}` },
       body: form,
+      signal: AbortSignal.timeout(15_000),
     });
   } catch (error) {
     console.error("[stt] provider request failed:", error instanceof Error ? error.message : error);

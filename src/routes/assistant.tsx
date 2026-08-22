@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
-import { Loader2, Mic, Send, Square, Volume2, VolumeX } from "lucide-react";
+import { Activity, Loader2, Mic, Send, Sparkles, Square, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -70,6 +70,8 @@ function AssistantPage() {
   const [voiceSupported, setVoiceSupported] = useState(true);
   const [speaking, setSpeaking] = useState(false);
   const captureRef = useRef<VoiceCaptureHandle | null>(null);
+  /** Keeps the chat scrolled to the newest message inside its own panel. */
+  const chatRef = useRef<HTMLOListElement | null>(null);
   /** True when the in-flight question came from the microphone. */
   const voiceOriginRef = useRef(false);
   const lastReplyRef = useRef("");
@@ -105,7 +107,9 @@ function AssistantPage() {
       }
       voiceOriginRef.current = false;
     },
-    onError: () => {
+    onError: (error) => {
+      // The real reason belongs in the console even when the UI stays friendly.
+      console.error("[assistant] request failed:", error);
       voiceOriginRef.current = false;
       setMessages((prev) => [
         ...prev,
@@ -116,6 +120,11 @@ function AssistantPage() {
       ]);
     },
   });
+
+  useEffect(() => {
+    const list = chatRef.current;
+    if (list) list.scrollTo({ top: list.scrollHeight, behavior: "smooth" });
+  }, [messages, mutation.isPending]);
 
   function send(question: string, viaVoice = false) {
     const trimmed = question.trim();
@@ -201,10 +210,40 @@ function AssistantPage() {
     <AppShell
       title="AI assistant"
       subtitle="Grounded in your own EcoVitals 2.0 data. It interprets your baseline and deviations — it does not invent numbers and does not diagnose."
+      header={
+        <div className="eco-fade-up relative mb-8 text-center sm:text-left">
+          <div
+            className="pointer-events-none absolute -top-6 left-1/2 h-40 w-[36rem] max-w-full -translate-x-1/2 rounded-full bg-primary/10 blur-3xl sm:left-24 sm:translate-x-0"
+            aria-hidden
+          />
+          <div className="relative flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:gap-6">
+            <span className="brand-gradient-bg grid size-14 shrink-0 place-items-center rounded-2xl text-primary-foreground shadow-soft">
+              <Sparkles className="size-7" aria-hidden />
+              <span className="sr-only">AI</span>
+            </span>
+            <div>
+              <p className="flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.28em] text-primary sm:justify-start">
+                <Activity className="size-3.5" aria-hidden />
+                AI Assistant
+              </p>
+              <h1 className="mt-2 text-3xl font-bold leading-[1.1] tracking-tight sm:text-[2.6rem]">
+                Your health data, <span className="brand-gradient-text">explained.</span>
+              </h1>
+              <p className="mx-auto mt-3 max-w-2xl leading-[1.75] text-muted-foreground sm:mx-0">
+                Ask about your personal patterns, changes, and baseline.
+              </p>
+            </div>
+          </div>
+        </div>
+      }
     >
       <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-        <section className="glass-panel flex min-h-[28rem] flex-col p-6">
-          <ol className="flex-1 space-y-4" aria-live="polite">
+        <section className="glass-panel flex h-[34rem] flex-col p-6">
+          <ol
+            ref={chatRef}
+            className="min-h-0 flex-1 space-y-4 overflow-y-auto pr-2 scroll-smooth"
+            aria-live="polite"
+          >
             {messages.map((m, i) => (
               <li
                 key={i}
