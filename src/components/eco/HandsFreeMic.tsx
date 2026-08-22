@@ -11,9 +11,12 @@ import {
   looksLikeEmergency,
   speak,
   startVoiceCapture,
+  startWakeWordRecognition,
   stopSpeaking,
   transcribeBlob,
   voiceCaptureSupported,
+  speechRecognitionSupported,
+  type RecognitionHandle,
   type VoiceCaptureHandle,
 } from "@/lib/eco/voice";
 
@@ -82,13 +85,57 @@ export function HandsFreeMic() {
 
   const captureRef = useRef<VoiceCaptureHandle | null>(null);
 
-  useEffect(() => {
-    const available = voiceCaptureSupported();
-    setSupported(available);
-    // Arm the same MediaRecorder flow used by the Assistant mic on mount.
-    // Browsers may still require a one-time permission gesture.
-    if (available) setState("listening");
+  const wakeRecognitionRef = useRef<RecognitionHandle | null>(null);
+
+  const beginWakeListening = useCallback(() => {
+    if (!speechRecognitionSupported()) {
+      setSupported(false);
+      setState("error");
+      setErrorMessage("Wake-word listening is not supported in this browser.");
+      return;
+    }
+    wakeRecognitionRef.current?.stop();
+    wakeRecognitionRef.current = startWakeWordRecognition({
+      onWake: () => {
+        wakeRecognitionRef.current?.stop();
+        wakeRecognitionRef.current = null;
+        setState("speaking");
+        speak("Hey, what can I assist you with?", () => {
+          setWaitingForWake(false);
+          setState("listening");
+        });
+      },
+      onError: (message, code) => {
+        if (code === "not-allowed" || code === "service-not-allowed") {
+          setSupported(false);
+          setState("error");
+          setErrorMessage(message);
+        }
+      },
+      onEnd: () => {
+        if (stateRef.current === "idle" && waitingForWakeRef.current) {
+          window.setTimeout(beginWakeListening, 250);
+        }
+      },
+    });
   }, []);
+
+  const waitingForWakeRef = useRef(true);
+  waitingForWakeRef.current = waitingForWake;
+
+  useEffect(() => {
+    const available = speechRecognitionSupported() && voiceCaptureSupported();
+    setSupported(available);
+    if (!available) return;
+    setWaitingForWake(true);
+    beginWakeListening();
+    return () => {
+      wakeRecognitionRef.current?.stop();
+      wakeRecognitionRef.current = null;
+      captureRef.current?.cancel();
+      stopSpeaking();
+    };
+  }, [beginWakeListening]);
 
   /** True while one AI request is in flight — prevents duplicate calls. */
   const processingRef = useRef(false);
@@ -110,8 +157,9 @@ export function HandsFreeMic() {
         // Don't speak error messages — return to the local wake listener.
         setReply(result.error);
         toast.error(result.error);
-        setWaitingForWake(false);
-        setState("listening");
+        setWaitingForWake(true);
+        setState("idle");
+        beginWakeListening();
         return;
       }
       const text = result.reply?.trim() ?? "";
@@ -123,8 +171,9 @@ export function HandsFreeMic() {
       setState("speaking");
       speak(text, () => {
         if (stateRef.current === "speaking") {
-          setWaitingForWake(false);
-          setState("listening");
+          setWaitingForWake(true);
+          setState("idle");
+          beginWakeListening();
         }
       });
     } catch {
@@ -286,8 +335,11 @@ export function HandsFreeMic() {
 
   const active = state !== "idle";
 
+  // The wake-word listener runs silently in the background.
+  if (supported) return null;
+
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2 print:hidden">
+    <div className="sr-only" aria-live="polite">
       {active ? (
         <div className="glass-panel w-72 p-4 text-sm">
           <div className="flex items-center justify-between gap-2">
