@@ -68,9 +68,12 @@ export function HandsFreeMic() {
   /** Bumped to restart capture when the state alone doesn't change. */
   const [take, setTake] = useState(0);
   const [waitingForWake, setWaitingForWake] = useState(false);
+  const [alwaysListening, setAlwaysListening] = useState(false);
 
   const armedRef = useRef(false);
   const wakeRef = useRef<import("@/lib/eco/voice").RecognitionHandle | null>(null);
+  const wakeRestartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wakeSessionRef = useRef(0);
   const stateRef = useRef<HandsFreeState>("idle");
   stateRef.current = state;
 
@@ -206,31 +209,65 @@ export function HandsFreeMic() {
   const handleAudioRef = useRef(handleAudio);
   handleAudioRef.current = handleAudio;
 
-  // Local wake-word recognition owns the microphone until the user says
-  // “Hey EcoVitals”; only then do we hand it to MediaRecorder for STT.
+  // Web Speech is used only as a lightweight, local wake detector. It often
+  // ends by itself after a pause, so restart it while the hands-free session
+  // is still armed. It must always stop before MediaRecorder starts.
   useEffect(() => {
-    if (state !== "listening" || !waitingForWake) return;
-    const handle = startWakeWordRecognition({
-      onWake: () => {
-        wakeRef.current?.stop();
-        wakeRef.current = null;
-        armedRef.current = true;
-        setWaitingForWake(false);
-        toast.success("Yes? What would you like to know?");
-      },
-      onError: (message, code) => {
-        if (code !== "no-speech") toast.error(message);
-        if (code === "not-allowed" || code === "service-not-allowed") {
-          setWaitingForWake(false);
-        }
-      },
-    });
-    wakeRef.current = handle;
-    return () => {
-      handle?.stop();
-      if (wakeRef.current === handle) wakeRef.current = null;
+    const shouldListen =
+      speechRecognitionSupported() &&
+      (alwaysListening || (state === "listening" && waitingForWake));
+    if (!shouldListen) return;
+
+    const session = wakeSessionRef.current + 1;
+    wakeSessionRef.current = session;
+    let disposed = false;
+
+    const start = () => {
+      if (disposed || wakeSessionRef.current !== session) return;
+      const handle = startWakeWordRecognition({
+        onWake: () => {
+          wakeSessionRef.current += 1;
+          wakeRef.current?.stop();
+          wakeRef.current = null;
+          if (wakeRestartTimerRef.current) clearTimeout(wakeRestartTimerRef.current);
+          armedRef.current = true;
+          toast.success("Yes? What would you like to know?");
+          // Give SpeechRecognition time to release the audio input before
+          // the assistant's MediaRecorder requests the same microphone.
+          setTimeout(() => {
+            if (disposed || wakeSessionRef.current !== session) return;
+            setAlwaysListening(false);
+            setWaitingForWake(false);
+            setState("listening");
+          }, 180);
+        },
+        onError: (message, code) => {
+          if (code !== "no-speech") toast.error(message);
+          if (code === "not-allowed" || code === "service-not-allowed") {
+            setAlwaysListening(false);
+            setWaitingForWake(false);
+          }
+        },
+        onEnd: () => {
+          wakeRef.current = null;
+          if (!disposed && wakeSessionRef.current === session) {
+            wakeRestartTimerRef.current = setTimeout(start, 250);
+          }
+        },
+      });
+      wakeRef.current = handle;
     };
-  }, [state, waitingForWake]);
+
+    start();
+    return () => {
+      disposed = true;
+      wakeSessionRef.current += 1;
+      if (wakeRestartTimerRef.current) clearTimeout(wakeRestartTimerRef.current);
+      wakeRestartTimerRef.current = null;
+      wakeRef.current?.stop();
+      wakeRef.current = null;
+    };
+  }, [alwaysListening, state, waitingForWake]);
 
   // Capture runs exactly while state === "listening" and a command is armed.
   // `take` restarts capture after a quiet/no-speech recording.
@@ -286,13 +323,22 @@ export function HandsFreeMic() {
     setReply("");
     setErrorMessage("");
     armedRef.current = false;
-    setWaitingForWake(speechRecognitionSupported());
+    const wakeAvailable = speechRecognitionSupported();
+    setAlwaysListening(wakeAvailable);
+    setWaitingForWake(wakeAvailable);
     setState("listening");
-    toast.success('Hands-Free Mode on. Say "Hey EcoVitals" followed by a question.');
+    toast.success(
+      wakeAvailable
+        ? 'Always listening. Say "Hey EcoVitals" followed by a question.'
+        : "Hands-Free Mode on. Speak your question now.",
+    );
   }
 
   function disable() {
     armedRef.current = false;
+    setAlwaysListening(false);
+    wakeSessionRef.current += 1;
+    if (wakeRestartTimerRef.current) clearTimeout(wakeRestartTimerRef.current);
     wakeRef.current?.stop();
     wakeRef.current = null;
     setWaitingForWake(false);
