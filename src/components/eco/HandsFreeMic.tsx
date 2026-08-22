@@ -9,9 +9,11 @@ import { useEmergency } from "@/lib/eco/emergency-provider";
 import { useEco } from "@/lib/eco/provider";
 import {
   looksLikeEmergency,
+  speechRecognitionSupported,
   speak,
   startVoiceCapture,
   stopSpeaking,
+  startWakeWordRecognition,
   transcribeBlob,
   voiceCaptureSupported,
   type VoiceCaptureHandle,
@@ -65,8 +67,10 @@ export function HandsFreeMic() {
   const [supported, setSupported] = useState(true);
   /** Bumped to restart capture when the state alone doesn't change. */
   const [take, setTake] = useState(0);
+  const [waitingForWake, setWaitingForWake] = useState(false);
 
   const armedRef = useRef(false);
+  const wakeRef = useRef<import("@/lib/eco/voice").RecognitionHandle | null>(null);
   const stateRef = useRef<HandsFreeState>("idle");
   stateRef.current = state;
 
@@ -102,9 +106,10 @@ export function HandsFreeMic() {
         },
       });
       if (result.error) {
-        // Don't speak error messages — show them and return to listening.
+        // Don't speak error messages — return to the local wake listener.
         setReply(result.error);
         toast.error(result.error);
+        setWaitingForWake(speechRecognitionSupported());
         setState("listening");
         return;
       }
@@ -116,7 +121,10 @@ export function HandsFreeMic() {
       setReply(text);
       setState("speaking");
       speak(text, () => {
-        if (stateRef.current === "speaking") setState("listening");
+        if (stateRef.current === "speaking") {
+          setWaitingForWake(speechRecognitionSupported());
+          setState("listening");
+        }
       });
     } catch {
       const message = "EcoVitals AI is temporarily unavailable.";
@@ -181,6 +189,7 @@ export function HandsFreeMic() {
       // the UI must never sit on "Transcribing…".
       setErrorMessage(outcome.error);
       toast.error(outcome.error);
+      setWaitingForWake(false);
       setState("error");
       return;
     }
@@ -197,10 +206,36 @@ export function HandsFreeMic() {
   const handleAudioRef = useRef(handleAudio);
   handleAudioRef.current = handleAudio;
 
-  // Capture runs exactly while state === "listening". `take` restarts capture
-  // after a quiet/no-speech recording, where the state itself doesn't change.
+  // Local wake-word recognition owns the microphone until the user says
+  // “Hey EcoVitals”; only then do we hand it to MediaRecorder for STT.
   useEffect(() => {
-    if (state !== "listening") return;
+    if (state !== "listening" || !waitingForWake) return;
+    const handle = startWakeWordRecognition({
+      onWake: () => {
+        wakeRef.current?.stop();
+        wakeRef.current = null;
+        armedRef.current = true;
+        setWaitingForWake(false);
+        toast.success("Yes? What would you like to know?");
+      },
+      onError: (message, code) => {
+        if (code !== "no-speech") toast.error(message);
+        if (code === "not-allowed" || code === "service-not-allowed") {
+          setWaitingForWake(false);
+        }
+      },
+    });
+    wakeRef.current = handle;
+    return () => {
+      handle?.stop();
+      if (wakeRef.current === handle) wakeRef.current = null;
+    };
+  }, [state, waitingForWake]);
+
+  // Capture runs exactly while state === "listening" and a command is armed.
+  // `take` restarts capture after a quiet/no-speech recording.
+  useEffect(() => {
+    if (state !== "listening" || waitingForWake) return;
     let disposed = false;
     let handle: VoiceCaptureHandle | null = null;
 
@@ -236,7 +271,7 @@ export function HandsFreeMic() {
       captureRef.current = null;
       handle?.cancel();
     };
-  }, [state, take]);
+  }, [state, take, waitingForWake]);
 
   function enable() {
     if (!voiceCaptureSupported()) {
@@ -251,12 +286,16 @@ export function HandsFreeMic() {
     setReply("");
     setErrorMessage("");
     armedRef.current = false;
+    setWaitingForWake(speechRecognitionSupported());
     setState("listening");
     toast.success('Hands-Free Mode on. Say "Hey EcoVitals" followed by a question.');
   }
 
   function disable() {
     armedRef.current = false;
+    wakeRef.current?.stop();
+    wakeRef.current = null;
+    setWaitingForWake(false);
     captureRef.current?.cancel();
     captureRef.current = null;
     stopSpeaking();

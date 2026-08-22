@@ -314,6 +314,27 @@ export interface RecognitionHandle {
   stop: () => void;
 }
 
+/** Starts a short, local-only wake-word listener. The transcript never leaves the browser. */
+export function startWakeWordRecognition(opts: {
+  onWake: () => void;
+  onError?: (message: string, code: string) => void;
+  onEnd?: () => void;
+}): RecognitionHandle | null {
+  let triggered = false;
+  const recognitionOpts: Parameters<typeof startRecognition>[0] = {
+    continuous: true,
+    onResult: ({ transcript }) => {
+      if (!triggered && /\bhey,? ?eco[- ]?vitals\b/i.test(transcript)) {
+        triggered = true;
+        opts.onWake();
+      }
+    },
+  };
+  if (opts.onError) recognitionOpts.onError = opts.onError;
+  if (opts.onEnd) recognitionOpts.onEnd = opts.onEnd;
+  return startRecognition(recognitionOpts);
+}
+
 /**
  * Starts continuous recognition. Returns null when the browser has no
  * speech recognition — callers must show a typing fallback in that case.
