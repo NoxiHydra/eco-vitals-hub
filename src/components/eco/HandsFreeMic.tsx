@@ -20,7 +20,14 @@ import {
   type RecognitionHandle,
 } from "@/lib/eco/voice";
 
-type HandsFreeState = "idle" | "listening" | "transcribing" | "thinking" | "speaking" | "error";
+type HandsFreeState =
+  | "idle"
+  | "initializing"
+  | "listening"
+  | "transcribing"
+  | "thinking"
+  | "speaking"
+  | "error";
 
 const WAKE_PATTERNS = [/\bhey\s+eco\s*-?\s*vitals\b/i, /\bhi\s+eco\s*-?\s*vitals\b/i];
 
@@ -47,6 +54,7 @@ function textAfterWakeWord(text: string): string {
 }
 
 const STATE_COPY: Record<Exclude<HandsFreeState, "idle">, string> = {
+  initializing: "Initializing Hands-Free Mode…",
   listening: "Listening…",
   transcribing: "Transcribing…",
   thinking: "Thinking…",
@@ -104,9 +112,9 @@ export function HandsFreeMic() {
         setHeard("");
         setReply("");
         setErrorMessage("");
-        setState("speaking");
+        setState("initializing");
         speak("Hi, I’m EcoVitals. How can I help?", () => {
-          if (stateRef.current === "speaking") setState("listening");
+          if (stateRef.current === "initializing") setState("listening");
         });
       },
       onEnd: () => {
@@ -335,7 +343,7 @@ export function HandsFreeMic() {
   const active = state !== "idle";
 
   return (
-    <div className="fixed left-1/2 top-4 z-50 flex w-[calc(100vw-2rem)] -translate-x-1/2 flex-col items-center gap-3 print:hidden sm:top-6 sm:w-auto">
+    <div className="fixed right-4 top-4 z-50 flex w-[min(22rem,calc(100vw-2rem))] flex-col items-end gap-3 print:hidden sm:right-6 sm:top-6">
       {active ? (
         <div className="w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-border bg-card p-5 text-center text-sm text-card-foreground shadow-2xl">
           <div className="flex items-center justify-between gap-3">
@@ -416,7 +424,7 @@ export function HandsFreeMic() {
               : "Wake-word listening is on — say Hey EcoVitals"
             : "Voice is unavailable in this browser"
         }
-        className={`grid size-14 place-items-center rounded-full shadow-lift transition-transform hover:-translate-y-0.5 ${
+        className={`fixed bottom-5 right-5 grid size-14 place-items-center rounded-full shadow-lift transition-transform hover:-translate-y-0.5 sm:bottom-6 sm:right-6 ${
           active ? "bg-primary text-primary-foreground" : "glass-strong text-primary"
         }`}
       >
