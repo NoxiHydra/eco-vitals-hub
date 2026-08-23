@@ -10,14 +10,24 @@ import { useEco } from "@/lib/eco/provider";
 import {
   looksLikeEmergency,
   speak,
+  speechRecognitionSupported,
   startVoiceCapture,
+  startWakeWordRecognition,
   stopSpeaking,
   transcribeBlob,
   voiceCaptureSupported,
   type VoiceCaptureHandle,
+  type RecognitionHandle,
 } from "@/lib/eco/voice";
 
-type HandsFreeState = "idle" | "listening" | "transcribing" | "thinking" | "speaking" | "error";
+type HandsFreeState =
+  | "idle"
+  | "initializing"
+  | "listening"
+  | "transcribing"
+  | "thinking"
+  | "speaking"
+  | "error";
 
 const WAKE_PATTERNS = [/\bhey\s+eco\s*-?\s*vitals\b/i, /\bhi\s+eco\s*-?\s*vitals\b/i];
 
@@ -44,6 +54,7 @@ function textAfterWakeWord(text: string): string {
 }
 
 const STATE_COPY: Record<Exclude<HandsFreeState, "idle">, string> = {
+  initializing: "Initializing Hands-Free Mode…",
   listening: "Listening…",
   transcribing: "Transcribing…",
   thinking: "Thinking…",
@@ -83,17 +94,52 @@ export function HandsFreeMic() {
   ecoRef.current = { records, baseline, pattern, demoMode };
 
   const captureRef = useRef<VoiceCaptureHandle | null>(null);
+  const wakeRef = useRef<RecognitionHandle | null>(null);
+  const wakeStartingRef = useRef(false);
+
+  const stopWakeListener = useCallback(() => {
+    wakeRef.current?.stop();
+    wakeRef.current = null;
+  }, []);
+
+  const startWakeListener = useCallback(() => {
+    if (!speechRecognitionSupported() || wakeStartingRef.current || wakeRef.current) return;
+    wakeStartingRef.current = true;
+    const handle = startWakeWordRecognition({
+      onWake: () => {
+        stopWakeListener();
+        armedRef.current = true;
+        setHeard("");
+        setReply("");
+        setErrorMessage("");
+        setState("initializing");
+        speak("Hi, I’m EcoVitals. How can I help?", () => {
+          if (stateRef.current === "initializing") setState("listening");
+        });
+      },
+      onEnd: () => {
+        wakeRef.current = null;
+        wakeStartingRef.current = false;
+        if (stateRef.current === "idle") window.setTimeout(startWakeListener, 250);
+      },
+      onError: (_message, code) => {
+        wakeStartingRef.current = false;
+        if (code === "not-allowed" || code === "service-not-allowed") {
+          // Browsers require an explicit user gesture before microphone access.
+          // Keep the floating control available as the manual fallback.
+          return;
+        }
+      },
+    });
+    wakeStartingRef.current = false;
+    wakeRef.current = handle;
+  }, [stopWakeListener]);
 
   useEffect(() => {
-    const available = voiceCaptureSupported();
-    setSupported(available);
-    if (available) {
-      // MediaRecorder is the same reliable path used by the assistant mic.
-      // Every short utterance is transcribed, then locally gated on the wake word.
-      setWaitingForWake(false);
-      setState("listening");
-    }
-  }, []);
+    setSupported(voiceCaptureSupported());
+    startWakeListener();
+    return stopWakeListener;
+  }, [startWakeListener, stopWakeListener]);
 
   /** True while one AI request is in flight — prevents duplicate calls. */
   const processingRef = useRef(false);
@@ -257,6 +303,7 @@ export function HandsFreeMic() {
   }, [state, take]);
 
   function enable() {
+    stopWakeListener();
     if (!voiceCaptureSupported()) {
       const message =
         "Voice recognition isn't supported in this browser. Please use a supported browser or type your message instead.";
@@ -284,6 +331,7 @@ export function HandsFreeMic() {
     setHeard("");
     setReply("");
     setErrorMessage("");
+    window.setTimeout(startWakeListener, 0);
     toast.success("Hands-Free Mode off.");
   }
 
@@ -295,7 +343,7 @@ export function HandsFreeMic() {
   const active = state !== "idle";
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2 print:hidden">
+    <div className="fixed right-4 top-4 z-50 flex w-[min(22rem,calc(100vw-2rem))] flex-col items-end gap-3 print:hidden sm:right-6 sm:top-6">
       {active ? (
         <div className="w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-border bg-card p-5 text-center text-sm text-card-foreground shadow-2xl">
           <div className="flex items-center justify-between gap-3">
@@ -373,14 +421,14 @@ export function HandsFreeMic() {
           supported
             ? active
               ? "Hands-Free Mode is on"
-              : "Enable Hands-Free Mode"
+              : "Wake-word listening is on — say Hey EcoVitals"
             : "Voice is unavailable in this browser"
         }
-        className={`grid size-14 place-items-center rounded-full shadow-lift transition-transform hover:-translate-y-0.5 ${
+        className={`fixed bottom-5 right-5 grid size-14 place-items-center rounded-full shadow-lift transition-transform hover:-translate-y-0.5 sm:bottom-6 sm:right-6 ${
           active ? "bg-primary text-primary-foreground" : "glass-strong text-primary"
         }`}
       >
-        {active ? (
+        {active || supported ? (
           <Mic className="size-6" aria-hidden />
         ) : (
           <MicOff className="size-6" aria-hidden />
