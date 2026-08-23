@@ -10,6 +10,8 @@ import { useEco } from "@/lib/eco/provider";
 import {
   looksLikeEmergency,
   speak,
+  speechRecognitionSupported,
+  startWakeWordRecognition,
   startVoiceCapture,
   stopSpeaking,
   transcribeBlob,
@@ -82,13 +84,52 @@ export function HandsFreeMic() {
 
   const captureRef = useRef<VoiceCaptureHandle | null>(null);
 
+  const wakeRef = useRef<{ stop: () => void } | null>(null);
+  const wakeRetryRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const armWakeListener = useCallback(() => {
+    if (!speechRecognitionSupported() || wakeRef.current) return;
+    const handle = startWakeWordRecognition({
+      onWake: () => {
+        wakeRef.current?.stop();
+        wakeRef.current = null;
+        armedRef.current = true;
+        setWaitingForWake(false);
+        setHeard("");
+        setErrorMessage("");
+        setState("listening");
+        toast.success("I’m listening. Ask your question now.");
+      },
+      onEnd: () => {
+        wakeRef.current = null;
+        if (stateRef.current !== "idle" && !processingRef.current) {
+          wakeRetryRef.current = setTimeout(armWakeListener, 250);
+        }
+      },
+      onError: (_message, code) => {
+        if (code === "not-allowed" || code === "service-not-allowed") {
+          setErrorMessage("Allow microphone access to use hands-free voice control.");
+          setState("error");
+        }
+      },
+    });
+    if (handle) wakeRef.current = handle;
+  }, []);
+
   useEffect(() => {
     const available = voiceCaptureSupported();
     setSupported(available);
-    // Arm the same MediaRecorder flow used by the Assistant mic on mount.
-    // Browsers may still require a one-time permission gesture.
-    if (available) setState("listening");
-  }, []);
+    if (available) {
+      setState("listening");
+      setWaitingForWake(true);
+      armWakeListener();
+    }
+    return () => {
+      wakeRef.current?.stop();
+      wakeRef.current = null;
+      if (wakeRetryRef.current) clearTimeout(wakeRetryRef.current);
+    };
+  }, [armWakeListener]);
 
   /** True while one AI request is in flight — prevents duplicate calls. */
   const processingRef = useRef(false);
@@ -110,8 +151,9 @@ export function HandsFreeMic() {
         // Don't speak error messages — return to the local wake listener.
         setReply(result.error);
         toast.error(result.error);
-        setWaitingForWake(false);
+        setWaitingForWake(true);
         setState("listening");
+        armWakeListener();
         return;
       }
       const text = result.reply?.trim() ?? "";
@@ -123,8 +165,9 @@ export function HandsFreeMic() {
       setState("speaking");
       speak(text, () => {
         if (stateRef.current === "speaking") {
-          setWaitingForWake(false);
+          setWaitingForWake(true);
           setState("listening");
+          armWakeListener();
         }
       });
     } catch {
@@ -135,7 +178,7 @@ export function HandsFreeMic() {
     } finally {
       processingRef.current = false;
     }
-  }, []);
+  }, [armWakeListener]);
 
   const askRef = useRef(ask);
   askRef.current = ask;
