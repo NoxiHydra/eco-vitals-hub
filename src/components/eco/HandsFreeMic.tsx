@@ -19,25 +19,27 @@ import {
 
 type HandsFreeState = "idle" | "listening" | "transcribing" | "thinking" | "speaking" | "error";
 
-const WAKE_PATTERNS = [
-  /\bhey,? ?eco[- ]?vitals\b/,
-  /\bhi,? ?eco[- ]?vitals\b/,
-  /\beco[- ]?vitals\b/,
-];
+const WAKE_PATTERNS = [/\bhey\s+eco\s*-?\s*vitals\b/i, /\bhi\s+eco\s*-?\s*vitals\b/i];
 
 /** Spoken language hint sent to the Whisper STT endpoint. */
 const STT_LANGUAGE = "en";
 
+function normalizeTranscript(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^\\p{L}\\p{N}]+/gu, " ")
+    .replace(/\\s+/g, " ")
+    .trim();
+}
+
 function hasWakeWord(text: string): boolean {
-  const lower = text.toLowerCase();
-  return WAKE_PATTERNS.some((p) => p.test(lower));
+  return WAKE_PATTERNS.some((p) => p.test(normalizeTranscript(text)));
 }
 
 /** Returns the text following the first wake-word occurrence, or "". */
 function textAfterWakeWord(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/^.*?eco[- ]?vitals\b[,.! ]*/, "")
+  return normalizeTranscript(text)
+    .replace(/^.*?\\b(?:hey|hi)\\s+eco\\s*-?\\s*vitals\\b\\s*/, "")
     .trim();
 }
 
@@ -205,6 +207,9 @@ export function HandsFreeMic() {
     }
     setHeard(text);
     handleTranscript(text);
+    // A wake-only transcript keeps React in `listening`, so explicitly bump
+    // the take to start a fresh recorder for the follow-up command.
+    setTake((current) => current + 1);
   }
 
   const handleAudioRef = useRef(handleAudio);
@@ -292,9 +297,9 @@ export function HandsFreeMic() {
   return (
     <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2 print:hidden">
       {active ? (
-        <div className="glass-panel w-72 p-4 text-sm">
-          <div className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-2 font-semibold">
+        <div className="w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-border bg-card p-5 text-center text-sm text-card-foreground shadow-2xl">
+          <div className="flex items-center justify-between gap-3">
+            <span className="flex min-w-0 flex-1 items-center justify-center gap-2 font-semibold">
               {state === "thinking" || state === "transcribing" ? (
                 <Loader2 className="size-4 animate-spin text-primary" aria-hidden />
               ) : state === "speaking" ? (
