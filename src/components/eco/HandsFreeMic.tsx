@@ -10,8 +10,6 @@ import { useEco } from "@/lib/eco/provider";
 import {
   looksLikeEmergency,
   speak,
-  speechRecognitionSupported,
-  startWakeWordRecognition,
   startVoiceCapture,
   stopSpeaking,
   transcribeBlob,
@@ -84,52 +82,16 @@ export function HandsFreeMic() {
 
   const captureRef = useRef<VoiceCaptureHandle | null>(null);
 
-  const wakeRef = useRef<{ stop: () => void } | null>(null);
-  const wakeRetryRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const armWakeListener = useCallback(() => {
-    if (!speechRecognitionSupported() || wakeRef.current) return;
-    const handle = startWakeWordRecognition({
-      onWake: () => {
-        wakeRef.current?.stop();
-        wakeRef.current = null;
-        armedRef.current = true;
-        setWaitingForWake(false);
-        setHeard("");
-        setErrorMessage("");
-        setState("listening");
-        toast.success("I’m listening. Ask your question now.");
-      },
-      onEnd: () => {
-        wakeRef.current = null;
-        if (stateRef.current !== "idle" && !processingRef.current) {
-          wakeRetryRef.current = setTimeout(armWakeListener, 250);
-        }
-      },
-      onError: (_message, code) => {
-        if (code === "not-allowed" || code === "service-not-allowed") {
-          setErrorMessage("Allow microphone access to use hands-free voice control.");
-          setState("error");
-        }
-      },
-    });
-    if (handle) wakeRef.current = handle;
-  }, []);
-
   useEffect(() => {
     const available = voiceCaptureSupported();
     setSupported(available);
     if (available) {
+      // MediaRecorder is the same reliable path used by the assistant mic.
+      // Every short utterance is transcribed, then locally gated on the wake word.
+      setWaitingForWake(false);
       setState("listening");
-      setWaitingForWake(true);
-      armWakeListener();
     }
-    return () => {
-      wakeRef.current?.stop();
-      wakeRef.current = null;
-      if (wakeRetryRef.current) clearTimeout(wakeRetryRef.current);
-    };
-  }, [armWakeListener]);
+  }, []);
 
   /** True while one AI request is in flight — prevents duplicate calls. */
   const processingRef = useRef(false);
@@ -151,9 +113,8 @@ export function HandsFreeMic() {
         // Don't speak error messages — return to the local wake listener.
         setReply(result.error);
         toast.error(result.error);
-        setWaitingForWake(true);
+        setWaitingForWake(false);
         setState("listening");
-        armWakeListener();
         return;
       }
       const text = result.reply?.trim() ?? "";
@@ -165,9 +126,8 @@ export function HandsFreeMic() {
       setState("speaking");
       speak(text, () => {
         if (stateRef.current === "speaking") {
-          setWaitingForWake(true);
+          setWaitingForWake(false);
           setState("listening");
-          armWakeListener();
         }
       });
     } catch {
@@ -178,7 +138,7 @@ export function HandsFreeMic() {
     } finally {
       processingRef.current = false;
     }
-  }, [armWakeListener]);
+  }, []);
 
   const askRef = useRef(ask);
   askRef.current = ask;
@@ -253,7 +213,7 @@ export function HandsFreeMic() {
   // Capture runs exactly while state === "listening" and a command is armed.
   // `take` restarts capture after a quiet/no-speech recording.
   useEffect(() => {
-    if (state !== "listening" || waitingForWake) return;
+    if (state !== "listening") return;
     let disposed = false;
     let handle: VoiceCaptureHandle | null = null;
 
@@ -289,7 +249,7 @@ export function HandsFreeMic() {
       captureRef.current = null;
       handle?.cancel();
     };
-  }, [state, take, waitingForWake]);
+  }, [state, take]);
 
   function enable() {
     if (!voiceCaptureSupported()) {
