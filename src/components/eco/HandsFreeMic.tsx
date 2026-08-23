@@ -343,7 +343,7 @@ export function HandsFreeMic() {
   const active = state !== "idle";
 
   return (
-    <div className="fixed right-4 top-4 z-50 flex w-[min(22rem,calc(100vw-2rem))] flex-col items-end gap-3 print:hidden sm:right-6 sm:top-6">
+    <div className="fixed bottom-24 right-4 z-50 flex w-[min(22rem,calc(100vw-2rem))] flex-col items-end gap-3 print:hidden sm:bottom-28 sm:right-6">
       {active ? (
         <div className="w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-border bg-card p-5 text-center text-sm text-card-foreground shadow-2xl">
           <div className="flex items-center justify-between gap-3">
