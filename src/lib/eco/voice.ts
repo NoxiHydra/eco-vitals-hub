@@ -79,7 +79,7 @@ export async function startVoiceCapture(opts: {
 
   // Long enough for natural mid-sentence pauses — a pause must not cut the
   // sentence, and a sensible maximum keeps recordings (and uploads) bounded.
-  const silenceMs = opts.silenceMs ?? 2500;
+  const silenceMs = opts.silenceMs ?? 2000;
   const maxDurationMs = opts.maxDurationMs ?? 30000;
   const noSpeechMs = opts.noSpeechMs ?? 10000;
 
@@ -422,8 +422,12 @@ export function speak(text: string, onEnd?: () => void): void {
     return;
   }
   const utterance = new SpeechSynthesisUtterance(clean.slice(0, 1200));
-  utterance.rate = 1;
-  utterance.pitch = 1;
+  const voices = window.speechSynthesis.getVoices();
+  const preferredVoice = voices.find((voice) => /en-IN|en-US|en-GB/i.test(voice.lang));
+  if (preferredVoice) utterance.voice = preferredVoice;
+  utterance.rate = 0.94;
+  utterance.pitch = 0.98;
+  utterance.volume = 1;
   utterance.onend = () => onEnd?.();
   utterance.onerror = () => onEnd?.();
   window.speechSynthesis.speak(utterance);

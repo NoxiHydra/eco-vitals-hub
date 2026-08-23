@@ -30,8 +30,8 @@ export function AppShell({
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-background">
       <HubBackdrop />
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/70 backdrop-blur-[24px] saturate-150">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-[24px] saturate-150">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-3 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
           <Link to="/" className="flex items-center gap-2.5">
             <span className="brand-gradient-bg grid size-9 place-items-center rounded-full text-primary-foreground shadow-soft">
               <HeartPulse className="size-5" aria-hidden />
@@ -41,17 +41,20 @@ export function AppShell({
             </span>
           </Link>
 
-          <nav aria-label="Main" className="-mx-1 overflow-x-auto">
-            <ul className="flex items-center gap-1.5 px-1">
+          <nav
+            aria-label="Main"
+            className="-mx-3 order-3 overflow-x-auto border-t border-border/40 px-2 pt-2 sm:-mx-1 sm:border-0 sm:px-0 sm:pt-0 lg:order-none"
+          >
+            <ul className="flex min-w-max items-center justify-between gap-1 px-1 sm:justify-start sm:gap-1.5">
               {NAV.map(({ to, label, icon: Icon }) => (
                 <li key={to}>
                   <Link
                     to={to}
                     activeOptions={{ exact: to === "/" }}
-                    className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-transparent px-4 py-1.5 text-[0.88rem] font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-primary"
+                    className="flex min-w-[3.6rem] flex-col items-center gap-0.5 whitespace-nowrap rounded-xl border border-transparent px-2 py-1.5 text-[0.68rem] font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-primary sm:min-w-0 sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-4 sm:text-[0.88rem]"
                     activeProps={{
                       className:
-                        "flex items-center gap-1.5 whitespace-nowrap rounded-full border border-transparent bg-primary px-4 py-1.5 text-[0.88rem] font-semibold text-primary-foreground shadow-soft",
+                        "flex min-w-[3.6rem] flex-col items-center gap-0.5 whitespace-nowrap rounded-xl border border-transparent bg-primary px-2 py-1.5 text-[0.68rem] font-semibold text-primary-foreground shadow-soft sm:min-w-0 sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-4 sm:text-[0.88rem]",
                     }}
                   >
                     <Icon className="size-4" aria-hidden />

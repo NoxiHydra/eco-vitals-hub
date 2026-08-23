@@ -127,6 +127,8 @@ export const askAssistant = createServerFn({ method: "POST" })
       const result = await generateText({
         model: groq(GROQ_MODEL),
         system: SYSTEM_PROMPT,
+        temperature: 0.45,
+        maxOutputTokens: 350,
         messages: [
           {
             role: "user" as const,

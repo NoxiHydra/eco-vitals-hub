@@ -85,9 +85,12 @@ export function HandsFreeMic() {
   useEffect(() => {
     const available = voiceCaptureSupported();
     setSupported(available);
-    // Arm the same MediaRecorder flow used by the Assistant mic on mount.
-    // Browsers may still require a one-time permission gesture.
-    if (available) setState("listening");
+    if (available) {
+      // MediaRecorder is the same reliable path used by the assistant mic.
+      // Every short utterance is transcribed, then locally gated on the wake word.
+      setWaitingForWake(false);
+      setState("listening");
+    }
   }, []);
 
   /** True while one AI request is in flight — prevents duplicate calls. */
@@ -210,7 +213,7 @@ export function HandsFreeMic() {
   // Capture runs exactly while state === "listening" and a command is armed.
   // `take` restarts capture after a quiet/no-speech recording.
   useEffect(() => {
-    if (state !== "listening" || waitingForWake) return;
+    if (state !== "listening") return;
     let disposed = false;
     let handle: VoiceCaptureHandle | null = null;
 
@@ -246,7 +249,7 @@ export function HandsFreeMic() {
       captureRef.current = null;
       handle?.cancel();
     };
-  }, [state, take, waitingForWake]);
+  }, [state, take]);
 
   function enable() {
     if (!voiceCaptureSupported()) {
