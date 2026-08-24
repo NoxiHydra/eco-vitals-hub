@@ -93,11 +93,16 @@ export function HandsFreeMic() {
   const captureRef = useRef<VoiceCaptureHandle | null>(null);
   const wakeCaptureRef = useRef<VoiceCaptureHandle | null>(null);
   const wakeLoopRef = useRef(false);
+  const initializingTimerRef = useRef<number | null>(null);
 
   const stopWakeListener = useCallback(() => {
     wakeLoopRef.current = false;
     wakeCaptureRef.current?.cancel();
     wakeCaptureRef.current = null;
+    if (initializingTimerRef.current !== null) {
+      window.clearTimeout(initializingTimerRef.current);
+      initializingTimerRef.current = null;
+    }
   }, []);
 
   const startWakeListener = useCallback(() => {
@@ -120,9 +125,11 @@ export function HandsFreeMic() {
               setReply("");
               setErrorMessage("");
               setState("initializing");
-              speak("Hi, I’m EcoVitals. How can I help?", () => {
+              speak("Hi, I’m EcoVitals. How can I help?");
+              initializingTimerRef.current = window.setTimeout(() => {
+                initializingTimerRef.current = null;
                 if (stateRef.current === "initializing") setState("listening");
-              });
+              }, 2000);
               return;
             }
             void listen();
