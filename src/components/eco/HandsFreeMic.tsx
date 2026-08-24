@@ -10,14 +10,11 @@ import { useEco } from "@/lib/eco/provider";
 import {
   looksLikeEmergency,
   speak,
-  speechRecognitionSupported,
   startVoiceCapture,
-  startWakeWordRecognition,
   stopSpeaking,
   transcribeBlob,
   voiceCaptureSupported,
   type VoiceCaptureHandle,
-  type RecognitionHandle,
 } from "@/lib/eco/voice";
 
 type HandsFreeState =
@@ -94,46 +91,57 @@ export function HandsFreeMic() {
   ecoRef.current = { records, baseline, pattern, demoMode };
 
   const captureRef = useRef<VoiceCaptureHandle | null>(null);
-  const wakeRef = useRef<RecognitionHandle | null>(null);
-  const wakeStartingRef = useRef(false);
+  const wakeCaptureRef = useRef<VoiceCaptureHandle | null>(null);
+  const wakeLoopRef = useRef(false);
 
   const stopWakeListener = useCallback(() => {
-    wakeRef.current?.stop();
-    wakeRef.current = null;
+    wakeLoopRef.current = false;
+    wakeCaptureRef.current?.cancel();
+    wakeCaptureRef.current = null;
   }, []);
 
   const startWakeListener = useCallback(() => {
-    if (!speechRecognitionSupported() || wakeStartingRef.current || wakeRef.current) return;
-    wakeStartingRef.current = true;
-    const handle = startWakeWordRecognition({
-      onWake: () => {
-        stopWakeListener();
-        armedRef.current = true;
-        setHeard("");
-        setReply("");
-        setErrorMessage("");
-        setState("initializing");
-        speak("Hi, I’m EcoVitals. How can I help?", () => {
-          if (stateRef.current === "initializing") setState("listening");
-        });
-      },
-      onEnd: () => {
-        wakeRef.current = null;
-        wakeStartingRef.current = false;
-        if (stateRef.current === "idle") window.setTimeout(startWakeListener, 250);
-      },
-      onError: (_message, code) => {
-        wakeStartingRef.current = false;
-        if (code === "not-allowed" || code === "service-not-allowed") {
-          // Browsers require an explicit user gesture before microphone access.
-          // Keep the floating control available as the manual fallback.
-          return;
-        }
-      },
-    });
-    wakeStartingRef.current = false;
-    wakeRef.current = handle;
-  }, [stopWakeListener]);
+    if (!voiceCaptureSupported() || wakeLoopRef.current || stateRef.current !== "idle") return;
+    wakeLoopRef.current = true;
+    const listen = async () => {
+      if (!wakeLoopRef.current || stateRef.current !== "idle") return;
+      const handle = await startVoiceCapture({
+        silenceMs: 900,
+        noSpeechMs: 3500,
+        maxDurationMs: 5000,
+        onAudio: (blob) => {
+          wakeCaptureRef.current = null;
+          void transcribeBlob(blob, STT_LANGUAGE).then((outcome) => {
+            if (!wakeLoopRef.current) return;
+            if (outcome.ok && hasWakeWord(outcome.transcript)) {
+              wakeLoopRef.current = false;
+              armedRef.current = true;
+              setHeard("");
+              setReply("");
+              setErrorMessage("");
+              setState("initializing");
+              speak("Hi, I’m EcoVitals. How can I help?", () => {
+                if (stateRef.current === "initializing") setState("listening");
+              });
+              return;
+            }
+            void listen();
+          });
+        },
+        onEmpty: () => void listen(),
+        onError: () => {
+          wakeCaptureRef.current = null;
+          window.setTimeout(() => void listen(), 500);
+        },
+      });
+      if (!wakeLoopRef.current) {
+        handle?.cancel();
+        return;
+      }
+      wakeCaptureRef.current = handle;
+    };
+    void listen();
+  }, []);
 
   useEffect(() => {
     setSupported(voiceCaptureSupported());
@@ -304,6 +312,8 @@ export function HandsFreeMic() {
 
   function enable() {
     stopWakeListener();
+    wakeCaptureRef.current?.cancel();
+    wakeCaptureRef.current = null;
     if (!voiceCaptureSupported()) {
       const message =
         "Voice recognition isn't supported in this browser. Please use a supported browser or type your message instead.";
