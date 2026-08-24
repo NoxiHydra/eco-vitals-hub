@@ -34,8 +34,8 @@ const STT_LANGUAGE = "en";
 function normalizeTranscript(text: string): string {
   return text
     .toLowerCase()
-    .replace(/[^\\p{L}\\p{N}]+/gu, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
@@ -46,7 +46,7 @@ function hasWakeWord(text: string): boolean {
 /** Returns the text following the first wake-word occurrence, or "". */
 function textAfterWakeWord(text: string): string {
   return normalizeTranscript(text)
-    .replace(/^.*?\\b(?:hey|hi)\\s+eco\\s*-?\\s*vitals\\b\\s*/, "")
+    .replace(/^.*?\b(?:hey|hi)\s+eco\s*-?\s*vitals\b\s*/, "")
     .trim();
 }
 
