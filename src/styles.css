@@ -199,15 +199,6 @@
     border-color: var(--color-border);
   }
 
-  *,
-  *::before,
-  *::after {
-    transition-property: background-color, border-color, color, fill, stroke,
-      box-shadow;
-    transition-duration: 0.3s;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
@@ -215,16 +206,9 @@
   }
 
   .dark body {
-    background-image: radial-gradient(
-      circle at 18% 12%,
-      oklch(0.26 0.07 290 / 0.5),
-      transparent 42%
-    ),
-    radial-gradient(
-      circle at 82% 88%,
-      oklch(0.24 0.06 296 / 0.4),
-      transparent 45%
-    );
+    background-image:
+      radial-gradient(circle at 18% 12%, oklch(0.26 0.07 290 / 0.5), transparent 42%),
+      radial-gradient(circle at 82% 88%, oklch(0.24 0.06 296 / 0.4), transparent 45%);
     background-attachment: fixed;
   }
 
@@ -411,11 +395,7 @@
     inset: 0;
     border-radius: inherit;
     pointer-events: none;
-    background: linear-gradient(
-      160deg,
-      var(--glass-highlight),
-      transparent 42%
-    );
+    background: linear-gradient(160deg, var(--glass-highlight), transparent 42%);
     opacity: 0.7;
   }
 }
@@ -560,12 +540,209 @@
   --shadow-soft: 0 6px 24px oklch(0.08 0.02 245 / 25%);
   --shadow-lift: 0 14px 40px oklch(0.1 0.03 235 / 40%);
 }
-.dark body { background-image: none; }
-.app-shell { background-image: linear-gradient(150deg, transparent 30%, oklch(0.63 0.11 215 / 5%) 100%); }
-.app-sidebar { background: var(--glass-bg-strong); backdrop-filter: blur(24px); }
-.nav-link-active { background: color-mix(in oklab, var(--primary) 15%, var(--card)); box-shadow: inset 2px 0 var(--primary); }
-.metric-card { min-height: 165px; }
-.hub-card:hover { transform: translateY(-2px); }
+.dark body {
+  background-image: none;
+}
+.app-shell {
+  background-image: linear-gradient(150deg, transparent 30%, oklch(0.63 0.11 215 / 5%) 100%);
+}
+.app-sidebar {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(24px);
+}
+.nav-link-active {
+  background: color-mix(in oklab, var(--primary) 15%, var(--card));
+  box-shadow: inset 2px 0 var(--primary);
+}
+.metric-card {
+  min-height: 165px;
+}
+.hub-card:hover {
+  transform: translateY(-2px);
+}
+
+/* Dashboard surfaces and proportions */
+.dark {
+  --background: oklch(0.12 0.02 265);
+  --foreground: oklch(0.97 0.01 250);
+  --card: oklch(0.18 0.025 265);
+  --card-foreground: oklch(0.97 0.01 250);
+  --popover: oklch(0.19 0.025 265);
+  --popover-foreground: oklch(0.97 0.01 250);
+  --primary: oklch(0.77 0.15 230);
+  --primary-foreground: oklch(0.13 0.03 265);
+  --secondary: oklch(0.23 0.035 265);
+  --secondary-foreground: oklch(0.95 0.01 250);
+  --muted: oklch(0.22 0.025 265);
+  --muted-foreground: oklch(0.75 0.025 255);
+  --accent: oklch(0.27 0.06 255);
+  --accent-foreground: oklch(0.97 0.01 250);
+  --border: oklch(0.8 0.02 255 / 20%);
+  --input: oklch(0.8 0.02 255 / 24%);
+  --ring: oklch(0.77 0.15 230);
+  --chart-1: oklch(0.77 0.15 230);
+  --gradient-brand: linear-gradient(135deg, oklch(0.75 0.16 230), oklch(0.52 0.2 260));
+  --glass-bg: oklch(0.16 0.025 265 / 84%);
+  --glass-bg-strong: oklch(0.16 0.015 265 / 94%);
+  --glass-border: oklch(0.85 0.02 255 / 18%);
+  --glass-border-hover: oklch(0.77 0.15 230 / 45%);
+  --glass-highlight: oklch(0.96 0.01 255 / 6%);
+  --glass-shadow: 0 16px 40px oklch(0.08 0.03 265 / 25%);
+}
+.dark .app-shell {
+  background-image: linear-gradient(
+    145deg,
+    oklch(0.1 0.01 265) 10%,
+    oklch(0.15 0.1 265) 46%,
+    oklch(0.1 0.01 265) 74%,
+    oklch(0.2 0.09 250)
+  );
+  background-attachment: fixed;
+}
+.app-sidebar {
+  border-radius: 0 24px 24px 0;
+}
+.dark .app-sidebar {
+  background: oklch(0.16 0.01 265 / 94%);
+}
+.dark .app-header {
+  background: oklch(0.12 0.02 265 / 75%);
+}
+.nav-link-active {
+  box-shadow:
+    inset 0 -2px 0 var(--primary),
+    0 8px 18px oklch(0.6 0.15 230 / 12%);
+}
+.dashboard-top-grid,
+.dashboard-bottom-grid {
+  display: grid;
+  gap: 1rem;
+}
+.dashboard-side-metrics {
+  flex-direction: row;
+}
+.dashboard-small-card {
+  min-height: 165px;
+}
+.dashboard-icon {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+.dashboard-pill {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--card) 75%, transparent);
+  padding: 0.5rem 0.8rem;
+  color: var(--foreground);
+}
+.dashboard-pill:hover {
+  background: var(--accent);
+}
+.dashboard-chart {
+  background: color-mix(in oklab, var(--background) 80%, transparent);
+}
+.dark .dashboard-chart {
+  --color-primary: oklch(0.78 0.17 60);
+}
+.dashboard-heart-line {
+  display: flex;
+  height: 2.5rem;
+  align-items: center;
+  gap: 3px;
+  overflow: hidden;
+  color: var(--primary);
+}
+.dashboard-heart-line span {
+  width: 5px;
+  height: 28%;
+  flex: none;
+  border-radius: 999px;
+  background: currentColor;
+}
+.dashboard-ring,
+.dashboard-sleep-ring {
+  display: flex;
+  width: 8rem;
+  height: 8rem;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+}
+.dashboard-ring-blue {
+  box-shadow:
+    0 0 18px oklch(0.65 0.2 250 / 38%),
+    inset 0 0 18px oklch(0.65 0.2 250 / 22%);
+}
+.dashboard-ring-water {
+  background: color-mix(in oklab, var(--primary) 20%, var(--card));
+}
+.dashboard-sleep-ring {
+  width: 9rem;
+  height: 9rem;
+  border: 3px double var(--primary);
+  box-shadow: 0 0 0 7px color-mix(in oklab, var(--primary) 14%, transparent);
+}
+.dashboard-activity-card {
+  overflow: hidden;
+  border: 1px solid oklch(0.8 0.09 70 / 50%);
+  border-radius: 28px;
+  background:
+    linear-gradient(90deg, oklch(0.4 0.12 45 / 82%), transparent),
+    url("/activity-dashboard.png") center / cover;
+  color: oklch(0.99 0 0);
+}
+.dashboard-activity-link {
+  border-radius: 999px;
+  background: oklch(0.16 0.02 45 / 65%);
+  padding: 0.55rem 0.85rem;
+  color: oklch(0.99 0 0);
+}
+.dark .dashboard-sleep-card {
+  background: linear-gradient(150deg, oklch(0.32 0.06 255 / 90%), oklch(0.15 0.05 270 / 92%));
+}
+.dark .dashboard-insight-card {
+  background: linear-gradient(155deg, oklch(0.34 0.07 245 / 90%), oklch(0.15 0.045 265 / 94%));
+}
+@media (min-width: 640px) {
+  .dashboard-bottom-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dashboard-insight-card {
+    grid-column: span 2;
+  }
+}
+@media (min-width: 900px) {
+  .dashboard-top-grid {
+    grid-template-columns: minmax(155px, 0.9fr) minmax(0, 2.3fr);
+  }
+  .dashboard-side-metrics {
+    grid-column: span 2;
+  }
+  .dashboard-bottom-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .dashboard-insight-card {
+    grid-column: auto;
+  }
+}
+@media (min-width: 1350px) {
+  .dashboard-top-grid {
+    grid-template-columns: minmax(190px, 1fr) minmax(0, 2.8fr) minmax(155px, 0.7fr);
+  }
+  .dashboard-side-metrics {
+    grid-column: auto;
+    flex-direction: column;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .eco-fade-up,

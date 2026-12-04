@@ -45,16 +45,21 @@ function Index() {
   const [actionsOpen, setActionsOpen] = useState(false);
 
   return (
-    <AppShell
-      title="Your health dashboard"
-      subtitle="A clearer picture of your health, built around what is normal for you."
-    >
+    <AppShell title="Your health at a glance" subtitle="Here is your personal health overview.">
       {!hydrated ? (
         <div className="glass-panel h-56 animate-pulse" aria-hidden />
       ) : (
         <div className="space-y-10">
           <DashboardOverview />
-          <div className="flex flex-col gap-2"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Your personal baseline</p><h2 className="text-2xl font-semibold">A closer look at your patterns</h2><p className="text-sm text-muted-foreground">Understand what changed and how it compares with your history.</p></div>
+          <div className="flex flex-col gap-2">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+              Your personal baseline
+            </p>
+            <h2 className="text-2xl font-semibold">A closer look at your patterns</h2>
+            <p className="text-sm text-muted-foreground">
+              Understand what changed and how it compares with your history.
+            </p>
+          </div>
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-stretch">
             <StatusHero
               pattern={pattern}

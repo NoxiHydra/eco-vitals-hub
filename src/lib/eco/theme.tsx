@@ -30,8 +30,12 @@ function applyTheme(theme: Theme) {
 
 function getInitialTheme(): Theme {
   if (typeof window === "undefined") return "light";
-  const stored = localStorage.getItem(STORAGE_KEY);
-  if (stored === "light" || stored === "dark") return stored;
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored === "light" || stored === "dark") return stored;
+  } catch {
+    // A blocked storage API should not prevent the dashboard from rendering.
+  }
   return window.matchMedia(MEDIA_KEY).matches ? "dark" : "light";
 }
 
@@ -49,14 +53,21 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!ready) return;
     applyTheme(theme);
-    localStorage.setItem(STORAGE_KEY, theme);
+    try {
+      localStorage.setItem(STORAGE_KEY, theme);
+    } catch {
+      // The selected theme still works for this session if storage is blocked.
+    }
   }, [theme, ready]);
 
-  const setTheme = useCallback((next: Theme) => setThemeState(next), []);
-  const toggleTheme = useCallback(
-    () => setThemeState((t) => (t === "dark" ? "light" : "dark")),
-    [],
-  );
+  const setTheme = useCallback((next: Theme) => {
+    applyTheme(next);
+    setThemeState(next);
+  }, []);
+  const toggleTheme = useCallback(() => {
+    const next = document.documentElement.classList.contains("dark") ? "light" : "dark";
+    setTheme(next);
+  }, [setTheme]);
 
   const value = useMemo(() => ({ theme, toggleTheme, setTheme }), [theme, toggleTheme, setTheme]);
 
