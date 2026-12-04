@@ -1,0 +1,37 @@
+import { Link } from "@tanstack/react-router";
+import { Activity, ArrowRight, Droplets, HeartPulse, Moon, ShieldPlus, Thermometer, Waves } from "lucide-react";
+import { MetricTrendChart } from "./MetricTrendChart";
+import { useEco } from "@/lib/eco/provider";
+import { formatMetric, type MetricKey } from "@/lib/eco/types";
+
+const cards: { key: MetricKey; label: string; icon: typeof HeartPulse }[] = [
+  { key: "restingHr", label: "Resting heart rate", icon: HeartPulse },
+  { key: "sleepHours", label: "Sleep", icon: Moon },
+  { key: "steps", label: "Activity", icon: Activity },
+  { key: "waterMl", label: "Hydration", icon: Droplets },
+];
+
+export function DashboardOverview() {
+  const { records, baseline, pattern, timeline, dataset, demoMode } = useEco();
+  const hasHeartRate = records.some((record) => typeof record.restingHr === "number");
+  return <div className="flex flex-col gap-5">
+    <p className="text-sm text-muted-foreground">{new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(new Date())}</p>
+    {demoMode && <p className="text-sm font-semibold text-status-change">Demo mode · all measurements below are simulated</p>}
+    <section aria-label="Latest measurements" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {cards.map(({ key, label, icon: Icon }) => {
+        const latest = [...records].reverse().find((record) => typeof record[key] === "number");
+        return <div key={key} className="glass-panel metric-card p-5"><div className="flex items-center justify-between gap-2"><span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary"><Icon className="size-5" aria-hidden /></span></div><p className="mt-5 text-sm text-muted-foreground">{label}</p><p className="mt-1 text-2xl font-semibold tracking-tight">{formatMetric(key, latest?.[key])}</p><p className="mt-2 text-xs text-muted-foreground">{latest ? `Last logged ${latest.date}` : "No measurement logged yet"}</p></div>;
+      })}
+    </section>
+    <div className="grid gap-5 xl:grid-cols-[minmax(0,1.8fr)_minmax(280px,1fr)]">
+      <section className="glass-panel p-5 sm:p-6"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Your trends</p><h2 className="mt-2 text-xl font-semibold">Heart rate over time</h2><p className="mt-1 text-sm text-muted-foreground">Your recorded resting heart rate and personal range.</p></div><Link to="/vitals" className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-2 text-xs font-semibold hover:bg-accent">View vitals <ArrowRight className="size-3" aria-hidden /></Link></div><div className="mt-6">{hasHeartRate ? <MetricTrendChart records={records} baseline={baseline} metric="restingHr" /> : <div className="flex h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-border text-center"><HeartPulse className="size-7 text-primary" aria-hidden /><p className="mt-4 text-sm font-semibold">Your heart rate trend starts here</p><p className="mt-1 max-w-xs px-4 text-sm text-muted-foreground">Log a resting heart rate to see your measurements over time.</p><Link to="/vitals" className="mt-4 text-sm font-semibold text-primary">Log a measurement →</Link></div>}</div></section>
+      <section className="glass-panel p-5 sm:p-6"><div className="flex items-center justify-between"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Personal insights</p><h2 className="mt-2 text-xl font-semibold">Health overview</h2></div><span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary"><Activity className="size-5" aria-hidden /></span></div><div className="mt-6 rounded-2xl border border-border bg-secondary/40 p-4"><p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Current pattern</p><p className="mt-2 text-lg font-semibold">{pattern.headline}</p><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{pattern.summary}</p></div><div className="mt-5 flex items-center justify-between border-b border-border pb-4 text-sm"><span className="text-muted-foreground">Baseline history</span><span className="font-semibold">{baseline.baselineDates.length} days</span></div><div className="flex items-center justify-between border-b border-border py-4 text-sm"><span className="text-muted-foreground">Recent logged days</span><span className="font-semibold">{baseline.recentDates.length} days</span></div><Link to="/insights" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">Explore insights <ArrowRight className="size-4" aria-hidden /></Link></section>
+    </div>
+    <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+      <section className="glass-panel p-5"><div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary"><Waves className="size-5" aria-hidden /></span><h2 className="font-semibold">Oxygen saturation</h2></div><p className="mt-5 text-xl font-semibold">Not available</p><p className="mt-1 text-sm text-muted-foreground">SpO₂ measurements are not supported yet.</p></section>
+      <section className="glass-panel p-5"><div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary"><Thermometer className="size-5" aria-hidden /></span><h2 className="font-semibold">Body temperature</h2></div><p className="mt-5 text-xl font-semibold">Not available</p><p className="mt-1 text-sm text-muted-foreground">Body temperature measurements are not supported yet.</p></section>
+      <section className="glass-panel p-5 md:col-span-2 xl:col-span-1"><div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary"><ShieldPlus className="size-5" aria-hidden /></span><h2 className="font-semibold">Smart Aid</h2></div><p className="mt-5 text-sm leading-relaxed text-muted-foreground">{dataset.aid.length ? `${dataset.aid.length} ${demoMode ? "simulated incident report" : "incident report"}${dataset.aid.length === 1 ? "" : "s"}${demoMode ? "." : " saved on this device."}` : "Access emergency guidance and save incident reports."}</p><Link to="/smart-aid" className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-primary">Open Smart Aid <ArrowRight className="size-4" aria-hidden /></Link></section>
+    </div>
+    <section className="glass-panel p-5 sm:p-6"><div className="flex items-center justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Your history</p><h2 className="mt-2 text-xl font-semibold">Recent activity</h2></div><Link to="/timeline" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">Timeline <ArrowRight className="size-4" aria-hidden /></Link></div>{timeline.length ? <ol className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">{timeline.slice(-5).reverse().map((point) => <li key={point.date} className="glass-tile p-4"><p className="text-xs text-muted-foreground">{point.date}</p><p className="mt-2 text-sm font-semibold">{point.label}</p></li>)}</ol> : <p className="mt-5 text-sm text-muted-foreground">No health records yet. Add a measurement to start your timeline.</p>}</section>
+  </div>;
+}

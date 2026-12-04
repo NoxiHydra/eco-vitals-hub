@@ -89,7 +89,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "EcoVitals 2.0 learns your personal health baseline, detects meaningful changes early, explains them and suggests safe next steps.",
       },
       { name: "author", content: "EcoVitals 2.0" },
-      { name: "theme-color", content: "#7c3aed" },
+      { name: "theme-color", content: "#09131d" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -99,7 +99,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
       },
       { rel: "icon", href: "/ecovitals-logo.svg", type: "image/svg+xml" },
     ],

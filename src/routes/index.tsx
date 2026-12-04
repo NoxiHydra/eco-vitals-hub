@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { ActionPlanPanel } from "@/components/eco/ActionPlanPanel";
 import { AppShell } from "@/components/eco/AppShell";
+import { DashboardOverview } from "@/components/eco/DashboardOverview";
 import { MetricDeviationCard } from "@/components/eco/MetricDeviationCard";
 import { PatternMap } from "@/components/eco/PatternMap";
 import { PatternStability } from "@/components/eco/PatternStability";
@@ -45,13 +46,15 @@ function Index() {
 
   return (
     <AppShell
-      title="How am I doing compared with my normal pattern?"
-      subtitle="EcoVitals 2.0 answers that first — not with raw numbers, but by comparing your recent days with your own historical baseline."
+      title="Your health dashboard"
+      subtitle="A clearer picture of your health, built around what is normal for you."
     >
       {!hydrated ? (
         <div className="glass-panel h-56 animate-pulse" aria-hidden />
       ) : (
         <div className="space-y-10">
+          <DashboardOverview />
+          <div className="flex flex-col gap-2"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Your personal baseline</p><h2 className="text-2xl font-semibold">A closer look at your patterns</h2><p className="text-sm text-muted-foreground">Understand what changed and how it compares with your history.</p></div>
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-stretch">
             <StatusHero
               pattern={pattern}

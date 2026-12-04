@@ -197,6 +197,19 @@ function SmartAidPage() {
         </p>
       </section>
 
+      <section className="glass-panel mb-6 p-6" aria-label="Smart Aid Watch">
+        <div className="flex flex-wrap items-center justify-between gap-4"><div className="flex items-center gap-3"><span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary"><Watch className="size-5" aria-hidden /></span><div><h2 className="text-lg font-semibold">Smart Aid Watch</h2><p className="text-sm text-muted-foreground">Wearable emergency support</p></div></div><span className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">No watch connected</span></div>
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">Watch connectivity and live wearable health data are not available yet. The simulated watch SOS above is for testing only.</p>
+      </section>
+      <section className="glass-panel mb-6 p-6" aria-label="Emergency response network">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Emergency response network</p>
+        <h2 className="mt-2 text-xl font-semibold">Know what happens next</h2>
+        <div className="mt-5 grid gap-3 md:grid-cols-3">
+          <div className="glass-tile p-4"><p className="font-semibold">1. Save a report</p><p className="mt-1 text-sm text-muted-foreground">Incident reports on this page are saved on this device.</p></div>
+          <div className="glass-tile p-4"><p className="font-semibold">2. Contact emergency services</p><p className="mt-1 text-sm text-muted-foreground">Call your local emergency number directly when someone is in danger.</p></div>
+          <div className="glass-tile p-4"><p className="font-semibold">3. Department response</p><p className="mt-1 text-sm text-muted-foreground">Automatic routing and department receipt are not confirmed for these reports.</p></div>
+        </div>
+      </section>
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
         <section className="glass-panel p-6">
           <h2 className="text-xl font-bold">Report an incident</h2>
