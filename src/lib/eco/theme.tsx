@@ -51,18 +51,17 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!ready) return;
-    applyTheme(theme);
-    try {
-      localStorage.setItem(STORAGE_KEY, theme);
-    } catch {
-      // The selected theme still works for this session if storage is blocked.
-    }
+    if (ready) applyTheme(theme);
   }, [theme, ready]);
 
   const setTheme = useCallback((next: Theme) => {
     applyTheme(next);
     setThemeState(next);
+    try {
+      localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      // The selected theme still works for this session if storage is blocked.
+    }
   }, []);
   const toggleTheme = useCallback(() => {
     const next = document.documentElement.classList.contains("dark") ? "light" : "dark";
@@ -85,4 +84,4 @@ export function useTheme() {
  * the very first paint — prevents the flash of the wrong mode that was causing
  * the laptop/phone mismatch.
  */
-export const themeInitScript = `(function(){try{var k="${STORAGE_KEY}";var s=localStorage.getItem(k);var t=s==="light"||s==="dark"?s:(window.matchMedia("${MEDIA_KEY}").matches?"dark":"light");var r=document.documentElement;if(t==="dark")r.classList.add("dark");else r.classList.remove("dark");r.style.colorScheme=t;}catch(e){}})();`;
+export const themeInitScript = `(function(){var s;try{s=localStorage.getItem("${STORAGE_KEY}")}catch(e){}var t=s==="light"||s==="dark"?s:(window.matchMedia("${MEDIA_KEY}").matches?"dark":"light");var r=document.documentElement;r.classList.toggle("dark",t==="dark");r.style.colorScheme=t})() ;`;

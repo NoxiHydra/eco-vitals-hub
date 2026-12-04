@@ -11,7 +11,7 @@ export function ThemeToggle() {
       type="button"
       role="switch"
       aria-checked={isDark}
-      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      aria-label="Dark mode"
       title={isDark ? "Light mode" : "Dark mode"}
       onClick={toggleTheme}
       className="relative flex h-8 w-[4.25rem] items-center rounded-full border border-border bg-secondary p-1 transition-all duration-300 hover:border-primary/40 hover:shadow-soft"
