@@ -9,14 +9,9 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import { lazy, Suspense } from "react";
-
+import { MetricTrendChart } from "@/components/eco/MetricTrendChart";
 import { useEco } from "@/lib/eco/provider";
 import { formatMetric, type MetricKey } from "@/lib/eco/types";
-
-const MetricTrendChart = lazy(() =>
-  import("./MetricTrendChart").then((module) => ({ default: module.MetricTrendChart })),
-);
 
 export function DashboardOverview() {
   const { records, baseline, pattern, dataset, demoMode } = useEco();
@@ -104,18 +99,7 @@ export function DashboardOverview() {
           </div>
           <div className="dashboard-chart mt-5 rounded-2xl p-3 sm:p-4">
             {heart ? (
-              <Suspense
-                fallback={
-                  <div
-                    className="flex h-64 items-center justify-center text-sm text-muted-foreground"
-                    role="status"
-                  >
-                    Loading chart…
-                  </div>
-                }
-              >
-                <MetricTrendChart records={records} baseline={baseline} metric="restingHr" />
-              </Suspense>
+              <MetricTrendChart records={records} baseline={baseline} metric="restingHr" />
             ) : (
               <div className="flex h-64 flex-col items-center justify-center text-center">
                 <HeartPulse className="size-7 text-primary" aria-hidden />
