@@ -7,7 +7,6 @@ import {
   Moon,
   ShieldPlus,
   Sparkles,
-  Waves,
 } from "lucide-react";
 
 import { MetricTrendChart } from "./MetricTrendChart";
@@ -22,6 +21,9 @@ export function DashboardOverview() {
   const sleep = latest("sleepHours");
   const activity = latest("steps");
   const water = latest("waterMl");
+  const temperature = [...records]
+    .reverse()
+    .find((record) => record.environment?.temperatureC != null);
   const heartHistory = records.filter((record) => typeof record.restingHr === "number").slice(-21);
   const heartValues = heartHistory.map((record) => record.restingHr as number);
   const heartMin = Math.min(...heartValues);
@@ -115,11 +117,17 @@ export function DashboardOverview() {
         <div className="dashboard-side-metrics flex gap-4">
           <section className="glass-panel flex flex-1 flex-col items-center justify-center gap-3 p-4 text-center">
             <div className="dashboard-ring dashboard-ring-blue">
-              <Waves size={19} aria-hidden />
-              <span className="text-sm text-muted-foreground">Oxygen</span>
-              <strong className="text-base">Unavailable</strong>
+              <Activity size={19} aria-hidden />
+              <span className="text-sm text-muted-foreground">Room temp</span>
+              <strong className="text-base">
+                {temperature?.environment?.temperatureC != null
+                  ? `${temperature.environment.temperatureC} °C`
+                  : "—"}
+              </strong>
             </div>
-            <p className="text-sm text-muted-foreground">Not supported yet</p>
+            <p className="text-sm text-muted-foreground">
+              {temperature ? `Logged ${temperature.date}` : "No reading yet"}
+            </p>
           </section>
           <section className="glass-panel flex flex-1 flex-col items-center justify-center gap-3 p-4 text-center">
             <div className="dashboard-ring dashboard-ring-water">

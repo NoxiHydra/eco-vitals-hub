@@ -71,10 +71,10 @@ export function AppShell({
         </nav>
         <div className="mx-4 mb-5 rounded-2xl border border-border bg-card/60 p-4">
           <div className="flex items-center gap-2 text-sm font-semibold">
-            <ShieldPlus className="size-4 text-primary" aria-hidden /> Your health, in context
+            <ShieldPlus className="size-4 text-primary" aria-hidden /> Your health, your way
           </div>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            A clearer view of the patterns that are personal to you.
+            Your measurements and history, all in one place.
           </p>
         </div>
       </aside>
