@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { ActionPlanPanel } from "@/components/eco/ActionPlanPanel";
 import { AppShell } from "@/components/eco/AppShell";
+import { DashboardOverview } from "@/components/eco/DashboardOverview";
 import { MetricDeviationCard } from "@/components/eco/MetricDeviationCard";
 import { PatternMap } from "@/components/eco/PatternMap";
 import { PatternStability } from "@/components/eco/PatternStability";
@@ -45,14 +46,21 @@ function Index() {
 
   return (
     <AppShell
-      title="How am I doing compared with my normal pattern?"
-      subtitle="EcoVitals 2.0 answers that first — not with raw numbers, but by comparing your recent days with your own historical baseline."
+      title="Your health at a glance"
+      subtitle="Your latest measurements and how they compare with your personal baseline."
     >
       {!hydrated ? (
-        <div className="glass-panel h-56 animate-pulse" aria-hidden />
+        <div
+          className="glass-panel flex h-56 items-center justify-center text-sm text-muted-foreground"
+          role="status"
+        >
+          Loading your dashboard…
+        </div>
       ) : (
-        <div className="space-y-10">
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-stretch">
+        <div className="flex flex-col gap-10">
+          <DashboardOverview />
+
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
             <StatusHero
               pattern={pattern}
               baseline={baseline}
@@ -64,12 +72,12 @@ function Index() {
             </div>
           </div>
 
-          {pattern.changes.length > 0 ? (
+          {pattern.changes.length > 0 && (
             <>
               <WhatChangedPanel changes={pattern.changes} />
               <PatternMap pattern={pattern} />
             </>
-          ) : null}
+          )}
 
           <section aria-label="Recent versus baseline">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
@@ -97,14 +105,14 @@ function Index() {
             )}
           </section>
 
-          {actionsOpen || pattern.status === "important" ? (
+          {(actionsOpen || pattern.status === "important") && (
             <section aria-label="Next steps">
               <h2 className="mb-4 text-xl font-bold">What you can do next</h2>
               <ActionPlanPanel pattern={pattern} />
             </section>
-          ) : null}
+          )}
 
-          {timeline.length > 0 ? (
+          {timeline.length > 0 && (
             <section aria-label="Recent days">
               <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
                 <h2 className="text-xl font-bold">Last few days</h2>
@@ -131,14 +139,14 @@ function Index() {
                 ))}
               </ol>
             </section>
-          ) : null}
+          )}
 
           <section aria-label="How EcoVitals works" className="glass-panel p-6">
             <h2 className="text-xl font-bold">The EcoVitals 2.0 loop</h2>
             <ol className="mt-4 grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
               {LOOP.map((item, i) => (
-                <li key={item.step} className="group">
-                  <span className="brand-gradient-bg grid size-8 place-items-center rounded-lg font-display text-sm font-bold text-primary-foreground shadow-soft transition-transform group-hover:scale-110">
+                <li key={item.step}>
+                  <span className="brand-gradient-bg grid size-8 place-items-center rounded-lg font-display text-sm font-bold text-primary-foreground">
                     {i + 1}
                   </span>
                   <p className="mt-2 font-display font-bold">{item.step}</p>
@@ -147,11 +155,9 @@ function Index() {
               ))}
             </ol>
           </section>
-
           <TrustPanel baseline={baseline} />
         </div>
       )}
-
       <WhyPanel open={whyOpen} onOpenChange={setWhyOpen} pattern={pattern} />
     </AppShell>
   );

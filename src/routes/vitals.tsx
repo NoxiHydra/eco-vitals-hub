@@ -69,19 +69,38 @@ function VitalsPage() {
       waterMl: num(form.waterMl),
       restingHr: num(form.restingHr),
     };
-    if (!form.date || Object.values(parsed).every((v) => v === undefined)) {
+    const temperatureC = num(form.temperatureC);
+    const humidity = num(form.humidity);
+    if (
+      !form.date ||
+      [...Object.values(parsed), temperatureC, humidity].every((v) => v === undefined)
+    ) {
       toast.error("Add a date and at least one measurement.");
       return;
     }
-    const temperatureC = num(form.temperatureC);
-    const humidity = num(form.humidity);
+    if (
+      [...Object.values(parsed), temperatureC, humidity].some(
+        (value) => value !== undefined && !Number.isFinite(value),
+      ) ||
+      (humidity !== undefined && (humidity < 0 || humidity > 100))
+    ) {
+      toast.error("Enter valid measurements and humidity between 0 and 100%.");
+      return;
+    }
+    const existing = records.find((record) => record.date === form.date);
     upsertRecord({
+      ...existing,
       date: form.date,
-      ...parsed,
+      ...Object.fromEntries(Object.entries(parsed).filter(([, value]) => value !== undefined)),
       environment:
         temperatureC !== undefined || humidity !== undefined
-          ? { temperatureC, humidity, source: "manual" }
-          : { source: "manual" },
+          ? {
+              ...existing?.environment,
+              ...(temperatureC !== undefined && { temperatureC }),
+              ...(humidity !== undefined && { humidity }),
+              source: "manual",
+            }
+          : existing?.environment,
     });
     if (parsed.restingHr !== undefined && parsed.restingHr > 160) {
       toast.warning("That resting heart rate is very high — please re-measure while calm.");
@@ -90,7 +109,15 @@ function VitalsPage() {
       toast.info(`Below your ${waterGoal} ml hydration goal for the day.`);
     }
     toast.success("Measurements saved. Your baseline has been recalculated.");
-    setForm({ ...form, sleepHours: "", steps: "", waterMl: "", restingHr: "" });
+    setForm({
+      ...form,
+      sleepHours: "",
+      steps: "",
+      waterMl: "",
+      restingHr: "",
+      temperatureC: "",
+      humidity: "",
+    });
   }
 
   function saveBmi() {
@@ -120,10 +147,7 @@ function VitalsPage() {
   const latest = records[records.length - 1];
 
   return (
-    <AppShell
-      title="Vitals"
-      subtitle="Everything you log here becomes part of your personal baseline — sleep, activity, hydration, resting heart rate, BMI and (later) environmental sensor readings."
-    >
+    <AppShell title="Vitals" subtitle="Log your measurements and see how they change over time.">
       <div className="space-y-10">
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {METRIC_KEYS.map((key) => (
@@ -240,8 +264,7 @@ function VitalsPage() {
               </Button>
             </div>
             <p className="mt-4 text-xs text-muted-foreground">
-              Environmental fields are the same input path a physical EcoVitals sensor will use
-              later — sensor → data layer → pattern engine → AI.
+              Add your room temperature and humidity whenever you have a reading.
             </p>
           </section>
 

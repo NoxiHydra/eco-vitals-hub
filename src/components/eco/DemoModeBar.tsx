@@ -14,9 +14,7 @@ export function DemoModeBar() {
           <span className="grid size-7 place-items-center rounded-lg bg-primary/10 text-primary">
             <FlaskConical className="size-4" aria-hidden />
           </span>
-          <p className="text-sm text-muted-foreground">
-            Presenting EcoVitals 2.0? Demo Mode loads a realistic simulated history.
-          </p>
+          <p className="text-sm text-muted-foreground">Explore the dashboard with sample data.</p>
           <Button size="sm" className="ml-auto" onClick={() => enableDemo("baseline")}>
             Start Demo Mode
           </Button>

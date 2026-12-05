@@ -1,18 +1,26 @@
 import { Link } from "@tanstack/react-router";
-import { Activity, Brain, CalendarClock, HeartPulse, Hop as Home, Siren } from "lucide-react";
-import type { ReactNode } from "react";
+import {
+  Activity,
+  Brain,
+  CalendarClock,
+  HeartPulse,
+  LayoutDashboard,
+  Menu,
+  ShieldPlus,
+  X,
+} from "lucide-react";
+import { useState, type ReactNode } from "react";
 
 import { ThemeToggle } from "./ThemeToggle";
 import { DemoModeBar } from "./DemoModeBar";
-import { HubBackdrop } from "./HubBackdrop";
 
 const NAV = [
-  { to: "/", label: "Home", icon: Home },
-  { to: "/insights", label: "Insights", icon: Brain },
+  { to: "/", label: "Dashboard", icon: LayoutDashboard },
   { to: "/vitals", label: "Vitals", icon: HeartPulse },
+  { to: "/insights", label: "Insights", icon: Brain },
   { to: "/timeline", label: "Timeline", icon: CalendarClock },
   { to: "/assistant", label: "AI Assistant", icon: Activity },
-  { to: "/smart-aid", label: "Smart Aid", icon: Siren },
+  { to: "/smart-aid", label: "Smart Aid", icon: ShieldPlus },
 ] as const;
 
 export function AppShell({
@@ -23,75 +31,136 @@ export function AppShell({
 }: {
   title: string;
   subtitle?: string;
-  /** Optional replacement for the default title/subtitle page header. */
   header?: ReactNode;
   children: ReactNode;
 }) {
+  const [menuOpen, setMenuOpen] = useState(false);
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-background">
-      <HubBackdrop />
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-[24px] saturate-150">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-3 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
-          <Link to="/" className="flex items-center gap-2.5">
-            <span className="brand-gradient-bg grid size-9 place-items-center rounded-full text-primary-foreground shadow-soft">
-              <HeartPulse className="size-5" aria-hidden />
-            </span>
-            <span className="font-display text-[1.45rem] font-bold tracking-tight text-primary">
-              EcoVitals <span className="brand-gradient-text text-sm align-top">2.0</span>
-            </span>
-          </Link>
-
-          <nav
-            aria-label="Main"
-            className="-mx-3 order-3 overflow-x-auto border-t border-border/40 px-2 pt-2 sm:-mx-1 sm:border-0 sm:px-0 sm:pt-0 lg:order-none"
-          >
-            <ul className="flex min-w-max items-center justify-between gap-1 px-1 sm:justify-start sm:gap-1.5">
-              {NAV.map(({ to, label, icon: Icon }) => (
-                <li key={to}>
-                  <Link
-                    to={to}
-                    activeOptions={{ exact: to === "/" }}
-                    className="flex min-w-[3.6rem] flex-col items-center gap-0.5 whitespace-nowrap rounded-xl border border-transparent px-2 py-1.5 text-[0.68rem] font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-primary sm:min-w-0 sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-4 sm:text-[0.88rem]"
-                    activeProps={{
-                      className:
-                        "flex min-w-[3.6rem] flex-col items-center gap-0.5 whitespace-nowrap rounded-xl border border-transparent bg-primary px-2 py-1.5 text-[0.68rem] font-semibold text-primary-foreground shadow-soft sm:min-w-0 sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-4 sm:text-[0.88rem]",
-                    }}
-                  >
-                    <Icon className="size-4" aria-hidden />
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <div className="flex items-center gap-2 lg:ml-auto">
-            <ThemeToggle />
-          </div>
-        </div>
-      </header>
-
-      <DemoModeBar />
-
-      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6">
-        {header ?? (
-          <div className="eco-fade-up mb-8 text-center sm:text-left">
-            <h1 className="text-3xl font-bold leading-[1.12] tracking-tight sm:text-[2.6rem]">
-              {title}
-            </h1>
-            {subtitle ? (
-              <p className="mx-auto mt-3 max-w-2xl leading-[1.75] text-muted-foreground sm:mx-0">
-                {subtitle}
-              </p>
-            ) : null}
-          </div>
-        )}
-        {children}
-        <p className="mt-16 border-t border-border pt-8 text-center text-xs leading-relaxed text-muted-foreground">
-          EcoVitals 2.0 compares your recent measurements with your own historical baseline. It does
-          not diagnose conditions and is not a medical device. Always speak with a healthcare
-          professional about health concerns.
+    <div className="app-shell min-h-screen bg-background text-foreground">
+      <aside className="app-sidebar fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-border md:flex">
+        <Link to="/" className="flex items-center gap-3 px-6 py-8" aria-label="EcoVitals home">
+          <span className="brand-gradient-bg grid size-10 place-items-center rounded-xl text-primary-foreground">
+            <HeartPulse className="size-5" aria-hidden />
+          </span>
+          <span className="font-display text-lg font-bold tracking-tight">
+            EcoVitals <span className="text-primary">2.0</span>
+          </span>
+        </Link>
+        <p className="px-7 pb-3 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+          Workspace
         </p>
-      </main>
+        <nav aria-label="Main navigation" className="flex-1 px-3">
+          <ul className="flex flex-col gap-1">
+            {NAV.map(({ to, label, icon: Icon }) => (
+              <li key={to}>
+                <Link
+                  to={to}
+                  activeOptions={{ exact: to === "/" }}
+                  className="nav-link flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+                  activeProps={{
+                    className:
+                      "nav-link nav-link-active flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-foreground",
+                  }}
+                >
+                  <Icon className="size-4" aria-hidden />
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="mx-4 mb-5 rounded-2xl border border-border bg-card/60 p-4">
+          <div className="flex items-center gap-2 text-sm font-semibold">
+            <ShieldPlus className="size-4 text-primary" aria-hidden /> Your health, your way
+          </div>
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+            Your measurements and history, all in one place.
+          </p>
+        </div>
+      </aside>
+      <div className="md:pl-60">
+        <header className="app-header sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-xl">
+          <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-4 px-4 py-4 sm:px-7 lg:px-9">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                className="grid size-10 place-items-center rounded-xl border border-border bg-card md:hidden"
+                onClick={() => setMenuOpen(!menuOpen)}
+                aria-expanded={menuOpen}
+                aria-controls="mobile-navigation"
+                aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+              >
+                {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+              </button>
+              <div>
+                <p className="text-sm font-semibold">
+                  EcoVitals <span className="text-primary">/</span> {title}
+                </p>
+                <p className="hidden text-xs text-muted-foreground sm:block">
+                  Your personal health workspace
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="hidden rounded-full border border-border bg-card/60 px-4 py-2 text-xs text-muted-foreground sm:block">
+                Personal health dashboard
+              </span>
+              <ThemeToggle />
+            </div>
+          </div>
+          {menuOpen && (
+            <nav
+              id="mobile-navigation"
+              aria-label="Mobile navigation"
+              className="border-t border-border px-4 py-3 md:hidden"
+            >
+              <ul className="grid grid-cols-2 gap-1 sm:grid-cols-3">
+                {NAV.map(({ to, label, icon: Icon }) => (
+                  <li key={to}>
+                    <Link
+                      to={to}
+                      onClick={() => setMenuOpen(false)}
+                      activeOptions={{ exact: to === "/" }}
+                      className="flex items-center gap-2 rounded-xl px-3 py-3 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+                      activeProps={{
+                        className:
+                          "nav-link-active flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold text-foreground",
+                      }}
+                    >
+                      <Icon className="size-4" aria-hidden />
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+        </header>
+        <DemoModeBar />
+        <main className="mx-auto max-w-[1500px] px-4 pb-20 pt-8 sm:px-7 lg:px-9 lg:pt-10">
+          {header ?? (
+            <div className="eco-fade-up mb-8">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+                Your health, in focus
+              </p>
+              <h1 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+                {title}
+              </h1>
+              {subtitle && (
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  {subtitle}
+                </p>
+              )}
+            </div>
+          )}
+          {children}
+          <p className="mt-16 border-t border-border pt-6 text-xs leading-relaxed text-muted-foreground">
+            EcoVitals 2.0 compares your recent measurements with your own historical baseline. It
+            does not diagnose conditions and is not a medical device. Always speak with a healthcare
+            professional about health concerns.
+          </p>
+        </main>
+      </div>
     </div>
   );
 }
