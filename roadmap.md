@@ -1,0 +1,4 @@
+- [ ] Replace conflicting theme CSS with the approved midnight/cyan glass system and update shared navigation.
+- [ ] Refine the home dashboard and carry the visual treatment through all existing pages; add an honest Settings page.
+- [ ] Add text/voice assistant response modes and a spoken wake-word-only prompt without changing Groq configuration.
+- [ ] Complete route metadata, verify desktop/mobile interactions and diagnostics, and commit the finished work.
