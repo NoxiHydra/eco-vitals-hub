@@ -11,7 +11,6 @@ import {
 export type Theme = "light" | "dark";
 
 const STORAGE_KEY = "ecovitals:theme";
-const MEDIA_KEY = "(prefers-color-scheme: dark)";
 
 interface ThemeContextValue {
   theme: Theme;
@@ -36,12 +35,12 @@ function getInitialTheme(): Theme {
   } catch {
     // A blocked storage API should not prevent the dashboard from rendering.
   }
-  return window.matchMedia(MEDIA_KEY).matches ? "dark" : "light";
+  return "dark";
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   // Always start with the SSR value so hydration matches, then adopt the
-  // stored/system preference after mount.
+  // stored preference or the default dark theme after mount.
   const [theme, setThemeState] = useState<Theme>("light");
   const [ready, setReady] = useState(false);
 
@@ -84,4 +83,4 @@ export function useTheme() {
  * the very first paint — prevents the flash of the wrong mode that was causing
  * the laptop/phone mismatch.
  */
-export const themeInitScript = `(function(){var s;try{s=localStorage.getItem("${STORAGE_KEY}")}catch(e){}var t=s==="light"||s==="dark"?s:(window.matchMedia("${MEDIA_KEY}").matches?"dark":"light");var r=document.documentElement;r.classList.toggle("dark",t==="dark");r.style.colorScheme=t})() ;`;
+export const themeInitScript = `(function(){var s;try{s=localStorage.getItem("${STORAGE_KEY}")}catch(e){}var t=s==="light"||s==="dark"?s:"dark";var r=document.documentElement;r.classList.toggle("dark",t==="dark");r.style.colorScheme=t})() ;`;
