@@ -405,35 +405,103 @@ export function startRecognition(opts: {
   };
 }
 
-/** Speaks text aloud. Resolves when speech finishes or is cancelled. */
-export function speak(text: string, onEnd?: () => void): void {
-  if (!speechSynthesisSupported()) {
-    onEnd?.();
-    return;
-  }
-  window.speechSynthesis.cancel();
-  // Strip light markdown so the voice doesn't read asterisks.
+let speechSession = 0;
+let cancelVoiceWait: (() => void) | null = null;
+
+function selectSpeechVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | undefined {
+  const indianVoices = voices.filter((voice) => /^en[-_]in\b/i.test(voice.lang));
+  return (
+    indianVoices.find((voice) => /natural|neural|enhanced|premium/i.test(voice.name)) ??
+    indianVoices[0] ??
+    voices.find((voice) => /^en[-_]/i.test(voice.lang))
+  );
+}
+
+function speechChunks(text: string): string[] {
   const clean = text
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/\n\s*[-*]\s+/g, ". ")
+    .replace(/\n+/g, ". ")
     .replace(/[*_`#>]/g, "")
     .replace(/\s+/g, " ")
     .trim();
-  if (!clean) {
+  if (!clean) return [];
+
+  const chunks: string[] = [];
+  let current = "";
+  for (const sentence of clean.split(/(?<=[.!?])\s+/)) {
+    for (const word of sentence.split(/\s+/)) {
+      if (current && current.length + word.length + 1 > 240) {
+        chunks.push(current);
+        current = "";
+      }
+      current += `${current ? " " : ""}${word}`;
+    }
+    if (current) {
+      chunks.push(current);
+      current = "";
+    }
+  }
+  return chunks;
+}
+
+/** Speaks the full response in an Indian English voice when one is available. */
+export function speak(text: string, onEnd?: () => void): void {
+  stopSpeaking();
+  const chunks = speechChunks(text);
+  if (!speechSynthesisSupported() || chunks.length === 0) {
     onEnd?.();
     return;
   }
-  const utterance = new SpeechSynthesisUtterance(clean.slice(0, 1200));
-  const voices = window.speechSynthesis.getVoices();
-  const preferredVoice = voices.find((voice) => /en-IN|en-US|en-GB/i.test(voice.lang));
-  if (preferredVoice) utterance.voice = preferredVoice;
-  utterance.rate = 0.94;
-  utterance.pitch = 0.98;
-  utterance.volume = 1;
-  utterance.onend = () => onEnd?.();
-  utterance.onerror = () => onEnd?.();
-  window.speechSynthesis.speak(utterance);
+
+  const session = speechSession;
+  const synthesis = window.speechSynthesis;
+  const start = () => {
+    if (session !== speechSession) return;
+    const voice = selectSpeechVoice(synthesis.getVoices());
+    let index = 0;
+    const speakNext = () => {
+      if (session !== speechSession) return;
+      if (index >= chunks.length) {
+        onEnd?.();
+        return;
+      }
+      const utterance = new SpeechSynthesisUtterance(chunks[index++]);
+      utterance.lang = voice?.lang ?? SPEECH_LANG;
+      if (voice) utterance.voice = voice;
+      utterance.rate = 0.95;
+      utterance.pitch = 1;
+      utterance.onend = speakNext;
+      utterance.onerror = () => {
+        if (session === speechSession) onEnd?.();
+      };
+      synthesis.speak(utterance);
+    };
+    speakNext();
+  };
+
+  if (synthesis.getVoices().length > 0) {
+    start();
+    return;
+  }
+
+  // Some browsers populate voices asynchronously; never delay speech indefinitely.
+  const ready = () => {
+    cancelVoiceWait?.();
+    start();
+  };
+  const timer = window.setTimeout(ready, 350);
+  synthesis.addEventListener("voiceschanged", ready, { once: true });
+  cancelVoiceWait = () => {
+    window.clearTimeout(timer);
+    synthesis.removeEventListener("voiceschanged", ready);
+    cancelVoiceWait = null;
+  };
 }
 
 export function stopSpeaking(): void {
+  speechSession += 1;
+  cancelVoiceWait?.();
   if (speechSynthesisSupported()) window.speechSynthesis.cancel();
 }
 

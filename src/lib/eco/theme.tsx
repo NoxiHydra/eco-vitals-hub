@@ -40,7 +40,7 @@ function getInitialTheme(): Theme {
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   // Always start with the SSR value so hydration matches, then adopt the
-  // stored/system preference after mount.
+  // stored preference or the default dark theme after mount.
   const [theme, setThemeState] = useState<Theme>("dark");
   const [ready, setReady] = useState(false);
 
