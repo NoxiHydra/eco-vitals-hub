@@ -1,0 +1,1 @@
+- [ ] Apply the reference-inspired midnight glass styling and blue ambient background across existing EcoVitals screens without replacing current features.
