@@ -760,10 +760,15 @@
   --glass-highlight: oklch(1 0 0 / 7%);
 }
 
-.dark body {
-  background: oklch(0.1 0.02 260) url('/liquid-glass-background.png') center / cover fixed no-repeat;
+body {
+  background: oklch(0.97 0.012 235) url("/liquid-petals-light.png") center / cover fixed no-repeat;
 }
 
+.dark body {
+  background: oklch(0.1 0.02 260) url("/liquid-petals-dark.png") center / cover fixed no-repeat;
+}
+
+.app-shell,
 .dark .app-shell {
   background: transparent;
 }
