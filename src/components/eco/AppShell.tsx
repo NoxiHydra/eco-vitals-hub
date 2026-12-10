@@ -40,9 +40,16 @@ export function AppShell({
       <aside className="app-sidebar fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-border md:flex">
         <Link to="/" className="block px-4 py-6" aria-label="Aurollis home">
           <img
+            src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-srALbCDRWyxDCuEDvzMMesODTuHm5D.png"
+            alt="Aurollis — Understand Your Health. Earlier."
+            className="w-full rounded-xl dark:hidden"
+            width={2117}
+            height={743}
+          />
+          <img
             src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-EUPldAeUXBc0vBwV7FtfbchkeE0BDA.png"
             alt="Aurollis — Understand Your Health. Earlier."
-            className="w-full rounded-xl"
+            className="hidden w-full rounded-xl dark:block"
             width={958}
             height={338}
           />
@@ -94,9 +101,16 @@ export function AppShell({
                 {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
               </button>
               <img
+                src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-Z2HIMHNxX7pB5kj8OnR1iDmeOaOzfW.png"
+                alt=""
+                className="size-10 rounded-xl object-cover dark:hidden md:hidden"
+                width={40}
+                height={40}
+              />
+              <img
                 src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-NieLsrB757BshbmJmEdW8TwLHtWzSA.png"
                 alt=""
-                className="size-10 rounded-xl object-cover md:hidden"
+                className="hidden size-10 rounded-xl object-cover dark:block md:dark:hidden"
                 width={40}
                 height={40}
               />
