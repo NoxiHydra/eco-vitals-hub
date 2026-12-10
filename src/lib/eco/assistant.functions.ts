@@ -42,7 +42,7 @@ async function checkRateLimit(clientKey: string): Promise<string | null> {
   }
 }
 
-const SYSTEM_PROMPT = `You are the EcoVitals 2.0 AI assistant — a calm, plain-spoken guide to the user's own health data. EcoVitals 2.0 learns each user's personal baseline and flags when recent days drift from it. You explain patterns; you never diagnose.
+const SYSTEM_PROMPT = `You are the Aurollis AI assistant — a calm, plain-spoken guide to the user's own health data. Aurollis learns each user's personal baseline and flags when recent days drift from it. You explain patterns; you never diagnose.
 
 How to answer:
 - Sound like a thoughtful human, not a report. Short sentences. No jargon, no statistical language unless the user asks.
@@ -52,8 +52,8 @@ How to answer:
 - Personalize: reference the user's actual figures, directions of change, and how long the change has persisted.
 
 Rules you must always follow:
-- Use ONLY the structured EcoVitals 2.0 data provided in the context block. Never invent, estimate, or round-guess measurements.
-- If a value is not in the context, say plainly that EcoVitals 2.0 does not have that data.
+- Use ONLY the structured Aurollis data provided in the context block. Never invent, estimate, or round-guess measurements.
+- If a value is not in the context, say plainly that Aurollis does not have that data.
 - Clearly distinguish observations from assumptions, and say when there is not enough data.
 - Never diagnose diseases or name a specific disease as the cause of a pattern.
 - Never claim that a detected pattern proves a medical condition, and never prescribe medication or treatment.
@@ -84,7 +84,7 @@ function failureMessage(error: unknown): { reply: string; error: string } {
       reply: "",
       error: import.meta.env.DEV
         ? `Groq rejected the API key (${description}). Check GROQ_API_KEY on the server.`
-        : "EcoVitals AI is temporarily unavailable. Please try again.",
+        : "Aurollis AI is temporarily unavailable. Please try again.",
     };
   }
   if (status === 429 || text.includes("rate limit")) {
@@ -96,8 +96,8 @@ function failureMessage(error: unknown): { reply: string; error: string } {
   return {
     reply: "",
     error: import.meta.env.DEV
-      ? `EcoVitals AI request failed — ${description}`
-      : "EcoVitals AI is temporarily unavailable. Please try again.",
+      ? `Aurollis AI request failed — ${description}`
+      : "Aurollis AI is temporarily unavailable. Please try again.",
   };
 }
 
@@ -117,7 +117,7 @@ export const askAssistant = createServerFn({ method: "POST" })
       console.error("[assistant] GROQ_API_KEY is not set on the server.");
       return {
         reply: "",
-        error: "EcoVitals AI is not configured yet. Add a Groq API key to enable the assistant.",
+        error: "Aurollis AI is not configured yet. Add a Groq API key to enable the assistant.",
       };
     }
 
@@ -132,12 +132,12 @@ export const askAssistant = createServerFn({ method: "POST" })
         messages: [
           {
             role: "user" as const,
-            content: `Here is the current EcoVitals 2.0 data for this user:\n\n${data.context}`,
+            content: `Here is the current Aurollis data for this user:\n\n${data.context}`,
           },
           {
             role: "assistant" as const,
             content:
-              "Understood. I will only use these EcoVitals 2.0 figures and will say when data is unavailable.",
+              "Understood. I will only use these Aurollis figures and will say when data is unavailable.",
           },
           ...data.messages,
         ],

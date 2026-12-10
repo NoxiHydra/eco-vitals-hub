@@ -8,9 +8,9 @@ import { Button } from "@/components/ui/button";
 import { useTheme } from "@/lib/eco/theme";
 import { voiceCaptureSupported as detectVoiceSupport } from "@/lib/eco/voice";
 
-const TITLE = "Settings — EcoVitals 2.0 preferences and privacy";
+const TITLE = "Settings — Aurollis preferences and privacy";
 const DESCRIPTION =
-  "Review EcoVitals appearance, voice availability, data handling, and current device capabilities.";
+  "Review Aurollis appearance, voice availability, data handling, and current device capabilities.";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
@@ -37,7 +37,7 @@ function SettingsPage() {
   return (
     <AppShell
       title="Settings"
-      subtitle="Your appearance, voice availability, and how EcoVitals handles your information."
+      subtitle="Your appearance, voice availability, and how Aurollis handles your information."
     >
       <div className="max-w-4xl space-y-6">
         <section className="glass-panel p-5 sm:p-6" aria-labelledby="appearance-heading">
@@ -111,7 +111,7 @@ function SettingsPage() {
             <div className="py-4 sm:grid sm:grid-cols-[12rem_1fr] sm:gap-4">
               <dt className="text-sm font-semibold">AI assistant</dt>
               <dd className="mt-1 text-sm leading-relaxed text-muted-foreground sm:mt-0">
-                Your question and the EcoVitals measurements needed for context are sent to the
+                Your question and the Aurollis measurements needed for context are sent to the
                 assistant to prepare its reply.
               </dd>
             </div>

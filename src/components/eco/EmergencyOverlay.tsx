@@ -211,7 +211,7 @@ export function EmergencyOverlay() {
                   onClick={() =>
                     confirmAndOpen(
                       `sms:${contact.trim()}?body=${encodeURIComponent(
-                        `EcoVitals emergency ${record?.code ?? ""}. Location: ${fix?.label ?? "unknown"}.`,
+                        `Aurollis emergency ${record?.code ?? ""}. Location: ${fix?.label ?? "unknown"}.`,
                       )}`,
                       `This will open a message to ${contact.trim()}. Continue?`,
                     )
@@ -246,11 +246,11 @@ export function EmergencyOverlay() {
 
             <p className="md:col-span-2 text-xs leading-relaxed text-muted-foreground">
               Record {record?.code ?? "—"}
-              {record?.simulated ? " (simulated — Demo Mode)" : ""} saved to the EcoVitals emergency
+              {record?.simulated ? " (simulated — Demo Mode)" : ""} saved to the Aurollis emergency
               database and visible on the responder dashboard.{" "}
               {saveError
                 ? `The record could not be saved (${saveError}) — call emergency services directly.`
-                : "EcoVitals does not contact emergency services for you; it prepares the information and you confirm every action."}
+                : "Aurollis does not contact emergency services for you; it prepares the information and you confirm every action."}
             </p>
           </div>
         )}

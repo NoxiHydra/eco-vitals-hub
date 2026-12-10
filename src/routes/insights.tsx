@@ -15,9 +15,9 @@ import { buildInsights, type InsightObservation } from "@/lib/eco/patterns";
 import { useEco } from "@/lib/eco/provider";
 import { METRICS, METRIC_KEYS, type MetricKey } from "@/lib/eco/types";
 
-const TITLE = "Insights — EcoVitals 2.0 pattern analysis";
+const TITLE = "Insights — Aurollis pattern analysis";
 const DESCRIPTION =
-  "See your current personal baseline, recent deviations, detected patterns, pattern duration and signal strength in EcoVitals 2.0.";
+  "See your current personal baseline, recent deviations, detected patterns, pattern duration and signal strength in Aurollis.";
 
 export const Route = createFileRoute("/insights")({
   head: () => ({
@@ -110,7 +110,7 @@ function InsightsPage() {
         </section>
 
         <section aria-label="Observations">
-          <h2 className="mb-4 text-xl font-bold">What EcoVitals 2.0 noticed</h2>
+          <h2 className="mb-4 text-xl font-bold">What Aurollis noticed</h2>
           {observations.length === 0 ? (
             <p className="glass-panel p-6 text-muted-foreground">
               Not enough history yet. Log data on the Vitals page or start Demo Mode.

@@ -111,7 +111,7 @@ export function detectPattern(records: DailyRecord[], baseline: BaselineResult):
   const driverText = drivers.map((d) => d.label.toLowerCase()).join(", ");
   const summary =
     status === "insufficient"
-      ? "Log a few more days — or turn on Demo Mode — so EcoVitals can learn what is normal for you."
+      ? "Log a few more days — or turn on Demo Mode — so Aurollis can learn what is normal for you."
       : status === "normal"
         ? `All tracked signals sit inside your own typical range over the last ${baseline.recentWindowDays} days.`
         : `${drivers.length} signal${drivers.length > 1 ? "s" : ""} moved outside your personal range (${driverText}) across the last ${Math.max(durationDays, 1)} day${durationDays > 1 ? "s" : ""}.`;

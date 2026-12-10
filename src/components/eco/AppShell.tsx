@@ -38,13 +38,11 @@ export function AppShell({
   return (
     <div className="app-shell min-h-screen bg-background text-foreground">
       <aside className="app-sidebar fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-border md:flex">
-        <Link to="/" className="flex items-center gap-3 px-6 py-8" aria-label="EcoVitals home">
+        <Link to="/" className="flex items-center gap-3 px-6 py-8" aria-label="Aurollis home">
           <span className="brand-gradient-bg grid size-10 place-items-center rounded-xl text-primary-foreground">
             <HeartPulse className="size-5" aria-hidden />
           </span>
-          <span className="font-display text-lg font-bold tracking-tight">
-            EcoVitals <span className="text-primary">2.0</span>
-          </span>
+          <span className="font-display text-lg font-bold tracking-tight">Aurollis</span>
         </Link>
         <p className="px-7 pb-3 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
           Workspace
@@ -94,7 +92,7 @@ export function AppShell({
               </button>
               <div>
                 <p className="text-sm font-semibold">
-                  EcoVitals <span className="text-primary">/</span> {title}
+                  Aurollis <span className="text-primary">/</span> {title}
                 </p>
                 <p className="hidden text-xs text-muted-foreground sm:block">
                   Your personal health workspace
@@ -155,8 +153,8 @@ export function AppShell({
           )}
           {children}
           <p className="mt-16 border-t border-border pt-6 text-xs leading-relaxed text-muted-foreground">
-            EcoVitals 2.0 compares your recent measurements with your own historical baseline. It
-            does not diagnose conditions and is not a medical device. Always speak with a healthcare
+            Aurollis compares your recent measurements with your own historical baseline. It does
+            not diagnose conditions and is not a medical device. Always speak with a healthcare
             professional about health concerns.
           </p>
         </main>

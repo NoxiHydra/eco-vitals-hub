@@ -18,15 +18,9 @@ import {
 } from "@/lib/eco/voice";
 
 type HandsFreeState =
-  | "idle"
-  | "initializing"
-  | "listening"
-  | "transcribing"
-  | "thinking"
-  | "speaking"
-  | "error";
+  "idle" | "initializing" | "listening" | "transcribing" | "thinking" | "speaking" | "error";
 
-const WAKE_PATTERNS = [/\bhey\s+eco\s*-?\s*vitals\b/i, /\bhi\s+eco\s*-?\s*vitals\b/i];
+const WAKE_PATTERNS = [/\b(?:hey|hi)\s+(?:aurollis|eco\s*-?\s*vitals)\b/i];
 
 /** Spoken language hint sent to the Whisper STT endpoint. */
 const STT_LANGUAGE = "en";
@@ -46,7 +40,7 @@ function hasWakeWord(text: string): boolean {
 /** Returns the text following the first wake-word occurrence, or "". */
 function textAfterWakeWord(text: string): string {
   return normalizeTranscript(text)
-    .replace(/^.*?\b(?:hey|hi)\s+eco\s*-?\s*vitals\b\s*/, "")
+    .replace(/^.*?\b(?:hey|hi)\s+(?:aurollis|eco\s*-?\s*vitals)\b\s*/, "")
     .trim();
 }
 
@@ -125,7 +119,7 @@ export function HandsFreeMic() {
               setReply("");
               setErrorMessage("");
               setState("initializing");
-              speak("Hi, I’m EcoVitals. How can I help?");
+              speak("Hi, I’m Aurollis. How can I help?");
               initializingTimerRef.current = window.setTimeout(() => {
                 initializingTimerRef.current = null;
                 if (stateRef.current === "initializing") setState("listening");
@@ -194,7 +188,7 @@ export function HandsFreeMic() {
         }
       });
     } catch {
-      const message = "EcoVitals AI is temporarily unavailable.";
+      const message = "Aurollis AI is temporarily unavailable.";
       setReply(message);
       toast.error(message);
       setState("listening");
@@ -235,14 +229,14 @@ export function HandsFreeMic() {
       if (after.length > 3) {
         void askRef.current(after);
       } else {
-        // Wake word alone ("Hey EcoVitals") — the next utterance is the command.
+        // Wake word alone ("Hey Aurollis") — the next utterance is the command.
         armedRef.current = true;
         setState("listening");
       }
       return;
     }
 
-    // Not addressed to EcoVitals — keep listening without calling the AI.
+    // Not addressed to Aurollis — keep listening without calling the AI.
     setState("listening");
   }
 
@@ -335,7 +329,7 @@ export function HandsFreeMic() {
     armedRef.current = false;
     setWaitingForWake(false);
     setState("listening");
-    toast.success('Always listening. Say "Hey EcoVitals" followed by a question.');
+    toast.success('Always listening. Say "Hey Aurollis" followed by a question.');
   }
 
   function disable() {
@@ -424,7 +418,7 @@ export function HandsFreeMic() {
             <p className="mt-2 line-clamp-4 text-xs leading-relaxed text-foreground">{reply}</p>
           ) : null}
           <p className="mt-3 text-[0.7rem] leading-relaxed text-muted-foreground">
-            Say “EcoVitals, I need help” to open Emergency Mode.
+            Say “Aurollis, I need help” to open Emergency Mode.
           </p>
         </div>
       ) : null}
@@ -438,7 +432,7 @@ export function HandsFreeMic() {
           supported
             ? active
               ? "Hands-Free Mode is on"
-              : "Wake-word listening is on — say Hey EcoVitals"
+              : "Wake-word listening is on — say Hey Aurollis"
             : "Voice is unavailable in this browser"
         }
         className={`fixed bottom-5 right-5 grid size-14 place-items-center rounded-full shadow-lift transition-transform hover:-translate-y-0.5 sm:bottom-6 sm:right-6 ${

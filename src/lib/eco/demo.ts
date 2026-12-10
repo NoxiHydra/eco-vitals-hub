@@ -10,7 +10,7 @@ export const DEMO_STAGES: {
   {
     id: "baseline",
     label: "1 · Stable baseline",
-    description: "Six weeks of consistent data. EcoVitals has learned what is normal.",
+    description: "Six weeks of consistent data. Aurollis has learned what is normal.",
   },
   {
     id: "deviation",

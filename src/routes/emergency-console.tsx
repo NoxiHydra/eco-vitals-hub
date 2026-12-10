@@ -14,9 +14,9 @@ import {
   type ResponderEvent,
 } from "@/lib/eco/responder.functions";
 
-const TITLE = "Emergency response console — EcoVitals 2.0";
+const TITLE = "Emergency response console — Aurollis";
 const DESCRIPTION =
-  "Password-protected console where authorised responders review and update EcoVitals 2.0 emergency alerts.";
+  "Password-protected console where authorised responders review and update Aurollis emergency alerts.";
 
 export const Route = createFileRoute("/emergency-console")({
   head: () => ({

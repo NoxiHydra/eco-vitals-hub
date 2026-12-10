@@ -14,7 +14,7 @@ import { METRICS, METRIC_KEYS, formatMetric, type MetricKey } from "@/lib/eco/ty
 
 const TITLE = "Vitals — log sleep, activity, hydration, heart rate & BMI";
 const DESCRIPTION =
-  "Log your daily EcoVitals measurements, calculate BMI and review your history. Every entry feeds your personal baseline.";
+  "Log your daily Aurollis measurements, calculate BMI and review your history. Every entry feeds your personal baseline.";
 
 export const Route = createFileRoute("/vitals")({
   head: () => ({
