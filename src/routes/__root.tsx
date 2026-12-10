@@ -101,7 +101,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
       },
-      { rel: "icon", href: "/ecovitals-logo.svg", type: "image/svg+xml" },
+      {
+        rel: "icon",
+        href: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-NieLsrB757BshbmJmEdW8TwLHtWzSA.png",
+        type: "image/png",
+      },
+      {
+        rel: "apple-touch-icon",
+        href: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-NieLsrB757BshbmJmEdW8TwLHtWzSA.png",
+      },
     ],
   }),
   shellComponent: RootShell,

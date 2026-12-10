@@ -38,11 +38,14 @@ export function AppShell({
   return (
     <div className="app-shell min-h-screen bg-background text-foreground">
       <aside className="app-sidebar fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-border md:flex">
-        <Link to="/" className="flex items-center gap-3 px-6 py-8" aria-label="Aurollis home">
-          <span className="brand-gradient-bg grid size-10 place-items-center rounded-xl text-primary-foreground">
-            <HeartPulse className="size-5" aria-hidden />
-          </span>
-          <span className="font-display text-lg font-bold tracking-tight">Aurollis</span>
+        <Link to="/" className="block px-4 py-6" aria-label="Aurollis home">
+          <img
+            src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-EUPldAeUXBc0vBwV7FtfbchkeE0BDA.png"
+            alt="Aurollis — Understand Your Health. Earlier."
+            className="w-full rounded-xl"
+            width={958}
+            height={338}
+          />
         </Link>
         <p className="px-7 pb-3 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
           Workspace
@@ -90,6 +93,13 @@ export function AppShell({
               >
                 {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
               </button>
+              <img
+                src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-NieLsrB757BshbmJmEdW8TwLHtWzSA.png"
+                alt=""
+                className="size-10 rounded-xl object-cover md:hidden"
+                width={40}
+                height={40}
+              />
               <div>
                 <p className="text-sm font-semibold">
                   Aurollis <span className="text-primary">/</span> {title}
