@@ -324,7 +324,7 @@ export function startWakeWordRecognition(opts: {
   const recognitionOpts: Parameters<typeof startRecognition>[0] = {
     continuous: true,
     onResult: ({ transcript }) => {
-      if (!triggered && /\bhey,? ?eco[- ]?vitals\b/i.test(transcript)) {
+      if (!triggered && /\bhey,?\s+(?:aurollis|eco[- ]?vitals)\b/i.test(transcript)) {
         triggered = true;
         opts.onWake();
       }
@@ -506,7 +506,7 @@ export function stopSpeaking(): void {
 }
 
 const EMERGENCY_PATTERNS: RegExp[] = [
-  /\becovitals[, ]+(i )?need help\b/,
+  /\b(?:aurollis|ecovitals)[, ]+(i )?need help\b/,
   /\bi need (emergency )?(assistance|help)\b/,
   /\bemergency (assistance|help|mode)\b/,
   /\bhelp me\b/,

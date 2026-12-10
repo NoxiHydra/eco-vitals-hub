@@ -4,9 +4,9 @@ import { AppShell } from "@/components/eco/AppShell";
 import { levelChip } from "@/components/eco/status";
 import { useEco } from "@/lib/eco/provider";
 
-const TITLE = "Timeline — how your EcoVitals 2.0 pattern changed";
+const TITLE = "Timeline — how your Aurollis pattern changed";
 const DESCRIPTION =
-  "A day-by-day timeline of how your measurements moved away from — and back toward — your personal EcoVitals 2.0 baseline.";
+  "A day-by-day timeline of how your measurements moved away from — and back toward — your personal Aurollis baseline.";
 
 export const Route = createFileRoute("/timeline")({
   head: () => ({

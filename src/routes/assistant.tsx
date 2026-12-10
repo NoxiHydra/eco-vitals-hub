@@ -21,9 +21,9 @@ import {
   type VoiceCaptureHandle,
 } from "@/lib/eco/voice";
 
-const TITLE = "AI assistant — ask about your EcoVitals pattern";
+const TITLE = "AI assistant — ask about your Aurollis pattern";
 const DESCRIPTION =
-  "Ask the EcoVitals assistant about your own baseline and recent changes. It interprets your real data and never diagnoses.";
+  "Ask the Aurollis assistant about your own baseline and recent changes. It interprets your real data and never diagnoses.";
 
 export const Route = createFileRoute("/assistant")({
   head: () => ({
@@ -60,7 +60,7 @@ function AssistantPage() {
     {
       role: "assistant",
       content:
-        "Hi! I read your EcoVitals data — your personal baseline, recent deviations and the detected pattern. Ask me what changed or what to watch. I explain patterns; I don't diagnose.",
+        "Hi! I read your Aurollis data — your personal baseline, recent deviations and the detected pattern. Ask me what changed or what to watch. I explain patterns; I don't diagnose.",
     },
   ]);
 
@@ -209,7 +209,7 @@ function AssistantPage() {
   return (
     <AppShell
       title="AI assistant"
-      subtitle="Grounded in your own EcoVitals 2.0 data. It interprets your baseline and deviations — it does not invent numbers and does not diagnose."
+      subtitle="Grounded in your own Aurollis data. It interprets your baseline and deviations — it does not invent numbers and does not diagnose."
       header={
         <div className="eco-fade-up relative mb-8 text-center sm:text-left">
           <div

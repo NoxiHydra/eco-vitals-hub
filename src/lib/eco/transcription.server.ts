@@ -69,10 +69,10 @@ export async function transcribeAudio(opts: {
   form.append("model", model);
   if (opts.language) form.append("language", opts.language);
   form.append("response_format", "json");
-  // Biases Whisper toward EcoVitals phrasing without constraining free speech.
+  // Biases Whisper toward Aurollis phrasing without constraining free speech.
   form.append(
     "prompt",
-    "EcoVitals health questions: heart rate, baseline, trends, sleep, steps, hydration. Emergency phrases: EcoVitals, I need help.",
+    "Aurollis health questions: heart rate, baseline, trends, sleep, steps, hydration. Emergency phrases: Aurollis, I need help.",
   );
 
   let response: Response;

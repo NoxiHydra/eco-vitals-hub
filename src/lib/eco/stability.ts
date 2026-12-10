@@ -14,7 +14,7 @@ export function patternStability(pattern: PatternResult): {
     return {
       value: 0,
       label: "Learning",
-      note: "EcoVitals needs a little more history before it can measure stability.",
+      note: "Aurollis needs a little more history before it can measure stability.",
     };
   }
   const value = Math.max(6, Math.min(100, 100 - pattern.strength));

@@ -15,9 +15,9 @@ import { levelChip } from "@/components/eco/status";
 import { Button } from "@/components/ui/button";
 import { useEco } from "@/lib/eco/provider";
 
-const TITLE = "EcoVitals 2.0 — Your personal health baseline & early-warning system";
+const TITLE = "Aurollis — Your personal health baseline & early-warning system";
 const DESCRIPTION =
-  "EcoVitals 2.0 learns your personal health baseline, detects meaningful changes, explains what changed and suggests safe next steps.";
+  "Aurollis learns your personal health baseline, detects meaningful changes, explains what changed and suggests safe next steps.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -141,8 +141,8 @@ function Index() {
             </section>
           )}
 
-          <section aria-label="How EcoVitals works" className="glass-panel p-6">
-            <h2 className="text-xl font-bold">The EcoVitals 2.0 loop</h2>
+          <section aria-label="How Aurollis works" className="glass-panel p-6">
+            <h2 className="text-xl font-bold">The Aurollis loop</h2>
             <ol className="mt-4 grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
               {LOOP.map((item, i) => (
                 <li key={item.step}>

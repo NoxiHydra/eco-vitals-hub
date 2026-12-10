@@ -23,7 +23,7 @@ export function PatternMap({ pattern }: { pattern: PatternResult }) {
       <div className="relative">
         <h2 className="font-display text-xl font-bold">Pattern map</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          How each measurement fed into the pattern EcoVitals detected. Select one to see its
+          How each measurement fed into the pattern Aurollis detected. Select one to see its
           contribution.
         </p>
 

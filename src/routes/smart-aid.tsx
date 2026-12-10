@@ -21,7 +21,7 @@ import { emitWatchSos } from "@/lib/eco/watchBridge";
 
 const TITLE = "Smart Aid — report an emergency and get safe guidance";
 const DESCRIPTION =
-  "Log an emergency or environmental incident in EcoVitals 2.0 Smart Aid and see calm, non-diagnostic first-response guidance.";
+  "Log an emergency or environmental incident in Aurollis Smart Aid and see calm, non-diagnostic first-response guidance.";
 
 export const Route = createFileRoute("/smart-aid")({
   head: () => ({
@@ -190,7 +190,7 @@ function SmartAidPage() {
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
           {sentinelSupported
-            ? 'Voice SOS listens for "EcoVitals, I need help" while it is on.'
+            ? 'Voice SOS listens for "Aurollis, I need help" while it is on.'
             : "Voice SOS is not supported in this browser."}{" "}
           The watch button simulates a future SmartAid Watch — no hardware is connected. The
           hands-free mic (bottom right) answers voice questions on every page.

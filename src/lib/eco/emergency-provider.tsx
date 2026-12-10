@@ -195,7 +195,7 @@ export function EmergencyProvider({ children }: { children: ReactNode }) {
         toast.error("Voice recognition is not supported in this browser.");
         return false;
       }
-      if (!prev) toast.success('Voice SOS is listening. Say "EcoVitals, I need help".');
+      if (!prev) toast.success('Voice SOS is listening. Say "Aurollis, I need help".');
       setLastHeard("");
       return !prev;
     });

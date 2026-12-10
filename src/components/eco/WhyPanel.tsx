@@ -25,7 +25,7 @@ export function WhyPanel({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl">Why EcoVitals flagged this</DialogTitle>
+          <DialogTitle className="font-display text-2xl">Why Aurollis flagged this</DialogTitle>
           <DialogDescription>
             Everything below is a comparison between your recent days and your own historical
             baseline.
@@ -100,8 +100,7 @@ export function WhyPanel({
               infection can all produce this pattern.
             </li>
             <li>
-              EcoVitals does not measure symptoms, medication, mood, or context unless you record
-              it.
+              Aurollis does not measure symptoms, medication, mood, or context unless you record it.
             </li>
             <li>This does not indicate a diagnosis.</li>
           </ul>

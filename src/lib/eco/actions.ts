@@ -38,9 +38,7 @@ export function buildActionPlan(pattern: PatternResult): ActionPlan {
     return {
       now: ["Add today's sleep, activity, hydration and resting heart rate."],
       today: ["Log measurements at roughly the same time each day."],
-      monitor: [
-        "EcoVitals needs about a week of history before a personal baseline is meaningful.",
-      ],
+      monitor: ["Aurollis needs about a week of history before a personal baseline is meaningful."],
       seekHelp: [
         "If you feel unwell right now, speak with a healthcare professional or a trusted adult regardless of what this app shows.",
       ],
@@ -53,7 +51,7 @@ export function buildActionPlan(pattern: PatternResult): ActionPlan {
       now: ["Nothing to change — your signals sit inside your own typical range."],
       today: ["Keep your usual routine and log measurements as normal."],
       monitor: [
-        "EcoVitals keeps comparing each new day against your personal baseline and will flag a change.",
+        "Aurollis keeps comparing each new day against your personal baseline and will flag a change.",
       ],
       seekHelp: [
         "If you notice symptoms that this app does not measure, still consider speaking with a healthcare professional.",
