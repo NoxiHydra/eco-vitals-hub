@@ -103,12 +103,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         rel: "icon",
-        href: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-NieLsrB757BshbmJmEdW8TwLHtWzSA.png",
+        href: "/aurollis-icon-dark-transparent.png",
         type: "image/png",
       },
       {
         rel: "apple-touch-icon",
-        href: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-NieLsrB757BshbmJmEdW8TwLHtWzSA.png",
+        href: "/aurollis-icon-dark-transparent.png",
       },
     ],
   }),
