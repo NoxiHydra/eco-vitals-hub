@@ -11,10 +11,8 @@ import {
 export type Theme = "light" | "dark";
 
 const STORAGE_KEY = "ecovitals:theme";
-const LIGHT_ICON =
-  "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-Z2HIMHNxX7pB5kj8OnR1iDmeOaOzfW.png";
-const DARK_ICON =
-  "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-NieLsrB757BshbmJmEdW8TwLHtWzSA.png";
+const LIGHT_ICON = "/aurollis-icon-light-transparent.png";
+const DARK_ICON = "/aurollis-icon-dark-transparent.png";
 
 interface ThemeContextValue {
   theme: Theme;
