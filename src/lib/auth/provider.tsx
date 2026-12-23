@@ -1,0 +1,191 @@
+import type { Session, User } from "@supabase/supabase-js";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+
+import { supabase } from "@/integrations/supabase/client";
+
+export type AuthStatus = "loading" | "signed-in" | "signed-out" | "unavailable";
+
+export interface AuthResult {
+  ok: boolean;
+  message?: string | undefined;
+  needsConfirmation?: boolean | undefined;
+}
+
+interface SignUpInput {
+  email: string;
+  password: string;
+  displayName?: string | undefined;
+}
+
+interface AuthContextValue {
+  status: AuthStatus;
+  user: User | null;
+  session: Session | null;
+  signIn: (email: string, password: string) => Promise<AuthResult>;
+  signUp: (input: SignUpInput) => Promise<AuthResult>;
+  signOut: () => Promise<void>;
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+const GENERIC_ERROR = "Something went wrong on our side. Try again in a moment.";
+const UNREACHABLE_ERROR =
+  "We couldn't reach the sign-in service. Check your connection and try again.";
+
+/** Map Supabase auth errors to user-facing copy without leaking raw provider messages. */
+function describeAuthError(error: unknown): string {
+  const detail = (typeof error === "object" && error !== null ? error : {}) as {
+    code?: unknown;
+    status?: unknown;
+  };
+  const code = typeof detail.code === "string" ? detail.code : "";
+  const status = typeof detail.status === "number" ? detail.status : 0;
+
+  switch (code) {
+    case "invalid_credentials":
+      return "That email and password don't match an account.";
+    case "email_not_confirmed":
+      return "Confirm your email address first — open the link we sent to your inbox, then sign in.";
+    case "user_already_exists":
+    case "email_exists":
+      return "We couldn't create an account with that email. If you already have one, sign in instead.";
+    case "weak_password":
+      return "Choose a stronger password — at least 8 characters with a mix of letters and numbers.";
+    case "email_address_invalid":
+    case "validation_failed":
+      return "Enter a valid email address.";
+    case "email_address_not_authorized":
+      return "We couldn't send a confirmation email to that address. Email delivery isn't set up for it yet.";
+    case "signup_disabled":
+      return "New sign-ups are turned off right now.";
+    case "over_email_send_rate_limit":
+    case "over_request_rate_limit":
+      return "Too many attempts. Wait a minute and try again.";
+    default:
+      if (status === 429) return "Too many attempts. Wait a minute and try again.";
+      return GENERIC_ERROR;
+  }
+}
+
+function resolveRedirectUrl(): string | undefined {
+  const configured = import.meta.env.VITE_SUPABASE_REDIRECT_URL?.trim();
+  if (configured) return configured;
+  if (typeof window === "undefined") return undefined;
+  return `${window.location.origin}/auth/callback`;
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [status, setStatus] = useState<AuthStatus>("loading");
+  const [session, setSession] = useState<Session | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
+
+    try {
+      const client = supabase;
+      const { data: listener } = client.auth.onAuthStateChange((_event, nextSession) => {
+        if (!active) return;
+        setSession(nextSession ?? null);
+        setStatus(nextSession ? "signed-in" : "signed-out");
+      });
+      unsubscribe = () => listener.subscription.unsubscribe();
+
+      void client.auth
+        .getSession()
+        .then(({ data }) => {
+          if (!active) return;
+          setSession((current) => current ?? data.session ?? null);
+          setStatus((current) =>
+            current === "signed-in" || current === "signed-out"
+              ? current
+              : data.session
+                ? "signed-in"
+                : "signed-out",
+          );
+        })
+        .catch(() => {
+          if (active) setStatus((current) => (current === "loading" ? "unavailable" : current));
+        });
+    } catch {
+      // Supabase is not configured or the browser blocked storage. The rest of the
+      // app still works on-device; only accounts are unavailable.
+      setStatus("unavailable");
+    }
+
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
+  }, []);
+
+  const signIn = useCallback(async (email: string, password: string): Promise<AuthResult> => {
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (error) return { ok: false, message: describeAuthError(error) };
+      if (!data.session) return { ok: false, message: GENERIC_ERROR };
+      return { ok: true };
+    } catch {
+      return { ok: false, message: UNREACHABLE_ERROR };
+    }
+  }, []);
+
+  const signUp = useCallback(async (input: SignUpInput): Promise<AuthResult> => {
+    try {
+      const redirectTo = resolveRedirectUrl();
+      const displayName = input.displayName?.trim().slice(0, 80);
+      const { data, error } = await supabase.auth.signUp({
+        email: input.email.trim(),
+        password: input.password,
+        options: {
+          ...(redirectTo ? { emailRedirectTo: redirectTo } : {}),
+          ...(displayName ? { data: { display_name: displayName } } : {}),
+        },
+      });
+      if (error) return { ok: false, message: describeAuthError(error) };
+      if (data.session) return { ok: true, needsConfirmation: false };
+      return { ok: true, needsConfirmation: true };
+    } catch {
+      return { ok: false, message: UNREACHABLE_ERROR };
+    }
+  }, []);
+
+  const signOut = useCallback(async () => {
+    try {
+      await supabase.auth.signOut();
+    } catch {
+      console.error("[v0] sign out request failed");
+    }
+  }, []);
+
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      status,
+      user: session?.user ?? null,
+      session,
+      signIn,
+      signUp,
+      signOut,
+    }),
+    [status, session, signIn, signUp, signOut],
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error("useAuth must be used inside AuthProvider");
+  return ctx;
+}

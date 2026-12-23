@@ -14,73 +14,135 @@ export type Database = {
   }
   public: {
     Tables: {
-      ai_request_log: {
+      health_aid_reports: {
         Row: {
-          client_key: string
           created_at: string
+          description: string
           id: string
+          location: string
+          recorded_at: string
+          type: string
+          user_id: string
         }
         ComputedFields: never
         Insert: {
-          client_key: string
           created_at?: string
-          id?: string
+          description: string
+          id: string
+          location: string
+          recorded_at: string
+          type: string
+          user_id: string
         }
         Update: {
-          client_key?: string
           created_at?: string
+          description?: string
           id?: string
+          location?: string
+          recorded_at?: string
+          type?: string
+          user_id?: string
         }
         Relationships: []
       }
-      emergency_events: {
+      health_bmi_records: {
         Row: {
-          code: string
+          age: number | null
+          bmi: number
           created_at: string
-          device_id: string
-          health_snapshot: NonNullable<Json>
+          height_cm: number
           id: string
-          latitude: number | null
-          location_accuracy_m: number | null
-          location_label: string | null
-          longitude: number | null
-          notes: string | null
-          simulated: boolean
-          source: string
+          recorded_at: string
           status: string
+          user_id: string
+          weight_kg: number
+        }
+        ComputedFields: never
+        Insert: {
+          age?: number | null
+          bmi: number
+          created_at?: string
+          height_cm: number
+          id: string
+          recorded_at: string
+          status: string
+          user_id: string
+          weight_kg: number
+        }
+        Update: {
+          age?: number | null
+          bmi?: number
+          created_at?: string
+          height_cm?: number
+          id?: string
+          recorded_at?: string
+          status?: string
+          user_id?: string
+          weight_kg?: number
+        }
+        Relationships: []
+      }
+      health_daily_records: {
+        Row: {
+          created_at: string
+          date: string
+          environment: Json | null
+          resting_hr: number | null
+          simulated: boolean
+          sleep_hours: number | null
+          steps: number | null
+          updated_at: string
+          user_id: string
+          water_ml: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          date: string
+          environment?: Json | null
+          resting_hr?: number | null
+          simulated?: boolean
+          sleep_hours?: number | null
+          steps?: number | null
+          updated_at?: string
+          user_id: string
+          water_ml?: number | null
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          environment?: Json | null
+          resting_hr?: number | null
+          simulated?: boolean
+          sleep_hours?: number | null
+          steps?: number | null
+          updated_at?: string
+          user_id?: string
+          water_ml?: number | null
+        }
+        Relationships: []
+      }
+      health_profiles: {
+        Row: {
+          created_at: string
+          dataset_initialized_at: string | null
+          display_name: string | null
+          id: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
-          code: string
           created_at?: string
-          device_id: string
-          health_snapshot?: NonNullable<Json>
-          id?: string
-          latitude?: number | null
-          location_accuracy_m?: number | null
-          location_label?: string | null
-          longitude?: number | null
-          notes?: string | null
-          simulated?: boolean
-          source?: string
-          status?: string
+          dataset_initialized_at?: string | null
+          display_name?: string | null
+          id: string
           updated_at?: string
         }
         Update: {
-          code?: string
           created_at?: string
-          device_id?: string
-          health_snapshot?: NonNullable<Json>
+          dataset_initialized_at?: string | null
+          display_name?: string | null
           id?: string
-          latitude?: number | null
-          location_accuracy_m?: number | null
-          location_label?: string | null
-          longitude?: number | null
-          notes?: string | null
-          simulated?: boolean
-          source?: string
-          status?: string
           updated_at?: string
         }
         Relationships: []
@@ -109,12 +171,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never) = never,
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -138,11 +200,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -163,11 +225,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -188,11 +250,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never) = never,
+    : never = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -205,11 +267,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never) = never,
+    : never = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
