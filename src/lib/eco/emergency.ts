@@ -1,6 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
-
-import { updateOwnEmergency } from "./emergency.functions";
+import { createEmergency, updateOwnEmergency } from "./emergency.functions";
 
 export type EmergencySource = "voice" | "manual" | "watch" | "handsfree";
 export type EmergencyStatus = "active" | "cancelled" | "resolved" | "false_alarm";
@@ -33,13 +31,6 @@ export function getDeviceId(): string {
     localStorage.setItem(DEVICE_KEY, id);
   }
   return id;
-}
-
-export function makeEmergencyCode(): string {
-  return `EV-${new Date().toISOString().slice(5, 10).replace("-", "")}-${Math.random()
-    .toString(36)
-    .slice(2, 6)
-    .toUpperCase()}`;
 }
 
 export interface GeoFix {
@@ -92,26 +83,35 @@ export async function createEmergencyRecord(input: {
   simulated: boolean;
 }): Promise<{ record: EmergencyRecord | null; error: string | null }> {
   try {
-    const { data, error } = await supabase
-      .from("emergency_events")
-      .insert({
-        code: makeEmergencyCode(),
-        device_id: getDeviceId(),
+    const result = await createEmergency({
+      data: {
+        deviceId: getDeviceId(),
         source: input.source,
-        status: "active",
-        latitude: input.fix?.lat ?? null,
-        longitude: input.fix?.lon ?? null,
-        location_accuracy_m: input.fix?.accuracy ?? null,
-        location_label: input.fix?.label ?? null,
-        health_snapshot: input.healthSnapshot as never,
-        notes: input.notes ?? null,
         simulated: input.simulated,
-      })
-      .select()
-      .single();
-
-    if (error) return { record: null, error: error.message };
-    return { record: data as unknown as EmergencyRecord, error: null };
+        ...(input.notes ? { notes: input.notes } : {}),
+        ...(input.fix
+          ? {
+              latitude: input.fix.lat,
+              longitude: input.fix.lon,
+              locationAccuracyM: input.fix.accuracy,
+              locationLabel: input.fix.label,
+            }
+          : {}),
+        healthSnapshot: input.healthSnapshot,
+      },
+    });
+    return {
+      record: result.record
+        ? {
+            ...result.record,
+            health_snapshot: (result.record.health_snapshot ?? {}) as unknown as Record<
+              string,
+              unknown
+            >,
+          }
+        : null,
+      error: result.error,
+    };
   } catch (error) {
     // A misconfigured or unreachable database must not break Emergency Mode.
     return { record: null, error: error instanceof Error ? error.message : String(error) };
