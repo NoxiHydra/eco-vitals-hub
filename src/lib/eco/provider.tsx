@@ -23,7 +23,14 @@ import {
 } from "./cloud";
 import { buildDemoDataset, type DemoStage } from "./demo";
 import { buildTimeline, detectPattern, type PatternResult, type TimelinePoint } from "./patterns";
-import { emptyDataset, loadDataset, loadDemoState, saveDataset, saveDemoState } from "./storage";
+import {
+  emptyDataset,
+  loadDataset,
+  loadDemoState,
+  purgeLocalData as purgeDeviceData,
+  saveDataset,
+  saveDemoState,
+} from "./storage";
 import type { AidReport, BmiRecord, DailyRecord, EcoDataset } from "./types";
 
 export type SyncStatus = "local" | "loading" | "synced" | "error";
@@ -52,6 +59,8 @@ interface EcoContextValue {
   clearRecords: () => void;
   clearBmi: () => void;
   clearAid: () => void;
+  /** Wipes health data stored on this device after the account copy is deleted. */
+  purgeLocalData: () => void;
 }
 
 const EcoContext = createContext<EcoContextValue | null>(null);
@@ -205,6 +214,13 @@ export function EcoDataProvider({ children }: { children: ReactNode }) {
     clearAid: () => {
       persist({ ...userDataset, aid: [] });
       if (userId && canSync) runCloudWrite(() => deleteAidReports(userId));
+    },
+    purgeLocalData: () => {
+      purgeDeviceData();
+      setUserDataset(emptyDataset);
+      setDemoMode(false);
+      setStage("deviation");
+      setSyncStatus(userId ? "synced" : "local");
     },
   };
 

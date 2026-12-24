@@ -183,28 +183,43 @@ export type Database = {
         Relationships: [];
       };
       health_profiles: {
-        Row: {
-          created_at: string;
-          dataset_initialized_at: string | null;
-          display_name: string | null;
-          id: string;
-          updated_at: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          created_at?: string;
-          dataset_initialized_at?: string | null;
-          display_name?: string | null;
-          id: string;
-          updated_at?: string;
-        };
-        Update: {
-          created_at?: string;
-          dataset_initialized_at?: string | null;
-          display_name?: string | null;
-          id?: string;
-          updated_at?: string;
-        };
+  Row: {
+  avatar_url: string | null;
+  created_at: string;
+  dataset_initialized_at: string | null;
+  display_name: string | null;
+  id: string;
+  surface_style: string | null;
+  theme: string | null;
+  updated_at: string;
+  username: string | null;
+  wallpaper: string | null;
+  };
+  ComputedFields: never;
+  Insert: {
+  avatar_url?: string | null;
+  created_at?: string;
+  dataset_initialized_at?: string | null;
+  display_name?: string | null;
+  id: string;
+  surface_style?: string | null;
+  theme?: string | null;
+  updated_at?: string;
+  username?: string | null;
+  wallpaper?: string | null;
+  };
+  Update: {
+  avatar_url?: string | null;
+  created_at?: string;
+  dataset_initialized_at?: string | null;
+  display_name?: string | null;
+  id?: string;
+  surface_style?: string | null;
+  theme?: string | null;
+  updated_at?: string;
+  username?: string | null;
+  wallpaper?: string | null;
+  };
         Relationships: [];
       };
     };

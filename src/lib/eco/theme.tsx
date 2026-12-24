@@ -4,77 +4,107 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 
-export type Theme = "light" | "dark";
+import type { ProfilePatch } from "@/lib/auth/profile";
+import { useAuth } from "@/lib/auth/provider";
 
-const STORAGE_KEY = "ecovitals:theme";
-const LIGHT_ICON = "/aurollis-icon-light-transparent.png";
-const DARK_ICON = "/aurollis-icon-dark-transparent.png";
+import {
+  applyAppearance,
+  DEFAULT_APPEARANCE,
+  readStoredAppearance,
+  saveStoredAppearance,
+  type AppearancePrefs,
+  type Surface,
+  type Theme,
+  type Wallpaper,
+} from "./appearance";
 
-interface ThemeContextValue {
-  theme: Theme;
-  toggleTheme: () => void;
+export type { Surface, Theme, Wallpaper };
+
+interface ThemeContextValue extends AppearancePrefs {
   setTheme: (theme: Theme) => void;
+  toggleTheme: () => void;
+  setSurface: (surface: Surface) => void;
+  setWallpaper: (wallpaper: Wallpaper) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-function applyTheme(theme: Theme) {
-  const root = document.documentElement;
-  if (theme === "dark") root.classList.add("dark");
-  else root.classList.remove("dark");
-  root.style.colorScheme = theme;
-  document
-    .querySelectorAll<HTMLLinkElement>('link[rel="icon"], link[rel="apple-touch-icon"]')
-    .forEach((link) => {
-      link.href = theme === "light" ? LIGHT_ICON : DARK_ICON;
-    });
-}
-
-function getInitialTheme(): Theme {
-  if (typeof window === "undefined") return "light";
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored === "light" || stored === "dark") return stored;
-  } catch {
-    // A blocked storage API should not prevent the dashboard from rendering.
-  }
-  return "dark";
-}
-
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  // Always start with the SSR value so hydration matches, then adopt the
-  // stored preference or the default dark theme after mount.
-  const [theme, setThemeState] = useState<Theme>("dark");
+  const { profile, updateProfile } = useAuth();
+
+  // Always start with the SSR defaults so hydration matches, then adopt the
+  // stored preferences (or the saved account appearance) after mount.
+  const [prefs, setPrefs] = useState<AppearancePrefs>(DEFAULT_APPEARANCE);
   const [ready, setReady] = useState(false);
+  const adoptedUserId = useRef<string | null>(null);
 
   useEffect(() => {
-    setThemeState(getInitialTheme());
+    setPrefs(readStoredAppearance());
     setReady(true);
   }, []);
 
   useEffect(() => {
-    if (ready) applyTheme(theme);
-  }, [theme, ready]);
+    if (!ready) return;
+    applyAppearance(prefs);
+    saveStoredAppearance(prefs);
+  }, [prefs, ready]);
 
-  const setTheme = useCallback((next: Theme) => {
-    applyTheme(next);
-    setThemeState(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // The selected theme still works for this session if storage is blocked.
+  // When an account signs in, adopt its saved appearance once; later local
+  // changes are mirrored back to the account from the setters below.
+  useEffect(() => {
+    const userId = profile?.id ?? null;
+    if (!userId) {
+      adoptedUserId.current = null;
+      return;
     }
-  }, []);
-  const toggleTheme = useCallback(() => {
-    const next = document.documentElement.classList.contains("dark") ? "light" : "dark";
-    setTheme(next);
-  }, [setTheme]);
+    if (adoptedUserId.current === userId) return;
+    adoptedUserId.current = userId;
 
-  const value = useMemo(() => ({ theme, toggleTheme, setTheme }), [theme, toggleTheme, setTheme]);
+    const saved = profile;
+    setPrefs((current) => ({
+      theme: saved?.theme ?? current.theme,
+      surface: saved?.surfaceStyle ?? current.surface,
+      wallpaper: saved?.wallpaper ?? current.wallpaper,
+    }));
+  }, [profile]);
+
+  const commit = useCallback(
+    (patch: Partial<AppearancePrefs>) => {
+      setPrefs((current) => ({ ...current, ...patch }));
+      if (!profile) return;
+
+      const accountPatch: ProfilePatch = {};
+      if (patch.theme !== undefined) accountPatch.theme = patch.theme;
+      if (patch.surface !== undefined) accountPatch.surfaceStyle = patch.surface;
+      if (patch.wallpaper !== undefined) accountPatch.wallpaper = patch.wallpaper;
+      if (Object.keys(accountPatch).length > 0) void updateProfile(accountPatch);
+    },
+    [profile, updateProfile],
+  );
+
+  const setTheme = useCallback((theme: Theme) => commit({ theme }), [commit]);
+  const setSurface = useCallback((surface: Surface) => commit({ surface }), [commit]);
+  const setWallpaper = useCallback((wallpaper: Wallpaper) => commit({ wallpaper }), [commit]);
+  const toggleTheme = useCallback(
+    () => commit({ theme: prefs.theme === "dark" ? "light" : "dark" }),
+    [commit, prefs.theme],
+  );
+
+  const value = useMemo<ThemeContextValue>(
+    () => ({
+      ...prefs,
+      setTheme,
+      toggleTheme,
+      setSurface,
+      setWallpaper,
+    }),
+    [prefs, setTheme, toggleTheme, setSurface, setWallpaper],
+  );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
@@ -84,10 +114,3 @@ export function useTheme() {
   if (!ctx) throw new Error("useTheme must be used inside ThemeProvider");
   return ctx;
 }
-
-/**
- * Inline script injected before hydration so the correct theme is applied on
- * the very first paint — prevents the flash of the wrong mode that was causing
- * the laptop/phone mismatch.
- */
-export const themeInitScript = `(function(){var s;try{s=localStorage.getItem("${STORAGE_KEY}")}catch(e){}var t=s==="light"||s==="dark"?s:"dark";var r=document.documentElement;r.classList.toggle("dark",t==="dark");r.style.colorScheme=t;document.addEventListener("DOMContentLoaded",function(){var href=r.classList.contains("dark")?"${DARK_ICON}":"${LIGHT_ICON}";document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach(function(link){link.href=href})})})() ;`;

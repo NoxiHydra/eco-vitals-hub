@@ -76,3 +76,25 @@ export function saveDemoState(state: { active: boolean; stage: string }) {
   if (typeof window === "undefined") return;
   localStorage.setItem(DEMO_KEY, JSON.stringify(state));
 }
+
+/** Every key this device stores for Aurollis health data. */
+const DEVICE_DATA_KEYS = [
+  KEY,
+  DEMO_KEY,
+  "healthData",
+  "bmiRecords",
+  "reports",
+  "ecovitals:trustedContact",
+] as const;
+
+/** Removes health data and emergency contact saved in this browser. */
+export function purgeLocalData() {
+  if (typeof window === "undefined") return;
+  for (const key of DEVICE_DATA_KEYS) {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // Storage may be blocked; nothing else to clean up in that case.
+    }
+  }
+}

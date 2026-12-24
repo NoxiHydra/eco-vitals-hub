@@ -1,21 +1,25 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Link } from "@tanstack/react-router";
 import {
-  AlertTriangle,
-  Check,
+  Database,
   Loader2,
-  LogOut,
-  RefreshCw,
-  Settings,
+  Palette,
   ShieldCheck,
+  UserRound,
   X,
+  type LucideIcon,
 } from "lucide-react";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth/provider";
-import { useEco } from "@/lib/eco/provider";
-import { useAuthDialog } from "./AuthDialog";
+import { isUsernameOnlyEmail } from "@/lib/auth/username";
+import { cn } from "@/lib/utils";
+import { AvatarBadge } from "./AvatarBadge";
+import { AccountSection } from "./account/AccountSection";
+import { AppearanceSection } from "./account/AppearanceSection";
+import { DataSection } from "./account/DataSection";
+import { ProfileSection } from "./account/ProfileSection";
 
 interface AccountDialogContextValue {
   open: () => void;
@@ -24,15 +28,69 @@ interface AccountDialogContextValue {
 
 const AccountDialogContext = createContext<AccountDialogContextValue | null>(null);
 
+interface SectionMeta {
+  id: "profile" | "appearance" | "data" | "account";
+  label: string;
+  icon: LucideIcon;
+  title: string;
+  description: string;
+}
+
+const SECTIONS: readonly [SectionMeta, ...SectionMeta[]] = [
+  {
+    id: "profile",
+    label: "Profile",
+    icon: UserRound,
+    title: "Profile",
+    description: "Your photo, display name and the username that identifies you.",
+  },
+  {
+    id: "appearance",
+    label: "Appearance",
+    icon: Palette,
+    title: "Appearance",
+    description:
+      "Choose light or dark, glass or solid surfaces, and a wallpaper for your workspace.",
+  },
+  {
+    id: "data",
+    label: "Your data",
+    icon: Database,
+    title: "Your data",
+    description: "See how syncing is going and delete the health records stored for you.",
+  },
+  {
+    id: "account",
+    label: "Account",
+    icon: ShieldCheck,
+    title: "Account",
+    description: "Your sign-in details, signing out, and permanently deleting your account.",
+  },
+];
+
+type SectionId = SectionMeta["id"];
+
 const OVERLAY_CLASS =
-  "fixed inset-0 z-50 bg-background/55 backdrop-blur-md duration-200 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0";
+  "fixed inset-0 z-50 bg-background/40 backdrop-blur-xl duration-200 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0";
 
 const CONTENT_CLASS =
-  "glass-strong fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-1.5rem)] w-[calc(100vw-1.5rem)] max-w-[25rem] -translate-x-1/2 -translate-y-1/2 overflow-y-auto p-6 text-foreground outline-none duration-200 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 sm:p-7";
+  "glass-strong fixed left-1/2 top-1/2 z-50 flex h-[min(40rem,calc(100dvh-0.75rem))] w-[calc(100vw-0.75rem)] max-w-3xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden !rounded-3xl p-0 text-foreground outline-none duration-200 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 sm:h-[min(41rem,calc(100dvh-2.5rem))] sm:w-[calc(100vw-2rem)]";
 
+const CLOSE_BUTTON_CLASS =
+  "absolute right-3 top-3 z-10 grid size-9 cursor-pointer place-items-center rounded-full border border-border bg-card/70 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:right-4 sm:top-4";
+
+/**
+ * Account popup: a ChatGPT-style shell with section buttons on the left
+ * (horizontal tabs on phones) and the selected section on the right.
+ */
 export function AccountDialogProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
-  const open = useCallback(() => setIsOpen(true), []);
+  const [section, setSection] = useState<SectionId>("profile");
+
+  const open = useCallback(() => {
+    setSection("profile");
+    setIsOpen(true);
+  }, []);
   const close = useCallback(() => setIsOpen(false), []);
   const value = useMemo(() => ({ open, close }), [open, close]);
 
@@ -42,12 +100,12 @@ export function AccountDialogProvider({ children }: { children: ReactNode }) {
       <DialogPrimitive.Root open={isOpen} onOpenChange={setIsOpen}>
         <DialogPrimitive.Portal>
           <DialogPrimitive.Overlay className={OVERLAY_CLASS} />
-          <DialogPrimitive.Content className={CONTENT_CLASS}>
-            <AccountDialogBody onClose={close} />
-            <DialogPrimitive.Close
-              className="absolute right-4 top-4 grid size-9 cursor-pointer place-items-center rounded-full border border-border bg-card/60 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              aria-label="Close account details"
-            >
+          <DialogPrimitive.Content aria-describedby={undefined} className={CONTENT_CLASS}>
+            <DialogPrimitive.Title className="sr-only">Account</DialogPrimitive.Title>
+            {isOpen && (
+              <AccountDialogBody section={section} onSectionChange={setSection} onClose={close} />
+            )}
+            <DialogPrimitive.Close className={CLOSE_BUTTON_CLASS} aria-label="Close account popup">
               <X className="size-4" aria-hidden />
             </DialogPrimitive.Close>
           </DialogPrimitive.Content>
@@ -63,21 +121,20 @@ export function useAccountDialog() {
   return ctx;
 }
 
-function formatDate(value: string | undefined): string | null {
-  if (!value) return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
-}
-
-function AccountDialogBody({ onClose }: { onClose: () => void }) {
-  const { status, user, signOut } = useAuth();
-  const { syncStatus, syncReady, retrySync } = useEco();
-  const { open: openAuth } = useAuthDialog();
+function AccountDialogBody({
+  section,
+  onSectionChange,
+  onClose,
+}: {
+  section: SectionId;
+  onSectionChange: (section: SectionId) => void;
+  onClose: () => void;
+}) {
+  const { status, user, profile } = useAuth();
 
   if (status === "loading") {
     return (
-      <div className="flex min-h-40 flex-col items-center justify-center gap-3 text-sm text-muted-foreground">
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 text-sm text-muted-foreground">
         <Loader2 className="size-5 animate-spin text-primary" aria-hidden />
         Checking your account…
       </div>
@@ -86,135 +143,93 @@ function AccountDialogBody({ onClose }: { onClose: () => void }) {
 
   if (status !== "signed-in" || !user) {
     return (
-      <div className="pr-10">
+      <div className="flex min-h-0 flex-1 flex-col justify-center px-6 py-8 sm:px-10">
         <span className="grid size-12 place-items-center rounded-2xl bg-primary/12 text-primary">
           <ShieldCheck className="size-5" aria-hidden />
         </span>
-        <DialogPrimitive.Title className="mt-4 text-xl font-semibold tracking-tight">
-          You&apos;re signed out
-        </DialogPrimitive.Title>
-        <DialogPrimitive.Description className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-          {status === "unavailable"
-            ? "Accounts can't be reached from this browser right now. Your measurements stay on this device."
-            : "Sign in to save your measurements and restore them on any device you use."}
-        </DialogPrimitive.Description>
-        {status !== "unavailable" && (
-          <Button
-            type="button"
-            size="lg"
-            className="mt-5 w-full"
-            onClick={() => {
-              onClose();
-              openAuth("signin");
-            }}
-          >
-            Sign in
+        <h2 className="mt-4 pr-8 text-xl font-semibold tracking-tight">You&apos;re signed out</h2>
+        <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-muted-foreground">
+          Sign in to manage your profile, appearance and saved health data.
+        </p>
+        <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+          <Button size="lg" asChild className="sm:w-auto">
+            <Link to="/login" onClick={onClose}>
+              Sign in
+            </Link>
           </Button>
-        )}
+          <Button size="lg" variant="outline" onClick={onClose} className="sm:w-auto">
+            Close
+          </Button>
+        </div>
       </div>
     );
   }
 
-  const metadataName = user.user_metadata?.["display_name"];
-  const displayName = typeof metadataName === "string" ? metadataName.trim() : "";
-  const email = user.email ?? "Signed in";
-  const initial = (displayName || email).trim().charAt(0).toUpperCase() || "A";
-  const memberSince = formatDate(user.created_at);
-
-  const syncCopy =
-    syncStatus === "synced"
-      ? "Your measurements are saved to your account."
-      : syncStatus === "loading"
-        ? "Restoring your saved measurements…"
-        : syncStatus === "error"
-          ? syncReady
-            ? "Your last change couldn't be saved. It's still on this device."
-            : "We couldn't load your account data."
-          : "Saved on this device only.";
+  const current = SECTIONS.find((item) => item.id === section) ?? SECTIONS[0];
+  const username = profile?.username ?? null;
+  const displayName = profile?.displayName ?? "";
+  const email = user.email ?? "";
+  const usernameOnly = isUsernameOnlyEmail(email);
+  const primaryName =
+    displayName ||
+    username ||
+    (usernameOnly ? "Your account" : email.split("@")[0]) ||
+    "Your account";
+  const handle = username ? `@${username}` : usernameOnly ? "Username account" : email;
 
   return (
-    <div>
-      <div className="flex items-center gap-3.5 pr-10">
-        <span
-          className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary/15 text-xl font-bold text-primary"
-          aria-hidden
-        >
-          {initial}
-        </span>
-        <div className="min-w-0">
-          <DialogPrimitive.Title className="truncate text-lg font-semibold tracking-tight">
-            {displayName || "Your account"}
-          </DialogPrimitive.Title>
-          <DialogPrimitive.Description className="truncate text-sm text-muted-foreground">
-            {email}
-          </DialogPrimitive.Description>
-        </div>
-      </div>
-
-      <dl className="mt-5 flex flex-col gap-2">
-        <div className="flex items-start gap-3 rounded-2xl border border-border bg-card/50 px-4 py-3">
-          <span className="mt-0.5 text-primary">
-            {syncStatus === "synced" ? (
-              <Check className="size-4" aria-hidden />
-            ) : syncStatus === "loading" ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden />
-            ) : syncStatus === "error" ? (
-              <AlertTriangle className="size-4 text-destructive" aria-hidden />
-            ) : (
-              <Check className="size-4" aria-hidden />
-            )}
-          </span>
-          <div className="min-w-0 flex-1">
-            <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Sync
-            </dt>
-            <dd className="mt-0.5 text-sm leading-relaxed" role="status" aria-live="polite">
-              {syncCopy}
-            </dd>
+    <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
+      <aside className="flex shrink-0 flex-col gap-3 border-b border-border/70 px-3 py-3 sm:w-60 sm:border-b-0 sm:border-r sm:px-4 sm:py-5">
+        <div className="flex min-w-0 items-center gap-3 pr-10 sm:flex-col sm:items-start sm:gap-3 sm:px-1 sm:pr-0">
+          <AvatarBadge src={profile?.avatarUrl} name={primaryName} size="md" />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold">{primaryName}</p>
+            <p className="truncate text-xs text-muted-foreground">{handle}</p>
           </div>
-          {syncStatus === "error" && !syncReady && (
-            <Button type="button" variant="outline" size="sm" onClick={retrySync}>
-              <RefreshCw className="size-3.5" aria-hidden />
-              Retry
-            </Button>
-          )}
         </div>
 
-        {memberSince && (
-          <div className="flex items-start gap-3 rounded-2xl border border-border bg-card/50 px-4 py-3">
-            <span className="mt-0.5 text-primary">
-              <ShieldCheck className="size-4" aria-hidden />
-            </span>
-            <div>
-              <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Member since
-              </dt>
-              <dd className="mt-0.5 text-sm">{memberSince}</dd>
-            </div>
-          </div>
-        )}
-      </dl>
-
-      <div className="mt-5 flex flex-col gap-2">
-        <Button type="button" variant="outline" size="lg" className="w-full" asChild>
-          <Link to="/settings" onClick={onClose}>
-            <Settings className="size-4" aria-hidden />
-            Settings &amp; privacy
-          </Link>
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="lg"
-          className="w-full text-muted-foreground hover:text-foreground"
-          onClick={() => {
-            onClose();
-            void signOut();
-          }}
+        <nav
+          aria-label="Account sections"
+          className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5 sm:mx-0 sm:flex-1 sm:flex-col sm:overflow-visible sm:px-0 sm:pb-0"
         >
-          <LogOut className="size-4" aria-hidden />
-          Sign out
-        </Button>
+          {SECTIONS.map(({ id, label, icon: Icon }) => {
+            const active = id === section;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => onSectionChange(id)}
+                aria-current={active ? "true" : undefined}
+                className={cn(
+                  "flex shrink-0 cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-full",
+                  active
+                    ? "bg-primary/12 text-foreground shadow-[inset_0_-2px_0_var(--primary)] sm:bg-primary/10 sm:shadow-[inset_2px_0_0_var(--primary)]"
+                    : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                )}
+              >
+                <Icon className={cn("size-4 shrink-0", active && "text-primary")} aria-hidden />
+                {label}
+              </button>
+            );
+          })}
+        </nav>
+
+        <p className="mt-auto hidden px-1 pt-3 text-[11px] leading-relaxed text-muted-foreground sm:block">
+          Changes save to your account as you make them.
+        </p>
+      </aside>
+
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-7 sm:py-6">
+        <header className="mb-5 pr-8">
+          <h2 className="text-lg font-semibold tracking-tight">{current.title}</h2>
+          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+            {current.description}
+          </p>
+        </header>
+        {section === "profile" && <ProfileSection />}
+        {section === "appearance" && <AppearanceSection />}
+        {section === "data" && <DataSection />}
+        {section === "account" && <AccountSection onClose={onClose} />}
       </div>
     </div>
   );
