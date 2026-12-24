@@ -13,11 +13,13 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as EmergencyConsoleRouteImport } from './routes/emergency-console'
 import { Route as InsightsRouteImport } from './routes/insights'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SmartAidRouteImport } from './routes/smart-aid'
 import { Route as TimelineRouteImport } from './routes/timeline'
 import { Route as VitalsRouteImport } from './routes/vitals'
 import { Route as ApiTranscribeRouteImport } from './routes/api/transcribe'
+import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -37,6 +39,11 @@ const EmergencyConsoleRoute = EmergencyConsoleRouteImport.update({
 const InsightsRoute = InsightsRouteImport.update({
   id: '/insights',
   path: '/insights',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -64,28 +71,37 @@ const ApiTranscribeRoute = ApiTranscribeRouteImport.update({
   path: '/api/transcribe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/auth/callback',
+  path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/assistant': typeof AssistantRoute
   '/emergency-console': typeof EmergencyConsoleRoute
   '/insights': typeof InsightsRoute
+  '/login': typeof LoginRoute
   '/settings': typeof SettingsRoute
   '/smart-aid': typeof SmartAidRoute
   '/timeline': typeof TimelineRoute
   '/vitals': typeof VitalsRoute
   '/api/transcribe': typeof ApiTranscribeRoute
+  '/auth/callback': typeof AuthCallbackRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/assistant': typeof AssistantRoute
   '/emergency-console': typeof EmergencyConsoleRoute
   '/insights': typeof InsightsRoute
+  '/login': typeof LoginRoute
   '/settings': typeof SettingsRoute
   '/smart-aid': typeof SmartAidRoute
   '/timeline': typeof TimelineRoute
   '/vitals': typeof VitalsRoute
   '/api/transcribe': typeof ApiTranscribeRoute
+  '/auth/callback': typeof AuthCallbackRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -93,11 +109,13 @@ export interface FileRoutesById {
   '/assistant': typeof AssistantRoute
   '/emergency-console': typeof EmergencyConsoleRoute
   '/insights': typeof InsightsRoute
+  '/login': typeof LoginRoute
   '/settings': typeof SettingsRoute
   '/smart-aid': typeof SmartAidRoute
   '/timeline': typeof TimelineRoute
   '/vitals': typeof VitalsRoute
   '/api/transcribe': typeof ApiTranscribeRoute
+  '/auth/callback': typeof AuthCallbackRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -106,33 +124,39 @@ export interface FileRouteTypes {
     | '/assistant'
     | '/emergency-console'
     | '/insights'
+    | '/login'
     | '/settings'
     | '/smart-aid'
     | '/timeline'
     | '/vitals'
     | '/api/transcribe'
+    | '/auth/callback'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/assistant'
     | '/emergency-console'
     | '/insights'
+    | '/login'
     | '/settings'
     | '/smart-aid'
     | '/timeline'
     | '/vitals'
     | '/api/transcribe'
+    | '/auth/callback'
   id:
     | '__root__'
     | '/'
     | '/assistant'
     | '/emergency-console'
     | '/insights'
+    | '/login'
     | '/settings'
     | '/smart-aid'
     | '/timeline'
     | '/vitals'
     | '/api/transcribe'
+    | '/auth/callback'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -140,11 +164,13 @@ export interface RootRouteChildren {
   AssistantRoute: typeof AssistantRoute
   EmergencyConsoleRoute: typeof EmergencyConsoleRoute
   InsightsRoute: typeof InsightsRoute
+  LoginRoute: typeof LoginRoute
   SettingsRoute: typeof SettingsRoute
   SmartAidRoute: typeof SmartAidRoute
   TimelineRoute: typeof TimelineRoute
   VitalsRoute: typeof VitalsRoute
   ApiTranscribeRoute: typeof ApiTranscribeRoute
+  AuthCallbackRoute: typeof AuthCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -175,6 +201,13 @@ declare module '@tanstack/react-router' {
       path: '/insights'
       fullPath: '/insights'
       preLoaderRoute: typeof InsightsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -212,6 +245,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTranscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/auth/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -220,11 +260,13 @@ const rootRouteChildren: RootRouteChildren = {
   AssistantRoute: AssistantRoute,
   EmergencyConsoleRoute: EmergencyConsoleRoute,
   InsightsRoute: InsightsRoute,
+  LoginRoute: LoginRoute,
   SettingsRoute: SettingsRoute,
   SmartAidRoute: SmartAidRoute,
   TimelineRoute: TimelineRoute,
   VitalsRoute: VitalsRoute,
   ApiTranscribeRoute: ApiTranscribeRoute,
+  AuthCallbackRoute: AuthCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

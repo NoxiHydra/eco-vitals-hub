@@ -13,6 +13,7 @@ import { useState, type ReactNode } from "react";
 
 import { ThemeToggle } from "./ThemeToggle";
 import { DemoModeBar } from "./DemoModeBar";
+import { AccountMenu } from "./AccountMenu";
 
 const NAV = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -124,9 +125,10 @@ export function AppShell({
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <span className="hidden rounded-full border border-border bg-card/60 px-4 py-2 text-xs text-muted-foreground sm:block">
+              <span className="hidden rounded-full border border-border bg-card/60 px-4 py-2 text-xs text-muted-foreground xl:block">
                 Personal health dashboard
               </span>
+              <AccountMenu />
               <ThemeToggle />
             </div>
           </div>
