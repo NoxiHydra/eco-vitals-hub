@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 
 import { AppShell } from "@/components/eco/AppShell";
 import { ThemeToggle } from "@/components/eco/ThemeToggle";
+import { useAuthDialog } from "@/components/eco/AuthDialog";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth/provider";
 import { useEco } from "@/lib/eco/provider";
@@ -41,6 +42,7 @@ export const Route = createFileRoute("/settings")({
 function SettingsPage() {
   const { theme } = useTheme();
   const { status: authStatus, user, signOut } = useAuth();
+  const { open: openAuth } = useAuthDialog();
   const { syncStatus, syncReady, retrySync } = useEco();
   const [voiceAvailable, setVoiceAvailable] = useState<boolean | null>(null);
 
@@ -123,8 +125,8 @@ function SettingsPage() {
                   </Button>
                 </>
               ) : authStatus === "loading" ? null : (
-                <Button size="sm" asChild>
-                  <Link to="/login">Sign in or create account</Link>
+                <Button size="sm" onClick={() => openAuth("signin")}>
+                  Sign in or create account
                 </Button>
               )}
             </div>
@@ -141,7 +143,8 @@ function SettingsPage() {
                 Appearance
               </h2>
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                Dark mode is selected. You can switch themes at any time.
+                {theme === "dark" ? "Dark mode is selected." : "Light mode is selected."} You can
+                switch themes at any time.
               </p>
             </div>
             <ThemeToggle />
@@ -197,8 +200,8 @@ function SettingsPage() {
             <div className="py-4 sm:grid sm:grid-cols-[12rem_1fr] sm:gap-4">
               <dt className="text-sm font-semibold">Vitals and BMI</dt>
               <dd className="mt-1 text-sm leading-relaxed text-muted-foreground sm:mt-0">
-                Saved in this browser on this device, and synced to your account while
-                you&apos;re signed in.
+                Saved in this browser on this device, and synced to your account while you&apos;re
+                signed in.
               </dd>
             </div>
             <div className="py-4 sm:grid sm:grid-cols-[12rem_1fr] sm:gap-4">

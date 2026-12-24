@@ -1,28 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import {
-  Activity,
-  Brain,
-  CalendarClock,
-  HeartPulse,
-  LayoutDashboard,
-  Menu,
-  ShieldPlus,
-  X,
-} from "lucide-react";
+import { Menu } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { ThemeToggle } from "./ThemeToggle";
 import { DemoModeBar } from "./DemoModeBar";
-import { AccountMenu } from "./AccountMenu";
-
-const NAV = [
-  { to: "/", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/vitals", label: "Vitals", icon: HeartPulse },
-  { to: "/insights", label: "Insights", icon: Brain },
-  { to: "/timeline", label: "Timeline", icon: CalendarClock },
-  { to: "/assistant", label: "AI Assistant", icon: Activity },
-  { to: "/smart-aid", label: "Smart Aid", icon: ShieldPlus },
-] as const;
+import { AccountCard } from "./AccountCard";
+import { MobileNav } from "./MobileNav";
+import { NAV } from "./nav";
 
 export function AppShell({
   title,
@@ -36,6 +20,7 @@ export function AppShell({
   children: ReactNode;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+
   return (
     <div className="app-shell min-h-screen bg-background text-foreground">
       <aside className="app-sidebar fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-border md:flex">
@@ -78,96 +63,66 @@ export function AppShell({
             ))}
           </ul>
         </nav>
-        <div className="mx-4 mb-5 rounded-2xl border border-border bg-card/60 p-4">
-          <div className="flex items-center gap-2 text-sm font-semibold">
-            <ShieldPlus className="size-4 text-primary" aria-hidden /> Your health, your way
-          </div>
-          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            Your measurements and history, all in one place.
-          </p>
+        <div className="mx-3 mb-4">
+          <AccountCard />
         </div>
       </aside>
+
+      <MobileNav open={menuOpen} onOpenChange={setMenuOpen} />
+
       <div className="md:pl-60">
         <header className="app-header sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-xl">
-          <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-4 px-4 py-4 sm:px-7 lg:px-9">
-            <div className="flex items-center gap-3">
+          <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-3 px-4 py-3 sm:px-7 sm:py-4 lg:px-9">
+            <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
-                className="grid size-10 place-items-center rounded-xl border border-border bg-card md:hidden"
-                onClick={() => setMenuOpen(!menuOpen)}
+                className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl border border-border bg-card text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+                onClick={() => setMenuOpen(true)}
+                aria-haspopup="dialog"
                 aria-expanded={menuOpen}
-                aria-controls="mobile-navigation"
-                aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+                aria-label="Open navigation"
               >
-                {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+                <Menu className="size-5" aria-hidden />
               </button>
               <img
                 src="/aurollis-icon-light-transparent.png"
                 alt=""
-                className="size-10 rounded-xl object-cover dark:hidden md:hidden"
-                width={40}
-                height={40}
+                className="size-9 shrink-0 rounded-xl object-cover dark:hidden md:hidden"
+                width={36}
+                height={36}
               />
               <img
                 src="/aurollis-icon-dark-transparent.png"
                 alt=""
-                className="hidden size-10 rounded-xl object-cover dark:block md:dark:hidden"
-                width={40}
-                height={40}
+                className="hidden size-9 shrink-0 rounded-xl object-cover dark:block md:dark:hidden"
+                width={36}
+                height={36}
               />
-              <div>
-                <p className="text-sm font-semibold">
-                  Aurollis <span className="text-primary">/</span> {title}
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold">
+                  <span className="hidden sm:inline">
+                    Aurollis <span className="text-primary">/</span>{" "}
+                  </span>
+                  {title}
                 </p>
-                <p className="hidden text-xs text-muted-foreground sm:block">
+                <p className="hidden text-xs text-muted-foreground md:block">
                   Your personal health workspace
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-3">
-              <span className="hidden rounded-full border border-border bg-card/60 px-4 py-2 text-xs text-muted-foreground xl:block">
-                Personal health dashboard
-              </span>
-              <AccountMenu />
+            <div className="flex shrink-0 items-center gap-2">
               <ThemeToggle />
             </div>
           </div>
-          {menuOpen && (
-            <nav
-              id="mobile-navigation"
-              aria-label="Mobile navigation"
-              className="border-t border-border px-4 py-3 md:hidden"
-            >
-              <ul className="grid grid-cols-2 gap-1 sm:grid-cols-3">
-                {NAV.map(({ to, label, icon: Icon }) => (
-                  <li key={to}>
-                    <Link
-                      to={to}
-                      onClick={() => setMenuOpen(false)}
-                      activeOptions={{ exact: to === "/" }}
-                      className="flex items-center gap-2 rounded-xl px-3 py-3 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
-                      activeProps={{
-                        className:
-                          "nav-link-active flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold text-foreground",
-                      }}
-                    >
-                      <Icon className="size-4" aria-hidden />
-                      {label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
         </header>
         <DemoModeBar />
-        <main className="mx-auto max-w-[1500px] px-4 pb-20 pt-8 sm:px-7 lg:px-9 lg:pt-10">
+        <main className="mx-auto max-w-[1500px] px-4 pb-20 pt-6 sm:px-7 sm:pt-8 lg:px-9 lg:pt-10">
           {header ?? (
-            <div className="eco-fade-up mb-8">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+            <div className="eco-fade-up mb-7 sm:mb-8">
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary sm:text-xs">
                 Your health, in focus
               </p>
-              <h1 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+              <h1 className="text-balance text-[1.65rem] font-semibold leading-tight tracking-tight sm:text-4xl">
                 {title}
               </h1>
               {subtitle && (
@@ -178,7 +133,7 @@ export function AppShell({
             </div>
           )}
           {children}
-          <p className="mt-16 border-t border-border pt-6 text-xs leading-relaxed text-muted-foreground">
+          <p className="mt-14 border-t border-border pt-6 text-xs leading-relaxed text-muted-foreground sm:mt-16">
             Aurollis compares your recent measurements with your own historical baseline. It does
             not diagnose conditions and is not a medical device. Always speak with a healthcare
             professional about health concerns.

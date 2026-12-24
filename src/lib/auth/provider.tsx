@@ -32,6 +32,7 @@ interface AuthContextValue {
   session: Session | null;
   signIn: (email: string, password: string) => Promise<AuthResult>;
   signUp: (input: SignUpInput) => Promise<AuthResult>;
+  resendConfirmation: (email: string) => Promise<AuthResult>;
   signOut: () => Promise<void>;
 }
 
@@ -156,6 +157,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const resendConfirmation = useCallback(async (email: string): Promise<AuthResult> => {
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: email.trim(),
+        options: { emailRedirectTo: PRODUCTION_AUTH_CALLBACK_URL },
+      });
+      if (error) return { ok: false, message: describeAuthError(error) };
+      return { ok: true };
+    } catch {
+      return { ok: false, message: UNREACHABLE_ERROR };
+    }
+  }, []);
+
   const signOut = useCallback(async () => {
     try {
       await supabase.auth.signOut();
@@ -171,9 +186,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       session,
       signIn,
       signUp,
+      resendConfirmation,
       signOut,
     }),
-    [status, session, signIn, signUp, signOut],
+    [status, session, signIn, signUp, resendConfirmation, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

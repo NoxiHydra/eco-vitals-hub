@@ -462,6 +462,15 @@
   animation: ecoPulseRing 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
+@keyframes ecoProgress {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
 @keyframes ecoDrawIn {
   from {
     stroke-dashoffset: var(--draw-length, 1000);
