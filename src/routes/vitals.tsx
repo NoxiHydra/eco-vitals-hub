@@ -339,7 +339,7 @@ function VitalsPage() {
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-xl font-bold">History</h2>
             <Tabs value={metric} onValueChange={(v) => setMetric(v as MetricKey)}>
-              <TabsList>
+              <TabsList className="h-auto w-full flex-wrap justify-start sm:h-9 sm:w-auto">
                 {METRIC_KEYS.map((k) => (
                   <TabsTrigger key={k} value={k}>
                     {METRICS[k].label}
