@@ -850,6 +850,74 @@ body {
   background: linear-gradient(180deg, oklch(0.5 0.16 240 / 35%), oklch(0.45 0.2 250 / 65%));
 }
 
+/* ── Wallpapers ──────────────────────────────────────────────── */
+/* The default (liquid petals) is set on body above; each choice swaps only the image. */
+html[data-wallpaper="petals"] body {
+  background-image: url("/liquid-petals-light.png");
+}
+html.dark[data-wallpaper="petals"] body {
+  background-image: url("/liquid-petals-dark.png");
+}
+html[data-wallpaper="aurora"] body {
+  background-image: url("/wallpapers/aurora-light.jpg");
+}
+html.dark[data-wallpaper="aurora"] body {
+  background-image: url("/wallpapers/aurora-dark.jpg");
+}
+html[data-wallpaper="dunes"] body {
+  background-image: url("/wallpapers/dunes-light.jpg");
+}
+html.dark[data-wallpaper="dunes"] body {
+  background-image: url("/wallpapers/dunes-dark.jpg");
+}
+html[data-wallpaper="tide"] body {
+  background-image: url("/wallpapers/tide-light.jpg");
+}
+html.dark[data-wallpaper="tide"] body {
+  background-image: url("/wallpapers/tide-dark.jpg");
+}
+html[data-wallpaper="ink"] body,
+html.dark[data-wallpaper="ink"] body {
+  background-image: none;
+}
+
+/* ── Solid surface style ─────────────────────────────────────── */
+html[data-surface="solid"] {
+  --glass-bg: var(--card);
+  --glass-bg-strong: var(--card);
+  --glass-highlight: transparent;
+  --glass-border: var(--border);
+  --glass-border-hover: var(--primary);
+  --glass-shadow: 0 1px 2px oklch(0.1 0.02 260 / 8%), 0 12px 30px oklch(0.1 0.02 260 / 12%);
+}
+html.dark[data-surface="solid"] {
+  --glass-shadow: 0 1px 0 oklch(1 0 0 / 6%), 0 14px 32px oklch(0.03 0.02 260 / 42%);
+}
+html[data-surface="solid"] .glass-panel,
+html[data-surface="solid"] .glass-strong,
+html[data-surface="solid"] .surface-card,
+html[data-surface="solid"] .hub-card,
+html[data-surface="solid"] .glass-chip,
+html[data-surface="solid"] .app-sidebar,
+html[data-surface="solid"] .app-header {
+  backdrop-filter: none;
+}
+html[data-surface="solid"] .glass-panel::before {
+  display: none;
+}
+html[data-surface="solid"] .glass-tile {
+  background: var(--secondary);
+}
+html[data-surface="solid"] .app-sidebar {
+  background: var(--card);
+}
+html[data-surface="solid"] .app-header {
+  background: var(--card);
+}
+html[data-surface="solid"] .dashboard-chart {
+  background: var(--card);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .eco-fade-up,
   .eco-rise,

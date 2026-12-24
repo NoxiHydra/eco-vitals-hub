@@ -14,7 +14,6 @@ import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as EmergencyConsoleRouteImport } from './routes/emergency-console'
 import { Route as InsightsRouteImport } from './routes/insights'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SmartAidRouteImport } from './routes/smart-aid'
 import { Route as TimelineRouteImport } from './routes/timeline'
 import { Route as VitalsRouteImport } from './routes/vitals'
@@ -44,11 +43,6 @@ const InsightsRoute = InsightsRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SmartAidRoute = SmartAidRouteImport.update({
@@ -83,7 +77,6 @@ export interface FileRoutesByFullPath {
   '/emergency-console': typeof EmergencyConsoleRoute
   '/insights': typeof InsightsRoute
   '/login': typeof LoginRoute
-  '/settings': typeof SettingsRoute
   '/smart-aid': typeof SmartAidRoute
   '/timeline': typeof TimelineRoute
   '/vitals': typeof VitalsRoute
@@ -96,7 +89,6 @@ export interface FileRoutesByTo {
   '/emergency-console': typeof EmergencyConsoleRoute
   '/insights': typeof InsightsRoute
   '/login': typeof LoginRoute
-  '/settings': typeof SettingsRoute
   '/smart-aid': typeof SmartAidRoute
   '/timeline': typeof TimelineRoute
   '/vitals': typeof VitalsRoute
@@ -110,7 +102,6 @@ export interface FileRoutesById {
   '/emergency-console': typeof EmergencyConsoleRoute
   '/insights': typeof InsightsRoute
   '/login': typeof LoginRoute
-  '/settings': typeof SettingsRoute
   '/smart-aid': typeof SmartAidRoute
   '/timeline': typeof TimelineRoute
   '/vitals': typeof VitalsRoute
@@ -125,7 +116,6 @@ export interface FileRouteTypes {
     | '/emergency-console'
     | '/insights'
     | '/login'
-    | '/settings'
     | '/smart-aid'
     | '/timeline'
     | '/vitals'
@@ -138,7 +128,6 @@ export interface FileRouteTypes {
     | '/emergency-console'
     | '/insights'
     | '/login'
-    | '/settings'
     | '/smart-aid'
     | '/timeline'
     | '/vitals'
@@ -151,7 +140,6 @@ export interface FileRouteTypes {
     | '/emergency-console'
     | '/insights'
     | '/login'
-    | '/settings'
     | '/smart-aid'
     | '/timeline'
     | '/vitals'
@@ -165,7 +153,6 @@ export interface RootRouteChildren {
   EmergencyConsoleRoute: typeof EmergencyConsoleRoute
   InsightsRoute: typeof InsightsRoute
   LoginRoute: typeof LoginRoute
-  SettingsRoute: typeof SettingsRoute
   SmartAidRoute: typeof SmartAidRoute
   TimelineRoute: typeof TimelineRoute
   VitalsRoute: typeof VitalsRoute
@@ -208,13 +195,6 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/smart-aid': {
@@ -261,7 +241,6 @@ const rootRouteChildren: RootRouteChildren = {
   EmergencyConsoleRoute: EmergencyConsoleRoute,
   InsightsRoute: InsightsRoute,
   LoginRoute: LoginRoute,
-  SettingsRoute: SettingsRoute,
   SmartAidRoute: SmartAidRoute,
   TimelineRoute: TimelineRoute,
   VitalsRoute: VitalsRoute,
