@@ -4,6 +4,7 @@ import { CheckCircle2, Loader2, ShieldAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/eco/ThemeToggle";
 import { supabase } from "@/integrations/supabase/client";
 
 const TITLE = "Confirming your account — Aurollis";
@@ -186,64 +187,112 @@ function AuthCallback() {
   }, [phase, navigate]);
 
   return (
-    <main className="app-shell grid min-h-screen place-items-center bg-background px-5 py-12 text-foreground">
-      <section
-        className="glass-strong eco-fade-up w-full max-w-md p-8 text-center"
-        aria-live="polite"
-      >
-        {phase.kind === "error" ? (
-          <>
-            <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-destructive/10 text-destructive">
-              <ShieldAlert className="size-5" aria-hidden />
-            </span>
-            <h1 className="mt-5 text-2xl font-semibold tracking-tight">
-              We couldn&apos;t confirm your account
-            </h1>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{phase.message}</p>
-            <Button className="mt-6 w-full" size="lg" asChild>
-              <Link to="/login">Go to sign in</Link>
-            </Button>
-            <Link
-              to="/"
-              className="mt-4 inline-block text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-            >
-              Continue without an account
-            </Link>
-          </>
-        ) : phase.kind === "success" ? (
-          <>
-            <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary">
-              <CheckCircle2 className="size-5" aria-hidden />
-            </span>
-            <h1 className="mt-5 text-2xl font-semibold tracking-tight">Email confirmed</h1>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              {phase.email ? (
-                <>
-                  You&apos;re signed in as{" "}
-                  <span className="font-semibold text-foreground">{phase.email}</span>. Taking you
-                  to your dashboard with your saved measurements…
-                </>
-              ) : (
-                <>
-                  Your account is confirmed and you&apos;re signed in. Taking you to your dashboard…
-                </>
+    <main className="app-shell relative grid min-h-screen place-items-center bg-background px-4 py-10 text-foreground sm:px-5">
+      <div className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6">
+        <ThemeToggle />
+      </div>
+
+      <div className="eco-fade-up w-full max-w-md">
+        <Link to="/" className="mx-auto mb-7 block w-44" aria-label="Aurollis home">
+          <img
+            src="/aurollis-logo-light-transparent.png"
+            alt="Aurollis — Understand Your Health. Earlier."
+            className="w-full dark:hidden"
+            width={1695}
+            height={325}
+          />
+          <img
+            src="/aurollis-logo-dark-transparent.png"
+            alt="Aurollis — Understand Your Health. Earlier."
+            className="hidden w-full dark:block"
+            width={890}
+            height={185}
+          />
+        </Link>
+
+        <section
+          className="glass-strong p-6 text-center sm:p-8"
+          aria-live="polite"
+          aria-busy={phase.kind === "working"}
+        >
+          {phase.kind === "error" ? (
+            <>
+              <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-destructive/10 text-destructive">
+                <ShieldAlert className="size-6" aria-hidden />
+              </span>
+              <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-destructive">
+                Confirmation failed
+              </p>
+              <h1 className="mt-1.5 text-2xl font-semibold tracking-tight">
+                We couldn&apos;t confirm your account
+              </h1>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{phase.message}</p>
+              <div className="mt-6 flex flex-col gap-2">
+                <Button className="w-full" size="lg" asChild>
+                  <Link to="/login">Go to sign in</Link>
+                </Button>
+                <Button className="w-full" size="lg" variant="ghost" asChild>
+                  <Link to="/">Continue without an account</Link>
+                </Button>
+              </div>
+            </>
+          ) : phase.kind === "success" ? (
+            <>
+              <span className="relative mx-auto grid size-14 place-items-center rounded-2xl bg-primary/12 text-primary">
+                <CheckCircle2 className="size-6" aria-hidden />
+                <span
+                  className="eco-pulse-ring absolute inset-0 rounded-2xl text-primary"
+                  aria-hidden
+                />
+              </span>
+              <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+                All set
+              </p>
+              <h1 className="mt-1.5 text-2xl font-semibold tracking-tight">Email confirmed</h1>
+              {phase.email && (
+                <p className="mx-auto mt-3 flex w-fit max-w-full items-center gap-2 rounded-full border border-border bg-card/50 px-3.5 py-1.5 text-xs font-semibold">
+                  <CheckCircle2 className="size-3.5 shrink-0 text-primary" aria-hidden />
+                  <span className="truncate">{phase.email}</span>
+                </p>
               )}
-            </p>
-            <Button className="mt-6 w-full" size="lg" asChild>
-              <Link to={DASHBOARD_PATH}>Go to your dashboard</Link>
-            </Button>
-          </>
-        ) : (
-          <>
-            <Loader2 className="mx-auto size-8 animate-spin text-primary" aria-hidden />
-            <h1 className="mt-5 text-2xl font-semibold tracking-tight">Confirming your account…</h1>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              This only takes a moment. You&apos;ll be taken to your dashboard with your saved
-              measurements.
-            </p>
-          </>
-        )}
-      </section>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                Your account is verified and you&apos;re signed in. Taking you to your dashboard
+                with your saved measurements.
+              </p>
+              <div
+                className="mx-auto mt-5 h-1 w-40 overflow-hidden rounded-full bg-secondary"
+                aria-hidden
+              >
+                <span className="block h-full w-1/2 animate-[ecoProgress_1.2s_ease-in-out_forwards] rounded-full bg-primary" />
+              </div>
+              <Button className="mt-5 w-full" size="lg" asChild>
+                <Link to={DASHBOARD_PATH}>Go to your dashboard</Link>
+              </Button>
+            </>
+          ) : (
+            <>
+              <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-primary/12 text-primary">
+                <Loader2 className="size-6 animate-spin" aria-hidden />
+              </span>
+              <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+                One moment
+              </p>
+              <h1 className="mt-1.5 text-2xl font-semibold tracking-tight">
+                Confirming your account…
+              </h1>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                We&apos;re verifying your confirmation link. You&apos;ll be taken straight to your
+                dashboard with your saved measurements.
+              </p>
+            </>
+          )}
+        </section>
+
+        <p className="mt-6 text-center text-xs leading-relaxed text-muted-foreground">
+          Confirmation links work once and expire after a short while. If this one has expired, sign
+          in to request a fresh email.
+        </p>
+      </div>
     </main>
   );
 }

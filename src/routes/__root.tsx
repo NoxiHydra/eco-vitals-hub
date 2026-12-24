@@ -15,6 +15,8 @@ import { AuthProvider } from "@/lib/auth/provider";
 import { EcoDataProvider } from "@/lib/eco/provider";
 import { EmergencyProvider } from "@/lib/eco/emergency-provider";
 import { HandsFreeMic } from "@/components/eco/HandsFreeMic";
+import { AuthDialogProvider } from "@/components/eco/AuthDialog";
+import { AccountDialogProvider } from "@/components/eco/AccountDialog";
 import { ThemeProvider, themeInitScript } from "@/lib/eco/theme";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -142,12 +144,16 @@ function RootComponent() {
       <ThemeProvider>
         <AuthProvider>
           <EcoDataProvider>
-            <EmergencyProvider>
-              {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-              <Outlet />
-              <HandsFreeMic />
-              <Toaster />
-            </EmergencyProvider>
+            <AuthDialogProvider>
+              <AccountDialogProvider>
+                <EmergencyProvider>
+                  {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+                  <Outlet />
+                  <HandsFreeMic />
+                  <Toaster />
+                </EmergencyProvider>
+              </AccountDialogProvider>
+            </AuthDialogProvider>
           </EcoDataProvider>
         </AuthProvider>
       </ThemeProvider>
