@@ -10,6 +10,7 @@ import {
 } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
+import { PRODUCTION_AUTH_CALLBACK_URL } from "@/lib/site";
 
 export type AuthStatus = "loading" | "signed-in" | "signed-out" | "unavailable";
 
@@ -75,13 +76,6 @@ function describeAuthError(error: unknown): string {
   }
 }
 
-function resolveRedirectUrl(): string | undefined {
-  const configured = import.meta.env.VITE_SUPABASE_REDIRECT_URL?.trim();
-  if (configured) return configured;
-  if (typeof window === "undefined") return undefined;
-  return `${window.location.origin}/auth/callback`;
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>("loading");
   const [session, setSession] = useState<Session | null>(null);
@@ -143,13 +137,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signUp = useCallback(async (input: SignUpInput): Promise<AuthResult> => {
     try {
-      const redirectTo = resolveRedirectUrl();
       const displayName = input.displayName?.trim().slice(0, 80);
       const { data, error } = await supabase.auth.signUp({
         email: input.email.trim(),
         password: input.password,
         options: {
-          ...(redirectTo ? { emailRedirectTo: redirectTo } : {}),
+          // Confirmation emails always return to the production callback route, even
+          // when sign-up is initiated from localhost or a preview host.
+          emailRedirectTo: PRODUCTION_AUTH_CALLBACK_URL,
           ...(displayName ? { data: { display_name: displayName } } : {}),
         },
       });

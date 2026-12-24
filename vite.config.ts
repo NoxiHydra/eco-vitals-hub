@@ -8,9 +8,9 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { loadEnv, type Plugin } from "vite";
 
 /**
- * Exposes the browser-safe Supabase settings to client code. Only the project URL,
- * the publishable key, and the auth redirect URL are inlined — never the service
- * role key or any other server secret.
+ * Exposes the browser-safe Supabase settings to client code. Only the project URL
+ * and publishable key are inlined — never the service role key or any other server
+ * secret. Auth redirect URLs live in src/lib/site.ts and are not env-overridable.
  */
 function publicSupabaseEnvPlugin(): Plugin {
   return {
@@ -26,13 +26,10 @@ function publicSupabaseEnvPlugin(): Plugin {
         env["SUPABASE_ANON_KEY"] ||
         env["NEXT_PUBLIC_SUPABASE_ANON_KEY"] ||
         "";
-      const redirectUrl =
-        env["VITE_SUPABASE_REDIRECT_URL"] || env["NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL"] || "";
       return {
         define: {
           "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(url),
           "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(publishableKey),
-          "import.meta.env.VITE_SUPABASE_REDIRECT_URL": JSON.stringify(redirectUrl),
         },
       };
     },
