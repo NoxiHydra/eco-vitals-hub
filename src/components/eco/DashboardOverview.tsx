@@ -142,7 +142,7 @@ export function DashboardOverview() {
         </div>
       </div>
       <div className="dashboard-bottom-grid">
-        <section className="dashboard-activity-card flex min-h-64 flex-col justify-between p-5">
+        <section className="bloom-card dashboard-activity-card flex min-h-64 flex-col justify-between p-5">
           <div className="flex items-center gap-3">
             <span className="dashboard-icon">
               <Activity size={18} aria-hidden />
@@ -164,7 +164,7 @@ export function DashboardOverview() {
             Log activity <ArrowRight size={15} aria-hidden />
           </Link>
         </section>
-        <section className="glass-panel dashboard-sleep-card flex min-h-64 flex-col p-5">
+        <section className="glass-panel bloom-card dashboard-sleep-card flex min-h-64 flex-col p-5">
           <div className="flex items-center gap-3">
             <span className="dashboard-icon">
               <Moon size={18} aria-hidden />
@@ -181,7 +181,7 @@ export function DashboardOverview() {
             </p>
           </div>
         </section>
-        <section className="glass-panel dashboard-insight-card flex min-h-64 flex-col justify-between p-5">
+        <section className="glass-panel bloom-card dashboard-insight-card flex min-h-64 flex-col justify-between p-5">
           <div>
             <div className="flex items-center gap-3">
               <span className="dashboard-icon">

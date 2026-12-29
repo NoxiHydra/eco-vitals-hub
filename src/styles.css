@@ -145,11 +145,28 @@
   --aura-a: oklch(0.74 0.18 286);
   --aura-b: oklch(0.78 0.12 245);
   --aura-c: oklch(0.8 0.14 322);
-  --aura-op-1: 42%;
-  --aura-op-2: 28%;
-  --aura-op-3: 22%;
-  --aura-op-4: 22%;
-  --beam-opacity: 0.3;
+  --aura-opacity: 0.55;
+
+  /* Card blooms (light): soft core bleeding into a pastel halo */
+  --bloom-activity-core: oklch(0.7 0.14 164);
+  --bloom-activity-mid: oklch(0.84 0.09 160);
+  --bloom-activity-edge: oklch(0.95 0.035 156);
+  --bloom-activity-extra: oklch(0.9 0.08 120);
+  --bloom-activity-core-at: 24% 18%;
+  --bloom-activity-extra-at: 88% 94%;
+
+  --bloom-sleep-core: oklch(0.74 0.11 272);
+  --bloom-sleep-mid: oklch(0.88 0.06 268);
+  --bloom-sleep-edge: oklch(0.96 0.025 265);
+  --bloom-sleep-extra: oklch(0.92 0.05 205);
+  --bloom-sleep-core-at: 30% 24%;
+  --bloom-sleep-extra-at: 88% 92%;
+
+  --bloom-insight-a: oklch(0.8 0.09 292);
+  --bloom-insight-b: oklch(0.9 0.085 126);
+  --bloom-insight-mid-a: oklch(0.93 0.045 288);
+  --bloom-insight-mid-b: oklch(0.97 0.012 275);
+  --bloom-insight-mid-c: oklch(0.94 0.05 126);
 }
 
 /* ── Dark palette (default Aurollis look) ──────────────────────── */
@@ -213,78 +230,91 @@
   --glass-shadow: 0 34px 80px -40px oklch(0.02 0 0 / 0.95), 0 2px 10px oklch(0.02 0 0 / 0.45);
 
   /* Aura light field */
-  --wall-base: oklch(0.085 0.012 285);
+  --wall-base: oklch(0.065 0.01 280);
   --aura-a: oklch(0.62 0.24 286);
   --aura-b: oklch(0.64 0.18 258);
   --aura-c: oklch(0.62 0.24 322);
-  --aura-op-1: 78%;
-  --aura-op-2: 46%;
-  --aura-op-3: 34%;
-  --aura-op-4: 34%;
-  --beam-opacity: 0.6;
+  --aura-opacity: 0.58;
+
+  /* Card blooms (dark): vivid glow core inside a pastel halo */
+  --bloom-activity-core: oklch(0.65 0.27 8);
+  --bloom-activity-mid: oklch(0.52 0.2 355);
+  --bloom-activity-edge: oklch(0.83 0.09 350);
+  --bloom-activity-extra: oklch(0.72 0.16 322);
+  --bloom-activity-core-at: 48% 46%;
+  --bloom-activity-extra-at: 94% 98%;
+
+  --bloom-sleep-core: oklch(0.44 0.25 268);
+  --bloom-sleep-mid: oklch(0.58 0.2 274);
+  --bloom-sleep-edge: oklch(0.8 0.09 268);
+  --bloom-sleep-extra: oklch(0.8 0.13 48);
+  --bloom-sleep-core-at: 42% 34%;
+  --bloom-sleep-extra-at: 94% 96%;
+
+  --bloom-insight-a: oklch(0.8 0.17 66);
+  --bloom-insight-b: oklch(0.46 0.23 270);
+  --bloom-insight-mid-a: oklch(0.7 0.16 42);
+  --bloom-insight-mid-b: oklch(0.5 0.15 306);
+  --bloom-insight-mid-c: oklch(0.42 0.2 268);
 }
 
 /* ── Wallpaper presets: swap the aura hues + canvas tint ───────── */
 /* Violet (default — brand indigo / periwinkle / magenta) */
 .dark[data-wallpaper="violet"] {
-  --aura-a: oklch(0.62 0.24 286);
-  --aura-b: oklch(0.64 0.18 252);
-  --aura-c: oklch(0.62 0.24 322);
+  --aura-a: oklch(0.6 0.25 282);
+  --aura-b: oklch(0.62 0.2 250);
+  --aura-c: oklch(0.58 0.25 326);
 }
 [data-wallpaper="ember"] {
-  --aura-a: oklch(0.8 0.16 62);
-  --aura-b: oklch(0.68 0.21 22);
-  --aura-c: oklch(0.6 0.16 330);
+  --aura-a: oklch(0.86 0.13 62);
+  --aura-b: oklch(0.76 0.17 22);
+  --aura-c: oklch(0.74 0.14 330);
   --wall-base: oklch(0.965 0.016 60);
 }
 .dark[data-wallpaper="ember"] {
-  --aura-a: oklch(0.8 0.16 60);
-  --aura-b: oklch(0.64 0.22 12);
-  --aura-c: oklch(0.5 0.15 335);
-  --wall-base: oklch(0.105 0.012 40);
-  --aura-op-1: 72%;
-  --beam-opacity: 0.85;
+  --aura-a: oklch(0.8 0.17 64);
+  --aura-b: oklch(0.64 0.23 22);
+  --aura-c: oklch(0.52 0.16 335);
+  --wall-base: oklch(0.075 0.012 40);
+  --aura-opacity: 0.68;
 }
 [data-wallpaper="prism"] {
-  --aura-a: oklch(0.76 0.16 355);
-  --aura-b: oklch(0.72 0.14 252);
-  --aura-c: oklch(0.85 0.12 72);
+  --aura-a: oklch(0.82 0.13 5);
+  --aura-b: oklch(0.78 0.12 262);
+  --aura-c: oklch(0.88 0.11 70);
   --wall-base: oklch(0.97 0.012 300);
 }
 .dark[data-wallpaper="prism"] {
-  --aura-a: oklch(0.66 0.23 355);
-  --aura-b: oklch(0.6 0.2 255);
-  --aura-c: oklch(0.8 0.14 70);
-  --wall-base: oklch(0.08 0.01 280);
-  --aura-op-1: 58%;
-  --aura-op-2: 58%;
-  --aura-op-3: 52%;
-  --beam-opacity: 0.35;
+  --aura-a: oklch(0.62 0.27 6);
+  --aura-b: oklch(0.48 0.25 268);
+  --aura-c: oklch(0.8 0.17 68);
+  --wall-base: oklch(0.06 0.01 280);
+  --aura-opacity: 0.68;
 }
 [data-wallpaper="tidal"] {
-  --aura-a: oklch(0.76 0.12 200);
-  --aura-b: oklch(0.7 0.14 245);
-  --aura-c: oklch(0.68 0.16 285);
-  --wall-base: oklch(0.965 0.014 220);
+  --aura-a: oklch(0.76 0.1 165);
+  --aura-b: oklch(0.76 0.12 245);
+  --aura-c: oklch(0.74 0.13 285);
+  --wall-base: oklch(0.965 0.014 200);
 }
 .dark[data-wallpaper="tidal"] {
-  --aura-a: oklch(0.74 0.13 200);
+  --aura-a: oklch(0.68 0.14 164);
   --aura-b: oklch(0.58 0.19 248);
   --aura-c: oklch(0.58 0.2 288);
-  --wall-base: oklch(0.08 0.016 240);
+  --wall-base: oklch(0.065 0.012 220);
 }
 [data-wallpaper="blush"] {
-  --aura-a: oklch(0.8 0.14 355);
-  --aura-b: oklch(0.86 0.1 55);
-  --aura-c: oklch(0.76 0.14 300);
+  --aura-a: oklch(0.84 0.1 355);
+  --aura-b: oklch(0.9 0.08 55);
+  --aura-c: oklch(0.82 0.1 300);
   --wall-base: oklch(0.97 0.014 350);
 }
 .dark[data-wallpaper="blush"] {
-  --aura-a: oklch(0.7 0.2 350);
-  --aura-b: oklch(0.8 0.12 52);
-  --aura-c: oklch(0.62 0.18 300);
-  --wall-base: oklch(0.1 0.014 340);
-  --aura-op-1: 66%;
+  --aura-a: oklch(0.68 0.22 355);
+  --aura-b: oklch(0.82 0.13 50);
+  --aura-c: oklch(0.6 0.18 300);
+  --wall-base: oklch(0.07 0.012 340);
+  --aura-opacity: 0.64;
 }
 
 @layer base {
@@ -310,56 +340,48 @@
     overflow-x: hidden;
   }
 
-  /* Aura light field: soft color pools rising from the canvas edges. */
+  /* Aura bloom: four glowing pools that fade through soft stops so the
+     color dissolves into the canvas instead of ending in a hard ring. */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
+    opacity: var(--aura-opacity);
     background:
       radial-gradient(
-        62% 44% at 50% -8%,
-        color-mix(in oklab, var(--aura-a) var(--aura-op-1), transparent) 0%,
-        transparent 70%
+        58% 54% at 14% 2%,
+        var(--aura-a) 0%,
+        color-mix(in oklab, var(--aura-a) 52%, transparent) 30%,
+        color-mix(in oklab, var(--aura-a) 20%, transparent) 50%,
+        color-mix(in oklab, var(--aura-a) 5%, transparent) 66%,
+        transparent 78%
       ),
       radial-gradient(
-        48% 42% at 96% 16%,
-        color-mix(in oklab, var(--aura-b) var(--aura-op-2), transparent) 0%,
-        transparent 72%
+        52% 50% at 92% 20%,
+        var(--aura-b) 0%,
+        color-mix(in oklab, var(--aura-b) 50%, transparent) 30%,
+        color-mix(in oklab, var(--aura-b) 18%, transparent) 50%,
+        color-mix(in oklab, var(--aura-b) 5%, transparent) 66%,
+        transparent 78%
       ),
       radial-gradient(
-        54% 46% at 2% 66%,
-        color-mix(in oklab, var(--aura-c) var(--aura-op-3), transparent) 0%,
-        transparent 72%
+        58% 54% at 88% 98%,
+        var(--aura-c) 0%,
+        color-mix(in oklab, var(--aura-c) 50%, transparent) 30%,
+        color-mix(in oklab, var(--aura-c) 18%, transparent) 50%,
+        color-mix(in oklab, var(--aura-c) 5%, transparent) 66%,
+        transparent 78%
       ),
       radial-gradient(
-        70% 50% at 50% 114%,
-        color-mix(in oklab, var(--aura-b) var(--aura-op-4), transparent) 0%,
-        transparent 72%
+        50% 46% at 2% 78%,
+        var(--aura-b) 0%,
+        color-mix(in oklab, var(--aura-b) 44%, transparent) 32%,
+        color-mix(in oklab, var(--aura-b) 14%, transparent) 54%,
+        transparent 76%
       ),
       var(--wall-base, var(--background));
-  }
-
-  /* The signature light shaft: a blurred spotlight pouring from above. */
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    opacity: var(--beam-opacity);
-    filter: blur(48px);
-    background: conic-gradient(
-      from 180deg at 50% -14%,
-      transparent 36%,
-      color-mix(in oklab, var(--aura-a) 70%, transparent) 45%,
-      color-mix(in oklab, var(--aura-c) 58%, transparent) 50%,
-      color-mix(in oklab, var(--aura-a) 70%, transparent) 55%,
-      transparent 64%
-    );
-    -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 72%);
-    mask-image: linear-gradient(to bottom, black 0%, transparent 72%);
   }
 
   h1,
@@ -547,11 +569,12 @@
   .glass-strong,
   .surface-card,
   .glass-tile,
-  .glass-chip,
-  .hub-card,
-  .app-sidebar,
-  .app-header,
-  .mobile-dock {
+    .glass-chip,
+    .hub-card,
+    .bloom-card,
+    .app-sidebar,
+    .app-header,
+    .mobile-dock {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -910,28 +933,77 @@
   --tile-tint: oklch(0.7 0.18 292);
 }
 
-.dashboard-activity-card {
-  border: 1px solid color-mix(in oklab, oklch(0.7 0.18 252) 34%, var(--glass-border));
+/* Bloom cards: a glowing core bleeding through soft stops into a pastel
+   halo, so the tint dissolves at the card edges instead of ending in a
+   hard diagonal. Each card only swaps its bloom tokens. */
+.bloom-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--bloom-core) 32%, oklch(1 0 0 / 22%));
   border-radius: 28px;
+  color: var(--foreground);
   background:
-    linear-gradient(
-      155deg,
-      color-mix(in oklab, oklch(0.64 0.2 352) 46%, transparent) 0%,
-      color-mix(in oklab, oklch(0.62 0.19 258) 30%, transparent) 48%,
-      transparent 100%
+    radial-gradient(
+      88% 80% at var(--bloom-core-at, 50% 44%),
+      var(--bloom-core) 0%,
+      color-mix(in oklab, var(--bloom-core) 58%, transparent) 38%,
+      color-mix(in oklab, var(--bloom-core) 22%, transparent) 58%,
+      color-mix(in oklab, var(--bloom-core) 6%, transparent) 72%,
+      transparent 82%
     ),
-    var(--glass-bg);
+    radial-gradient(
+      66% 62% at var(--bloom-extra-at, 92% 94%),
+      color-mix(in oklab, var(--bloom-extra) 84%, transparent) 0%,
+      color-mix(in oklab, var(--bloom-extra) 36%, transparent) 40%,
+      transparent 74%
+    ),
+    linear-gradient(158deg, var(--bloom-edge) 0%, var(--bloom-mid) 100%);
   box-shadow:
-    var(--glass-shadow),
-    inset 0 1px 0 var(--glass-edge);
-  -webkit-backdrop-filter: blur(28px) saturate(175%);
-  backdrop-filter: blur(28px) saturate(175%);
+    inset 0 1px 0 oklch(1 0 0 / 26%),
+    0 30px 60px -32px color-mix(in oklab, var(--bloom-core) 60%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
 }
 
-.dashboard-activity-card .dashboard-icon {
-  color: oklch(0.97 0.02 320);
+.dark .bloom-card {
+  color: oklch(0.99 0.008 320);
+  --muted-foreground: oklch(0.97 0.01 320 / 78%);
+}
+
+.dark .bloom-card .dashboard-icon {
+  color: oklch(0.99 0.008 320);
+  background: oklch(1 0 0 / 16%);
+  box-shadow: inset 0 0 0 1px oklch(1 0 0 / 24%);
+}
+
+.dark .bloom-card .dashboard-pill {
+  border-color: oklch(1 0 0 / 26%);
+  color: oklch(0.99 0.008 320);
   background: oklch(1 0 0 / 14%);
-  box-shadow: inset 0 0 0 1px oklch(1 0 0 / 18%);
+}
+
+.dark .bloom-card .dashboard-pill:hover {
+  background: oklch(1 0 0 / 24%);
+}
+
+.dark .bloom-card .dashboard-sleep-ring {
+  border-color: oklch(1 0 0 / 26%);
+  background:
+    radial-gradient(120% 120% at 30% 16%, oklch(1 0 0 / 26%) 0%, transparent 64%),
+    oklch(1 0 0 / 9%);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 32%),
+    0 22px 46px -24px oklch(0.24 0.12 270 / 70%);
+}
+
+.dashboard-activity-card {
+  --bloom-core: var(--bloom-activity-core);
+  --bloom-mid: var(--bloom-activity-mid);
+  --bloom-edge: var(--bloom-activity-edge);
+  --bloom-extra: var(--bloom-activity-extra);
+  --bloom-core-at: var(--bloom-activity-core-at);
+  --bloom-extra-at: var(--bloom-activity-extra-at);
 }
 
 .dashboard-activity-link {
@@ -953,23 +1025,39 @@
 }
 
 .dashboard-sleep-card {
-  background:
-    linear-gradient(
-      155deg,
-      color-mix(in oklab, oklch(0.62 0.22 288) 32%, transparent) 0%,
-      transparent 62%
-    ),
-    var(--glass-bg);
+  --bloom-core: var(--bloom-sleep-core);
+  --bloom-mid: var(--bloom-sleep-mid);
+  --bloom-edge: var(--bloom-sleep-edge);
+  --bloom-extra: var(--bloom-sleep-extra);
+  --bloom-core-at: var(--bloom-sleep-core-at);
+  --bloom-extra-at: var(--bloom-sleep-extra-at);
 }
 
+/* Wide card: two bloom poles (amber → indigo, lavender → lime) meeting in
+   a soft middle, echoing the wide "calm moment" bar. */
 .dashboard-insight-card {
+  border-color: color-mix(in oklab, var(--bloom-insight-a) 30%, oklch(1 0 0 / 22%));
   background:
-    linear-gradient(
-      155deg,
-      color-mix(in oklab, oklch(0.8 0.13 72) 22%, transparent) 0%,
-      transparent 58%
+    radial-gradient(
+      58% 118% at 4% 42%,
+      var(--bloom-insight-a) 0%,
+      color-mix(in oklab, var(--bloom-insight-a) 52%, transparent) 38%,
+      color-mix(in oklab, var(--bloom-insight-a) 18%, transparent) 58%,
+      transparent 76%
     ),
-    var(--glass-bg);
+    radial-gradient(
+      58% 118% at 97% 60%,
+      var(--bloom-insight-b) 0%,
+      color-mix(in oklab, var(--bloom-insight-b) 52%, transparent) 38%,
+      color-mix(in oklab, var(--bloom-insight-b) 18%, transparent) 58%,
+      transparent 76%
+    ),
+    linear-gradient(
+      118deg,
+      var(--bloom-insight-mid-a) 0%,
+      var(--bloom-insight-mid-b) 52%,
+      var(--bloom-insight-mid-c) 100%
+    );
 }
 
 @media (min-width: 760px) {
@@ -1010,6 +1098,7 @@ html[data-surface="solid"] .app-header,
 html[data-surface="solid"] .mobile-dock,
 html[data-surface="solid"] .dashboard-chart,
 html[data-surface="solid"] .dashboard-pill,
+html[data-surface="solid"] .bloom-card,
 html[data-surface="solid"] .dashboard-activity-card,
 html[data-surface="solid"] .dashboard-activity-link,
 html[data-surface="solid"] .dashboard-ring,

@@ -45,7 +45,7 @@ export const WALLPAPER_OPTIONS: ReadonlyArray<WallpaperOption> = [
     label: "Violet",
     hint: "Indigo bloom on a black canvas",
     hues: {
-      dark: ["oklch(0.62 0.24 286)", "oklch(0.64 0.18 252)", "oklch(0.62 0.24 322)"],
+      dark: ["oklch(0.6 0.25 282)", "oklch(0.62 0.2 250)", "oklch(0.58 0.25 326)"],
       light: ["oklch(0.74 0.18 286)", "oklch(0.78 0.12 245)", "oklch(0.8 0.14 322)"],
     },
   },
@@ -54,8 +54,8 @@ export const WALLPAPER_OPTIONS: ReadonlyArray<WallpaperOption> = [
     label: "Prism",
     hint: "Rose, cobalt and amber glass",
     hues: {
-      dark: ["oklch(0.66 0.23 355)", "oklch(0.6 0.2 255)", "oklch(0.8 0.14 70)"],
-      light: ["oklch(0.76 0.16 355)", "oklch(0.72 0.14 252)", "oklch(0.85 0.12 72)"],
+      dark: ["oklch(0.62 0.27 6)", "oklch(0.48 0.25 268)", "oklch(0.8 0.17 68)"],
+      light: ["oklch(0.82 0.13 5)", "oklch(0.78 0.12 262)", "oklch(0.88 0.11 70)"],
     },
   },
   {
@@ -63,17 +63,17 @@ export const WALLPAPER_OPTIONS: ReadonlyArray<WallpaperOption> = [
     label: "Ember",
     hint: "Amber spotlight with rose edges",
     hues: {
-      dark: ["oklch(0.8 0.16 60)", "oklch(0.64 0.22 12)", "oklch(0.5 0.15 335)"],
-      light: ["oklch(0.85 0.13 62)", "oklch(0.76 0.17 20)", "oklch(0.72 0.14 330)"],
+      dark: ["oklch(0.8 0.17 64)", "oklch(0.64 0.23 22)", "oklch(0.52 0.16 335)"],
+      light: ["oklch(0.86 0.13 62)", "oklch(0.76 0.17 22)", "oklch(0.74 0.14 330)"],
     },
   },
   {
     id: "tidal",
     label: "Tidal",
-    hint: "Cool aqua over deep sea blue",
+    hint: "Jade, mint and sea blue",
     hues: {
-      dark: ["oklch(0.74 0.13 200)", "oklch(0.58 0.19 248)", "oklch(0.58 0.2 288)"],
-      light: ["oklch(0.8 0.11 200)", "oklch(0.72 0.14 245)", "oklch(0.72 0.14 285)"],
+      dark: ["oklch(0.68 0.14 164)", "oklch(0.58 0.19 248)", "oklch(0.58 0.2 288)"],
+      light: ["oklch(0.76 0.1 165)", "oklch(0.76 0.12 245)", "oklch(0.74 0.13 285)"],
     },
   },
   {
@@ -81,8 +81,8 @@ export const WALLPAPER_OPTIONS: ReadonlyArray<WallpaperOption> = [
     label: "Blush",
     hint: "Soft pink, peach and lilac",
     hues: {
-      dark: ["oklch(0.7 0.2 350)", "oklch(0.8 0.12 52)", "oklch(0.62 0.18 300)"],
-      light: ["oklch(0.8 0.14 355)", "oklch(0.86 0.1 55)", "oklch(0.76 0.14 300)"],
+      dark: ["oklch(0.68 0.22 355)", "oklch(0.82 0.13 50)", "oklch(0.6 0.18 300)"],
+      light: ["oklch(0.84 0.1 355)", "oklch(0.9 0.08 55)", "oklch(0.82 0.1 300)"],
     },
   },
 ];
