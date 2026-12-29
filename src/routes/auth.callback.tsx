@@ -4,6 +4,7 @@ import { CheckCircle2, Loader2, ShieldAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/eco/Logo";
 import { ThemeToggle } from "@/components/eco/ThemeToggle";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -193,21 +194,8 @@ function AuthCallback() {
       </div>
 
       <div className="eco-fade-up w-full max-w-md">
-        <Link to="/" className="mx-auto mb-7 block w-44" aria-label="Aurollis home">
-          <img
-            src="/aurollis-logo-light-transparent.png"
-            alt="Aurollis — Understand Your Health. Earlier."
-            className="w-full dark:hidden"
-            width={1695}
-            height={325}
-          />
-          <img
-            src="/aurollis-logo-dark-transparent.png"
-            alt="Aurollis — Understand Your Health. Earlier."
-            className="hidden w-full dark:block"
-            width={890}
-            height={185}
-          />
+        <Link to="/" className="mx-auto mb-7 flex w-fit justify-center" aria-label="Aurollis home">
+          <Logo size="md" />
         </Link>
 
         <section

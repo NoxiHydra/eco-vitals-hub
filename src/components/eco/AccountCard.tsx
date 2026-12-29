@@ -8,7 +8,7 @@ import { useEco } from "@/lib/eco/provider";
 import { AvatarBadge } from "./AvatarBadge";
 import { useAccountDialog } from "./AccountDialog";
 
-const CARD_CLASS = "rounded-2xl border border-border bg-card/60 p-3";
+const CARD_CLASS = "glass-tile p-3";
 
 /**
  * The account box shown at the bottom of the sidebar and inside the mobile
