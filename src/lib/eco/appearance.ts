@@ -1,6 +1,6 @@
 export type Theme = "light" | "dark";
 export type Surface = "glass" | "solid";
-export type Wallpaper = "petals" | "aurora" | "dunes" | "tide" | "ink";
+export type Wallpaper = "violet" | "prism" | "ember" | "tidal" | "blush";
 
 export interface AppearancePrefs {
   theme: Theme;
@@ -11,49 +11,80 @@ export interface AppearancePrefs {
 export const DEFAULT_APPEARANCE: AppearancePrefs = {
   theme: "dark",
   surface: "glass",
-  wallpaper: "petals",
+  wallpaper: "violet",
 };
 
 export const THEMES: readonly Theme[] = ["light", "dark"];
 export const SURFACES: readonly Surface[] = ["glass", "solid"];
-export const WALLPAPERS: readonly Wallpaper[] = ["petals", "aurora", "dunes", "tide", "ink"];
+export const WALLPAPERS: readonly Wallpaper[] = ["violet", "prism", "ember", "tidal", "blush"];
+
+/** Earlier bitmap wallpapers map onto the closest aura preset. */
+const LEGACY_WALLPAPERS: Record<string, Wallpaper> = {
+  petals: "violet",
+  aurora: "tidal",
+  dunes: "ember",
+  tide: "tidal",
+  ink: "violet",
+};
 
 export const SURFACE_OPTIONS: ReadonlyArray<{ id: Surface; label: string; hint: string }> = [
-  { id: "glass", label: "Glass", hint: "Frosted, see-through panels over your wallpaper" },
+  { id: "glass", label: "Glass", hint: "Frosted, see-through panels over your aura" },
   { id: "solid", label: "Solid", hint: "Opaque panels with crisp edges — calmer to read" },
 ];
 
-export const WALLPAPER_OPTIONS: ReadonlyArray<{
+export interface WallpaperOption {
   id: Wallpaper;
   label: string;
   hint: string;
-  image: { light: string; dark: string } | null;
-}> = [
+  hues: { dark: [string, string, string]; light: [string, string, string] };
+}
+
+export const WALLPAPER_OPTIONS: ReadonlyArray<WallpaperOption> = [
   {
-    id: "petals",
-    label: "Liquid petals",
-    hint: "Glassy iridescent petals",
-    image: { light: "/liquid-petals-light.png", dark: "/liquid-petals-dark.png" },
+    id: "violet",
+    label: "Violet",
+    hint: "Indigo bloom on a black canvas",
+    hues: {
+      dark: ["oklch(0.62 0.24 286)", "oklch(0.64 0.18 252)", "oklch(0.62 0.24 322)"],
+      light: ["oklch(0.74 0.18 286)", "oklch(0.78 0.12 245)", "oklch(0.8 0.14 322)"],
+    },
   },
   {
-    id: "aurora",
-    label: "Aurora",
-    hint: "Drifting northern lights",
-    image: { light: "/wallpapers/aurora-light.jpg", dark: "/wallpapers/aurora-dark.jpg" },
+    id: "prism",
+    label: "Prism",
+    hint: "Rose, cobalt and amber glass",
+    hues: {
+      dark: ["oklch(0.66 0.23 355)", "oklch(0.6 0.2 255)", "oklch(0.8 0.14 70)"],
+      light: ["oklch(0.76 0.16 355)", "oklch(0.72 0.14 252)", "oklch(0.85 0.12 72)"],
+    },
   },
   {
-    id: "dunes",
-    label: "Dunes",
-    hint: "Soft golden sand",
-    image: { light: "/wallpapers/dunes-light.jpg", dark: "/wallpapers/dunes-dark.jpg" },
+    id: "ember",
+    label: "Ember",
+    hint: "Amber spotlight with rose edges",
+    hues: {
+      dark: ["oklch(0.8 0.16 60)", "oklch(0.64 0.22 12)", "oklch(0.5 0.15 335)"],
+      light: ["oklch(0.85 0.13 62)", "oklch(0.76 0.17 20)", "oklch(0.72 0.14 330)"],
+    },
   },
   {
-    id: "tide",
-    label: "Tide",
-    hint: "Deep ocean water",
-    image: { light: "/wallpapers/tide-light.jpg", dark: "/wallpapers/tide-dark.jpg" },
+    id: "tidal",
+    label: "Tidal",
+    hint: "Cool aqua over deep sea blue",
+    hues: {
+      dark: ["oklch(0.74 0.13 200)", "oklch(0.58 0.19 248)", "oklch(0.58 0.2 288)"],
+      light: ["oklch(0.8 0.11 200)", "oklch(0.72 0.14 245)", "oklch(0.72 0.14 285)"],
+    },
   },
-  { id: "ink", label: "Ink", hint: "Plain solid backdrop", image: null },
+  {
+    id: "blush",
+    label: "Blush",
+    hint: "Soft pink, peach and lilac",
+    hues: {
+      dark: ["oklch(0.7 0.2 350)", "oklch(0.8 0.12 52)", "oklch(0.62 0.18 300)"],
+      light: ["oklch(0.8 0.14 355)", "oklch(0.86 0.1 55)", "oklch(0.76 0.14 300)"],
+    },
+  },
 ];
 
 export const APPEARANCE_STORAGE_KEYS = {
@@ -61,9 +92,6 @@ export const APPEARANCE_STORAGE_KEYS = {
   surface: "ecovitals:surface",
   wallpaper: "ecovitals:wallpaper",
 } as const;
-
-const LIGHT_ICON = "/aurollis-icon-light-transparent.png";
-const DARK_ICON = "/aurollis-icon-dark-transparent.png";
 
 export function asTheme(value: string | null | undefined): Theme | null {
   return value === "light" || value === "dark" ? value : null;
@@ -74,9 +102,9 @@ export function asSurface(value: string | null | undefined): Surface | null {
 }
 
 export function asWallpaper(value: string | null | undefined): Wallpaper | null {
-  return typeof value === "string" && (WALLPAPERS as readonly string[]).includes(value)
-    ? (value as Wallpaper)
-    : null;
+  if (typeof value !== "string") return null;
+  const candidate = LEGACY_WALLPAPERS[value] ?? value;
+  return (WALLPAPERS as readonly string[]).includes(candidate) ? (candidate as Wallpaper) : null;
 }
 
 export function readStoredAppearance(): AppearancePrefs {
@@ -116,13 +144,6 @@ export function applyAppearance(prefs: AppearancePrefs) {
   root.style.colorScheme = prefs.theme;
   root.dataset["surface"] = prefs.surface;
   root.dataset["wallpaper"] = prefs.wallpaper;
-
-  const icon = prefs.theme === "light" ? LIGHT_ICON : DARK_ICON;
-  document
-    .querySelectorAll<HTMLLinkElement>('link[rel="icon"], link[rel="apple-touch-icon"]')
-    .forEach((link) => {
-      if (link.getAttribute("href") !== icon) link.href = icon;
-    });
 }
 
 /**
@@ -131,4 +152,6 @@ export function applyAppearance(prefs: AppearancePrefs) {
  */
 export const themeInitScript = `(function(){var keys=${JSON.stringify(
   APPEARANCE_STORAGE_KEYS,
-)};var read=function(name,fallback,allowed){try{var v=localStorage.getItem(keys[name]);return allowed.indexOf(v)>-1?v:fallback}catch(e){return fallback}};var t=read("theme","dark",["light","dark"]);var s=read("surface","glass",["glass","solid"]);var w=read("wallpaper","petals",["petals","aurora","dunes","tide","ink"]);var r=document.documentElement;r.classList.toggle("dark",t==="dark");r.style.colorScheme=t;r.dataset.surface=s;r.dataset.wallpaper=w;document.addEventListener("DOMContentLoaded",function(){var href=r.classList.contains("dark")?"${DARK_ICON}":"${LIGHT_ICON}";document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach(function(link){link.href=href})})})();`;
+)};var allowedWallpapers=${JSON.stringify(
+  WALLPAPERS,
+)};var legacyWallpapers=${JSON.stringify(LEGACY_WALLPAPERS)};var read=function(name,fallback,allowed){try{var raw=localStorage.getItem(keys[name]);var v=legacyWallpapers[raw]||raw;return allowed.indexOf(v)>-1?v:fallback}catch(e){return fallback}};var t=read("theme","dark",["light","dark"]);var s=read("surface","glass",["glass","solid"]);var w=read("wallpaper","violet",allowedWallpapers);var r=document.documentElement;r.classList.toggle("dark",t==="dark");r.style.colorScheme=t;r.dataset.surface=s;r.dataset.wallpaper=w;})();`;
