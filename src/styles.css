@@ -235,13 +235,19 @@
 }
 
 /* ── Wallpaper presets: swap the aura hues + canvas tint ───────── */
+/* The light tint rules are scoped to :root:not(.dark). [data-wallpaper] and
+   .dark have the same specificity and the presets come later in the file, so
+   an unscoped preset would repaint the dark canvas with a light tint and leave
+   white ink on a pale background. Dark presets only swap aura hues and always
+   keep the pure black canvas. */
 /* Violet (default — brand indigo / periwinkle / magenta) */
 .dark[data-wallpaper="violet"] {
   --aura-a: oklch(0.6 0.25 282);
   --aura-b: oklch(0.62 0.2 250);
   --aura-c: oklch(0.58 0.25 326);
+  --wall-base: #000000;
 }
-[data-wallpaper="ember"] {
+:root:not(.dark)[data-wallpaper="ember"] {
   --aura-a: oklch(0.86 0.13 62);
   --aura-b: oklch(0.76 0.17 22);
   --aura-c: oklch(0.74 0.14 330);
@@ -251,8 +257,9 @@
   --aura-a: oklch(0.8 0.17 64);
   --aura-b: oklch(0.64 0.23 22);
   --aura-c: oklch(0.52 0.16 335);
+  --wall-base: #000000;
 }
-[data-wallpaper="prism"] {
+:root:not(.dark)[data-wallpaper="prism"] {
   --aura-a: oklch(0.82 0.13 5);
   --aura-b: oklch(0.78 0.12 262);
   --aura-c: oklch(0.88 0.11 70);
@@ -262,8 +269,9 @@
   --aura-a: oklch(0.62 0.27 6);
   --aura-b: oklch(0.48 0.25 268);
   --aura-c: oklch(0.8 0.17 68);
+  --wall-base: #000000;
 }
-[data-wallpaper="tidal"] {
+:root:not(.dark)[data-wallpaper="tidal"] {
   --aura-a: oklch(0.76 0.1 165);
   --aura-b: oklch(0.76 0.12 245);
   --aura-c: oklch(0.74 0.13 285);
@@ -273,8 +281,9 @@
   --aura-a: oklch(0.68 0.14 164);
   --aura-b: oklch(0.58 0.19 248);
   --aura-c: oklch(0.58 0.2 288);
+  --wall-base: #000000;
 }
-[data-wallpaper="blush"] {
+:root:not(.dark)[data-wallpaper="blush"] {
   --aura-a: oklch(0.84 0.1 355);
   --aura-b: oklch(0.9 0.08 55);
   --aura-c: oklch(0.82 0.1 300);
@@ -284,6 +293,7 @@
   --aura-a: oklch(0.68 0.22 355);
   --aura-b: oklch(0.82 0.13 50);
   --aura-c: oklch(0.6 0.18 300);
+  --wall-base: #000000;
 }
 
 @layer base {
