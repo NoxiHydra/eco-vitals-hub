@@ -41,7 +41,7 @@ export function MobileNav({
               <Logo size="sm" />
             </Link>
             <DialogPrimitive.Close
-              className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-border bg-card/60 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-secondary text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label="Close navigation"
             >
               <X className="size-4" aria-hidden />

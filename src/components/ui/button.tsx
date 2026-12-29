@@ -10,11 +10,11 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "brand-gradient-bg text-primary-foreground font-bold shadow-soft hover:-translate-y-0.5 hover:shadow-lift transition-all",
+          "brand-gradient-bg text-primary-foreground font-semibold shadow-soft hover:-translate-y-0.5 hover:shadow-lift transition-all",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:
-          "border-2 border-accent bg-transparent font-bold text-primary transition-all hover:-translate-y-0.5 hover:border-primary hover:bg-accent",
-        secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
+          "bg-[var(--glass-chip-bg)] font-medium text-foreground shadow-[inset_0_1px_1px_var(--glass-edge-soft)] backdrop-blur-md transition-colors hover:bg-accent",
+        secondary: "bg-secondary text-secondary-foreground font-medium hover:bg-accent",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },

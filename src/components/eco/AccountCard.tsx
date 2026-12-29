@@ -112,7 +112,7 @@ export function AccountCard({ onNavigate }: { onNavigate?: () => void }) {
       </button>
 
       <p
-        className="mt-2.5 flex items-center gap-2 border-t border-border/70 pt-2.5 text-[11px] text-muted-foreground"
+        className="mt-2.5 flex items-center gap-2 pt-0.5 text-[11px] text-muted-foreground"
         role="status"
         aria-live="polite"
       >

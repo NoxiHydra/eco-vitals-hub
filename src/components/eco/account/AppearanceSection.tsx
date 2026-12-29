@@ -10,7 +10,7 @@ const MODE_OPTIONS: ReadonlyArray<{ id: Theme; label: string; hint: string }> = 
 ];
 
 const AURA_BASE: Record<Theme, string> = {
-  dark: "#07060d",
+  dark: "#000000",
   light: "#f4f2fb",
 };
 
@@ -21,6 +21,8 @@ function auraPool(hue: string, size: string, position: string) {
 
 /** Swatch background for one wallpaper preset: the same four pools as the page aura. */
 function auraBackground(hues: [string, string, string], theme: Theme) {
+  // Dark mode stays pure black so the glowing mesh cards float; presets only tint light mode.
+  if (theme === "dark") return AURA_BASE.dark;
   const [a, b, c] = hues;
   return [
     auraPool(a, "58% 54%", "14% 2%"),
@@ -163,7 +165,7 @@ export function AppearanceSection() {
           Aura background
         </h3>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          Each preset is a gradient light field tuned for the current mode.
+          Each preset tints the light canvas. Dark mode stays pure black so the glow cards float.
         </p>
         <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
           {WALLPAPER_OPTIONS.map((option) => {

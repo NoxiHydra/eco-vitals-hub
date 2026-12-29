@@ -1,9 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 
 import { ActionPlanPanel } from "@/components/eco/ActionPlanPanel";
 import { AppShell } from "@/components/eco/AppShell";
 import { DashboardOverview } from "@/components/eco/DashboardOverview";
+import { DottedNumber } from "@/components/eco/DottedNumber";
 import { MetricDeviationCard } from "@/components/eco/MetricDeviationCard";
 import { PatternMap } from "@/components/eco/PatternMap";
 import { PatternStability } from "@/components/eco/PatternStability";
@@ -40,14 +42,32 @@ const LOOP = [
 ];
 
 function Index() {
-  const { pattern, baseline, timeline, hydrated } = useEco();
+  const { pattern, baseline, timeline, hydrated, records } = useEco();
   const [whyOpen, setWhyOpen] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
+  const trackedDays = records.filter((record) =>
+    [record.sleepHours, record.steps, record.waterMl, record.restingHr].some(
+      (value) => typeof value === "number",
+    ),
+  ).length;
 
   return (
     <AppShell
       title="Your health at a glance"
       subtitle="Your latest measurements and how they compare with your personal baseline."
+      meta={
+        <div className="text-right">
+          <p className="text-xs text-muted-foreground">Tracked</p>
+          <p className="mt-1.5 flex items-baseline justify-end gap-1.5">
+            <DottedNumber
+              value={String(trackedDays)}
+              size={22}
+              label={`${trackedDays} days tracked`}
+            />
+            <span className="text-xs text-muted-foreground">days</span>
+          </p>
+        </div>
+      }
     >
       {!hydrated ? (
         <div
@@ -82,15 +102,17 @@ function Index() {
           <section aria-label="Recent versus baseline">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h2 className="text-xl font-bold">Recent vs your baseline</h2>
-                <p className="text-sm text-muted-foreground">
+                <h2 className="font-display text-2xl font-medium tracking-tight">
+                  Recent vs your baseline
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
                   Last {baseline.recentWindowDays} logged days against the{" "}
                   {baseline.baselineWindowDays} days before them.
                 </p>
               </div>
-              <Button variant="ghost" asChild>
-                <Link to="/vitals">Log or view vitals</Link>
-              </Button>
+              <Link to="/vitals" className="text-link">
+                Log or view vitals <ArrowRight size={15} aria-hidden />
+              </Link>
             </div>
             {pattern.changes.length === 0 ? (
               <p className="glass-panel p-6 text-muted-foreground">
@@ -107,7 +129,9 @@ function Index() {
 
           {(actionsOpen || pattern.status === "important") && (
             <section aria-label="Next steps">
-              <h2 className="mb-4 text-xl font-bold">What you can do next</h2>
+              <h2 className="mb-4 font-display text-2xl font-medium tracking-tight">
+                What you can do next
+              </h2>
               <ActionPlanPanel pattern={pattern} />
             </section>
           )}
@@ -115,10 +139,10 @@ function Index() {
           {timeline.length > 0 && (
             <section aria-label="Recent days">
               <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-                <h2 className="text-xl font-bold">Last few days</h2>
-                <Button variant="ghost" asChild>
-                  <Link to="/timeline">Full timeline</Link>
-                </Button>
+                <h2 className="font-display text-2xl font-medium tracking-tight">Last few days</h2>
+                <Link to="/timeline" className="text-link">
+                  Full timeline <ArrowRight size={15} aria-hidden />
+                </Link>
               </div>
               <ol className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 {timeline.slice(-5).map((point) => (
@@ -141,16 +165,16 @@ function Index() {
             </section>
           )}
 
-          <section aria-label="How Aurollis works" className="glass-panel p-6">
-            <h2 className="text-xl font-bold">The Aurollis loop</h2>
-            <ol className="mt-4 grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          <section aria-label="How Aurollis works" className="glass-panel p-6 sm:p-7">
+            <h2 className="font-display text-2xl font-medium tracking-tight">The Aurollis loop</h2>
+            <ol className="mt-5 grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
               {LOOP.map((item, i) => (
                 <li key={item.step}>
-                  <span className="brand-gradient-bg grid size-8 place-items-center rounded-lg font-display text-sm font-bold text-primary-foreground">
+                  <span className="grid size-8 place-items-center rounded-full bg-foreground/10 font-display text-sm font-semibold text-foreground">
                     {i + 1}
                   </span>
-                  <p className="mt-2 font-display font-bold">{item.step}</p>
-                  <p className="text-sm text-muted-foreground">{item.detail}</p>
+                  <p className="mt-2.5 font-medium">{item.step}</p>
+                  <p className="mt-0.5 text-sm text-muted-foreground">{item.detail}</p>
                 </li>
               ))}
             </ol>

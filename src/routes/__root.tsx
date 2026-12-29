@@ -99,7 +99,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Aurollis learns your personal health baseline, detects meaningful changes early, explains them and suggests safe next steps.",
       },
       { name: "author", content: "Aurollis" },
-      { name: "theme-color", content: "#08070d" },
+      { name: "theme-color", content: "#000000" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

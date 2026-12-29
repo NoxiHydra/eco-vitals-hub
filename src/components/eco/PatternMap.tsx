@@ -13,15 +13,15 @@ export function PatternMap({ pattern }: { pattern: PatternResult }) {
 
   const tone = (level: string) =>
     level === "significant"
-      ? "border-status-important/45 text-status-important"
+      ? "text-status-important"
       : level === "mild"
-        ? "border-status-change/45 text-status-change"
-        : "border-border text-muted-foreground";
+        ? "text-status-change"
+        : "text-muted-foreground";
 
   return (
     <section className="glass-panel p-6 sm:p-7" aria-label="Pattern map">
       <div className="relative">
-        <h2 className="font-display text-xl font-bold">Pattern map</h2>
+        <h2 className="font-display text-2xl font-medium tracking-tight">Pattern map</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           How each measurement fed into the pattern Aurollis detected. Select one to see its
           contribution.
@@ -38,16 +38,16 @@ export function PatternMap({ pattern }: { pattern: PatternResult }) {
                     type="button"
                     onClick={() => setSelected(c.key)}
                     aria-pressed={isActive}
-                    className={`glass-tile border px-3 py-3 text-left transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${tone(c.level)} ${isActive ? "ring-2 ring-primary/40" : ""}`}
+                    className={`glass-tile px-3.5 py-3.5 text-left transition-all hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${tone(c.level)} ${isActive ? "bg-accent" : ""}`}
                   >
-                    <p className="truncate font-display text-sm font-bold text-foreground">
+                    <p className="truncate font-display text-sm font-medium text-foreground">
                       {METRICS[c.key].label}
                     </p>
-                    <p className="mt-1 text-xs font-bold tabular-nums">
+                    <p className="mt-1 text-xs font-semibold tabular-nums">
                       {c.baselineDetail.deviationPct >= 0 ? "+" : ""}
                       {c.baselineDetail.deviationPct.toFixed(0)}%
                     </p>
-                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
+                    <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-foreground/10">
                       <div
                         className="h-full rounded-full bg-primary transition-all duration-700"
                         style={{ width: `${Math.max(3, c.contribution * 100)}%` }}
