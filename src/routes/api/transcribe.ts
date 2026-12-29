@@ -51,21 +51,47 @@ export const Route = createFileRoute("/api/transcribe")({
           if (error instanceof TranscriptionError) {
             switch (error.code) {
               case "not-configured":
-                return json({ error: "Voice transcription is not configured yet." }, 503);
+                return json(
+                  { error: "Voice transcription is not configured yet.", code: "not-configured" },
+                  503,
+                );
               case "invalid-audio":
                 return json({ transcript: "" });
-              case "rate-limited":
-                return json({ error: "Too many voice requests — please retry in a moment." }, 429);
+              case "rate-limited": {
+                const retryAfterMs = error.retryAfterMs ?? 15_000;
+                return Response.json(
+                  {
+                    error: "Voice is busy right now — trying again in a moment.",
+                    code: "rate-limited",
+                    retryAfterMs,
+                  },
+                  {
+                    status: 429,
+                    headers: { "Retry-After": String(Math.max(1, Math.ceil(retryAfterMs / 1000))) },
+                  },
+                );
+              }
+              case "provider-auth":
+                return json(
+                  { error: "Voice transcription is unavailable right now.", code: "failed" },
+                  502,
+                );
               default:
                 return json(
-                  { error: "Voice transcription couldn't connect. Please check your connection." },
+                  {
+                    error: "Voice transcription couldn't connect. Please check your connection.",
+                    code: "failed",
+                  },
                   502,
                 );
             }
           }
           console.error("[stt] unexpected transcription failure:", error);
           return json(
-            { error: "Voice transcription couldn't connect. Please check your connection." },
+            {
+              error: "Voice transcription couldn't connect. Please check your connection.",
+              code: "failed",
+            },
             502,
           );
         }
