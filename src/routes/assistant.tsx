@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
-import { Activity, Loader2, Mic, Send, Sparkles, Square, Volume2, VolumeX } from "lucide-react";
+import { Loader2, Mic, Send, Square, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/eco/AppShell";
+import { DottedNumber } from "@/components/eco/DottedNumber";
 import { RichText } from "@/components/eco/RichText";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -210,30 +211,17 @@ function AssistantPage() {
     <AppShell
       title="AI assistant"
       subtitle="Grounded in your own Aurollis data. It interprets your baseline and deviations — it does not invent numbers and does not diagnose."
-      header={
-        <div className="eco-fade-up relative mb-8 text-center sm:text-left">
-          <div
-            className="pointer-events-none absolute -top-6 left-1/2 h-40 w-[36rem] max-w-full -translate-x-1/2 rounded-full bg-primary/10 blur-3xl sm:left-24 sm:translate-x-0"
-            aria-hidden
-          />
-          <div className="relative flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:gap-6">
-            <span className="brand-gradient-bg grid size-14 shrink-0 place-items-center rounded-2xl text-primary-foreground shadow-soft">
-              <Sparkles className="size-7" aria-hidden />
-              <span className="sr-only">AI</span>
-            </span>
-            <div>
-              <p className="flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.28em] text-primary sm:justify-start">
-                <Activity className="size-3.5" aria-hidden />
-                AI Assistant
-              </p>
-              <h1 className="mt-2 text-3xl font-bold leading-[1.1] tracking-tight sm:text-[2.6rem]">
-                Your health data, <span className="brand-gradient-text">explained.</span>
-              </h1>
-              <p className="mx-auto mt-3 max-w-2xl leading-[1.75] text-muted-foreground sm:mx-0">
-                Ask about your personal patterns, changes, and baseline.
-              </p>
-            </div>
-          </div>
+      meta={
+        <div className="text-right">
+          <p className="text-xs text-muted-foreground">In context</p>
+          <p className="mt-1.5 flex items-baseline justify-end gap-1.5">
+            <DottedNumber
+              value={String(records.length)}
+              size={22}
+              label={`${records.length} logged days in context`}
+            />
+            <span className="text-xs text-muted-foreground">days</span>
+          </p>
         </div>
       }
     >
@@ -247,17 +235,17 @@ function AssistantPage() {
             {messages.map((m, i) => (
               <li
                 key={i}
-                className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                className={`max-w-[85%] px-4 py-3 text-sm leading-relaxed ${
                   m.role === "user"
-                    ? "ml-auto bg-primary text-primary-foreground"
-                    : "bg-secondary text-secondary-foreground"
+                    ? "ml-auto rounded-[22px] rounded-br-lg bg-primary text-primary-foreground"
+                    : "glass-tile rounded-[22px] rounded-bl-lg text-foreground"
                 }`}
               >
                 <RichText text={m.content} />
               </li>
             ))}
             {mutation.isPending ? (
-              <li className="max-w-[85%] rounded-2xl bg-secondary px-4 py-3 text-sm text-muted-foreground">
+              <li className="glass-tile max-w-[85%] rounded-[22px] rounded-bl-lg px-4 py-3 text-sm text-muted-foreground">
                 Thinking…
               </li>
             ) : null}
@@ -338,14 +326,14 @@ function AssistantPage() {
 
         <aside className="space-y-4">
           <div className="glass-panel p-5">
-            <h2 className="font-display text-base font-bold">Try asking</h2>
+            <h2 className="font-display text-base font-medium tracking-tight">Try asking</h2>
             <ul className="mt-3 space-y-2">
               {SUGGESTIONS.map((s) => (
                 <li key={s}>
                   <button
                     type="button"
                     onClick={() => send(s)}
-                    className="w-full rounded-lg border border-border px-3 py-2 text-left text-sm transition-colors hover:bg-accent"
+                    className="glass-tile w-full cursor-pointer rounded-2xl px-3.5 py-2.5 text-left text-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {s}
                   </button>
@@ -354,8 +342,10 @@ function AssistantPage() {
             </ul>
           </div>
           <div className="glass-panel p-5 text-sm text-muted-foreground">
-            <h2 className="font-display text-base font-bold text-foreground">What it can see</h2>
-            <p className="mt-2">
+            <h2 className="font-display text-base font-medium tracking-tight text-foreground">
+              What it can see
+            </h2>
+            <p className="mt-2 leading-relaxed">
               {records.length} logged day{records.length === 1 ? "" : "s"}, your personal baseline
               windows, per-metric deviations and the current pattern ({pattern.strengthLabel}{" "}
               signal).

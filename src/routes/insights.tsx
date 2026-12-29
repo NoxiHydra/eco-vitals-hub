@@ -4,16 +4,18 @@ import { useState } from "react";
 
 import { ActionPlanPanel } from "@/components/eco/ActionPlanPanel";
 import { AppShell } from "@/components/eco/AppShell";
+import { DottedNumber } from "@/components/eco/DottedNumber";
 import { MetricDeviationCard } from "@/components/eco/MetricDeviationCard";
+import { MetricTabs } from "@/components/eco/MetricTabs";
 import { MetricTrendChart } from "@/components/eco/MetricTrendChart";
+import { TickMeter, type TickTone } from "@/components/eco/TickMeter";
 import { TrustPanel } from "@/components/eco/TrustPanel";
 import { WhyPanel } from "@/components/eco/WhyPanel";
 import { statusStyles } from "@/components/eco/status";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { buildInsights, type InsightObservation } from "@/lib/eco/patterns";
 import { useEco } from "@/lib/eco/provider";
-import { METRICS, METRIC_KEYS, type MetricKey } from "@/lib/eco/types";
+import type { MetricKey } from "@/lib/eco/types";
 
 const TITLE = "Insights — Aurollis pattern analysis";
 const DESCRIPTION =
@@ -39,10 +41,16 @@ const OBSERVATION_ICON: Record<InsightObservation["level"], typeof Minus> = {
 };
 
 const OBSERVATION_STYLE: Record<InsightObservation["level"], string> = {
-  significant: "border-status-important/30 bg-status-important-soft/40",
-  mild: "border-status-change/30 bg-status-change-soft/40",
-  normal: "border-border bg-card/50",
-  stable: "border-border bg-card/50",
+  significant: "mesh-status-important",
+  mild: "mesh-status-change",
+  normal: "",
+  stable: "",
+};
+
+const SIGNAL_TONE: Record<string, TickTone> = {
+  important: "important",
+  change: "change",
+  normal: "normal",
 };
 
 function InsightsPage() {
@@ -58,49 +66,74 @@ function InsightsPage() {
       subtitle="What your personal baseline is, what moved away from it, how long that has lasted and how strong the combined signal is."
     >
       <div className="space-y-10">
-        <section className="glass-panel p-6">
+        <section className="mesh-card mesh-frost p-6 sm:p-7" aria-label="Pattern summary">
           <div className="grid gap-6 md:grid-cols-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
                 Detected pattern
               </p>
-              <p className={`mt-2 font-display text-lg font-bold ${s.text}`}>{s.label}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{pattern.summary}</p>
+              <p className={`mt-2 font-display text-lg font-medium tracking-tight ${s.text}`}>
+                {s.label}
+              </p>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                {pattern.summary}
+              </p>
             </div>
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
                 Pattern duration
               </p>
-              <p className="mt-2 font-display text-2xl font-bold">
-                {pattern.durationDays} day{pattern.durationDays === 1 ? "" : "s"}
+              <p className="mt-2 flex items-end gap-1.5">
+                <DottedNumber
+                  value={String(pattern.durationDays)}
+                  size={28}
+                  label={`Pattern duration ${pattern.durationDays} day${pattern.durationDays === 1 ? "" : "s"}`}
+                />
+                <span className="mb-0.5 text-xs text-muted-foreground">
+                  day{pattern.durationDays === 1 ? "" : "s"}
+                </span>
               </p>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="mt-2 text-sm text-muted-foreground">
                 {pattern.persistent ? "Persistent change" : "Not persistent"}
               </p>
             </div>
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
                 Signal strength
               </p>
-              <p className="mt-2 font-display text-2xl font-bold">{pattern.strength}/100</p>
-              <div className="mt-2 h-2 rounded-full bg-muted">
-                <div
-                  className="h-2 rounded-full bg-primary transition-all"
-                  style={{ width: `${Math.max(3, pattern.strength)}%` }}
+              <p className="mt-2 flex items-end gap-1.5">
+                <DottedNumber
+                  value={String(pattern.strength)}
+                  size={28}
+                  label={`Signal strength ${pattern.strength} out of 100`}
                 />
-              </div>
-              <p className="mt-1 text-sm text-muted-foreground">
+                <span className="mb-0.5 text-xs text-muted-foreground">/ 100</span>
+              </p>
+              <TickMeter
+                className="mt-2.5"
+                value={pattern.strength / 100}
+                ticks={32}
+                tone={SIGNAL_TONE[pattern.status] ?? "default"}
+                label={`Signal strength ${pattern.strength} out of 100`}
+              />
+              <p className="mt-2 text-sm text-muted-foreground">
                 {pattern.strengthLabel} signal — this is not medical certainty.
               </p>
             </div>
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
                 Data used
               </p>
-              <p className="mt-2 font-display text-2xl font-bold">{records.length}</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                logged days · baseline {baseline.baselineDates.length} · recent{" "}
-                {baseline.recentDates.length}
+              <p className="mt-2 flex items-end gap-1.5">
+                <DottedNumber
+                  value={String(records.length)}
+                  size={28}
+                  label={`${records.length} logged days`}
+                />
+                <span className="mb-0.5 text-xs text-muted-foreground">logged days</span>
+              </p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                baseline {baseline.baselineDates.length} · recent {baseline.recentDates.length}
               </p>
             </div>
           </div>
@@ -110,28 +143,30 @@ function InsightsPage() {
         </section>
 
         <section aria-label="Observations">
-          <h2 className="mb-4 text-xl font-bold">What Aurollis noticed</h2>
+          <h2 className="mb-4 font-display text-xl font-medium tracking-tight">
+            What Aurollis noticed
+          </h2>
           {observations.length === 0 ? (
             <p className="glass-panel p-6 text-muted-foreground">
               Not enough history yet. Log data on the Vitals page or start Demo Mode.
             </p>
           ) : (
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="grid gap-4 sm:grid-cols-2">
               {observations.map((obs) => {
                 const Icon = OBSERVATION_ICON[obs.level];
                 return (
                   <li
                     key={obs.key}
-                    className={`rounded-xl border p-4 transition-shadow hover:shadow-soft ${OBSERVATION_STYLE[obs.level]}`}
+                    className={`mesh-card mesh-frost p-5 ${OBSERVATION_STYLE[obs.level]}`}
                   >
                     <div className="flex items-center gap-2">
                       <Icon
                         className={`size-4 ${obs.level === "significant" ? "text-status-important" : obs.level === "mild" ? "text-status-change" : "text-muted-foreground"}`}
                         aria-hidden
                       />
-                      <h3 className="font-display text-sm font-bold">{obs.label}</h3>
+                      <h3 className="font-display text-sm font-medium">{obs.label}</h3>
                     </div>
-                    <p className="mt-2 text-sm text-muted-foreground">{obs.text}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{obs.text}</p>
                   </li>
                 );
               })}
@@ -140,7 +175,9 @@ function InsightsPage() {
         </section>
 
         <section aria-label="Baseline and deviations">
-          <h2 className="mb-4 text-xl font-bold">Baseline vs recent deviations</h2>
+          <h2 className="mb-4 font-display text-xl font-medium tracking-tight">
+            Baseline vs recent deviations
+          </h2>
           {pattern.changes.length === 0 ? (
             <p className="glass-panel p-6 text-muted-foreground">
               Not enough history yet. Log data on the Vitals page or start Demo Mode.
@@ -155,23 +192,19 @@ function InsightsPage() {
         </section>
 
         <section aria-label="Trend" className="glass-panel p-6">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-xl font-bold">Trend against your range</h2>
-            <Tabs value={metric} onValueChange={(v) => setMetric(v as MetricKey)}>
-              <TabsList className="h-auto w-full flex-wrap justify-start sm:h-9 sm:w-auto">
-                {METRIC_KEYS.map((k) => (
-                  <TabsTrigger key={k} value={k}>
-                    {METRICS[k].label}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-display text-xl font-medium tracking-tight">
+              Trend against your range
+            </h2>
+            <MetricTabs value={metric} onValueChange={setMetric} />
           </div>
           <MetricTrendChart records={records} baseline={baseline} metric={metric} />
         </section>
 
         <section aria-label="Suggested next step">
-          <h2 className="mb-4 text-xl font-bold">Suggested next steps</h2>
+          <h2 className="mb-4 font-display text-xl font-medium tracking-tight">
+            Suggested next steps
+          </h2>
           <ActionPlanPanel pattern={pattern} />
         </section>
 

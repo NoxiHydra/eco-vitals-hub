@@ -24,11 +24,13 @@ export function ActionPlanPanel({ pattern }: { pattern: PatternResult }) {
         {SECTIONS.map(({ key, title, icon: Icon, hint }) => (
           <article
             key={key}
-            className={`glass-panel p-5 ${key === "seekHelp" ? "border-status-important/35" : ""}`}
+            className={`p-5 ${
+              key === "seekHelp" ? "mesh-card mesh-frost mesh-status-important" : "glass-panel"
+            }`}
           >
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <span
-                className={`grid size-8 place-items-center rounded-lg ${
+                className={`grid size-9 place-items-center rounded-full ${
                   key === "seekHelp"
                     ? "bg-status-important-soft text-status-important"
                     : "bg-accent text-accent-foreground"
@@ -37,11 +39,11 @@ export function ActionPlanPanel({ pattern }: { pattern: PatternResult }) {
                 <Icon className="size-4" aria-hidden />
               </span>
               <div>
-                <h3 className="font-display text-base font-bold">{title}</h3>
+                <h3 className="font-display text-base font-medium tracking-tight">{title}</h3>
                 <p className="text-xs text-muted-foreground">{hint}</p>
               </div>
             </div>
-            <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+            <ul className="mt-3.5 space-y-2 text-sm leading-relaxed text-muted-foreground">
               {plan[key].map((item) => (
                 <li key={item} className="flex gap-2">
                   <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden />
@@ -52,7 +54,7 @@ export function ActionPlanPanel({ pattern }: { pattern: PatternResult }) {
           </article>
         ))}
       </div>
-      <p className="rounded-xl border border-border bg-secondary/60 p-4 text-sm text-muted-foreground">
+      <p className="glass-tile p-4 text-sm leading-relaxed text-muted-foreground">
         {plan.disclaimer} Aurollis never prescribes medication or treatment. Consider speaking with
         a healthcare professional if this persists or concerns you.
       </p>

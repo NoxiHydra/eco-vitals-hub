@@ -1,5 +1,6 @@
 import { HelpCircle } from "lucide-react";
 
+import { TickMeter } from "./TickMeter";
 import {
   Dialog,
   DialogContent,
@@ -44,7 +45,7 @@ export function WhyPanel({
               return (
                 <li
                   key={c.key}
-                  className="flex flex-wrap items-baseline justify-between gap-2 rounded-lg border border-border bg-card px-4 py-3"
+                  className="glass-tile flex flex-wrap items-baseline justify-between gap-2 px-4 py-3"
                 >
                   <span className="font-semibold">
                     {meta.label}{" "}
@@ -73,12 +74,12 @@ export function WhyPanel({
                     <span>{c.label}</span>
                     <span>{Math.round(c.contribution * 100)}% of the signal</span>
                   </div>
-                  <div className="mt-1.5 h-2 rounded-full bg-muted">
-                    <div
-                      className="h-2 rounded-full bg-primary"
-                      style={{ width: `${Math.max(3, c.contribution * 100)}%` }}
-                    />
-                  </div>
+                  <TickMeter
+                    className="mt-2"
+                    value={c.contribution}
+                    ticks={30}
+                    label={`${c.label} contributes ${Math.round(c.contribution * 100)}% of the signal`}
+                  />
                 </li>
               ))}
             {withData.every((c) => c.contribution <= 0.01) ? (
@@ -89,7 +90,7 @@ export function WhyPanel({
           </ul>
         </section>
 
-        <section className="mt-6 rounded-xl border border-border bg-secondary/60 p-4">
+        <section className="glass-tile mt-6 p-4">
           <h3 className="flex items-center gap-2 text-sm font-bold">
             <HelpCircle className="size-4" aria-hidden /> What we don&apos;t know
           </h3>

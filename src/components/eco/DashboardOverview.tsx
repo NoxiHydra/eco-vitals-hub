@@ -121,9 +121,17 @@ export function DashboardOverview() {
 
           <div className="dashboard-wave-readout">
             <div className="text-right">
-              <p className="font-display text-[1.65rem] font-medium leading-none tracking-tight tabular-nums">
-                {shown ? readingText(metric, shown.value) : "—"}
-                <span className="ml-1.5 text-xs font-normal tracking-normal text-muted-foreground">
+              <p className="flex items-end justify-end gap-1.5">
+                <DottedNumber
+                  value={shown ? readingText(metric, shown.value) : "—"}
+                  size={24}
+                  label={
+                    shown
+                      ? `${METRICS[metric].label} ${readingText(metric, shown.value)} ${METRICS[metric].unit}`
+                      : `No ${METRICS[metric].label.toLowerCase()} reading`
+                  }
+                />
+                <span className="mb-0.5 text-xs font-normal text-muted-foreground">
                   {METRICS[metric].unit}
                 </span>
               </p>
@@ -163,7 +171,10 @@ export function DashboardOverview() {
       </section>
 
       <div className="dashboard-mesh-grid">
-        <section className="mesh-card mesh-rose dashboard-card" aria-label="Heart rate">
+        <section
+          className="mesh-card mesh-rose dashboard-card rounded-[32px]"
+          aria-label="Heart rate"
+        >
           <span className="mesh-icon">
             <HeartPulse size={16} aria-hidden />
           </span>
@@ -185,7 +196,10 @@ export function DashboardOverview() {
           </p>
         </section>
 
-        <section className="mesh-card mesh-twilight dashboard-card" aria-label="Sleep and recovery">
+        <section
+          className="mesh-card mesh-twilight dashboard-card rounded-[32px]"
+          aria-label="Sleep and recovery"
+        >
           <span className="mesh-icon">
             <Moon size={16} aria-hidden />
           </span>
@@ -211,7 +225,7 @@ export function DashboardOverview() {
 
         <div className="dashboard-frost-stack">
           <section
-            className="mesh-card mesh-frost dashboard-frost-tile"
+            className="mesh-card mesh-frost dashboard-frost-tile rounded-[32px]"
             aria-label="Room temperature"
           >
             <div className="flex items-center justify-between gap-3">
@@ -236,7 +250,10 @@ export function DashboardOverview() {
             </div>
           </section>
 
-          <section className="mesh-card mesh-frost dashboard-frost-tile" aria-label="Hydration">
+          <section
+            className="mesh-card mesh-frost dashboard-frost-tile rounded-[32px]"
+            aria-label="Hydration"
+          >
             <div className="flex items-center justify-between gap-3">
               <h2 className="frost-label">
                 <Droplets size={15} aria-hidden /> Hydration
@@ -256,7 +273,10 @@ export function DashboardOverview() {
       </div>
 
       <div className="dashboard-duo">
-        <section className="mesh-card mesh-ember dashboard-activity" aria-label="Activity">
+        <section
+          className="mesh-card mesh-ember dashboard-activity rounded-[32px]"
+          aria-label="Activity"
+        >
           <div className="flex items-center gap-2.5">
             <span className="mesh-icon">
               <Footprints size={16} aria-hidden />
@@ -296,7 +316,10 @@ export function DashboardOverview() {
           </div>
         </section>
 
-        <section className="mesh-card mesh-frost dashboard-pattern" aria-label="Your pattern">
+        <section
+          className="mesh-card mesh-frost dashboard-pattern rounded-[32px]"
+          aria-label="Your pattern"
+        >
           <div className="flex items-center gap-2.5">
             <span className="frost-icon">
               <Activity size={15} aria-hidden />
@@ -316,7 +339,7 @@ export function DashboardOverview() {
       </div>
 
       <section
-        className="mesh-card mesh-frost dashboard-context"
+        className="mesh-card mesh-frost dashboard-context rounded-[32px]"
         aria-label="Your health, in context"
       >
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">

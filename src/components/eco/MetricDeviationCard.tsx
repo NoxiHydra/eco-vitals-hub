@@ -1,5 +1,6 @@
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react";
 
+import { DottedNumber } from "./DottedNumber";
 import { levelChip } from "./status";
 import type { MetricChange } from "@/lib/eco/patterns";
 import { METRICS } from "@/lib/eco/types";
@@ -33,8 +34,12 @@ export function MetricDeviationCard({ change }: { change: MetricChange }) {
       </div>
 
       <div className="mt-4 flex items-end gap-2">
-        <span className="font-display text-3xl font-bold tabular-nums">{fmt(m.recent)}</span>
-        <span className="pb-1 text-sm text-muted-foreground">{meta.unit}</span>
+        <DottedNumber
+          value={fmt(m.recent)}
+          size={28}
+          label={`Recent ${meta.label} ${fmt(m.recent)} ${meta.unit}`}
+        />
+        <span className="pb-0.5 text-sm text-muted-foreground">{meta.unit}</span>
         <span
           className={`ml-auto flex items-center gap-1 pb-1 text-sm font-bold tabular-nums ${
             isNormal

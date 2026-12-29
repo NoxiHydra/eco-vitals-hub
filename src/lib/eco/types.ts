@@ -105,10 +105,15 @@ export const METRICS: Record<
 
 export const METRIC_KEYS = Object.keys(METRICS) as MetricKey[];
 
+/** The bare reading for dot-matrix numerals, without the unit suffix. */
+export function formatMetricValue(key: MetricKey, value: number | undefined): string {
+  if (value === undefined || Number.isNaN(value)) return "—";
+  const meta = METRICS[key];
+  return meta.decimals === 0 ? Math.round(value).toLocaleString() : value.toFixed(meta.decimals);
+}
+
 export function formatMetric(key: MetricKey, value: number | undefined): string {
   if (value === undefined || Number.isNaN(value)) return "—";
   const meta = METRICS[key];
-  const rounded =
-    meta.decimals === 0 ? Math.round(value).toLocaleString() : value.toFixed(meta.decimals);
-  return `${rounded} ${meta.unit}`;
+  return `${formatMetricValue(key, value)} ${meta.unit}`;
 }

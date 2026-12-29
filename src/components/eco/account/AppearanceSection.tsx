@@ -11,7 +11,7 @@ const MODE_OPTIONS: ReadonlyArray<{ id: Theme; label: string; hint: string }> = 
 
 const AURA_BASE: Record<Theme, string> = {
   dark: "#000000",
-  light: "#f4f2fb",
+  light: "#f4f6f5",
 };
 
 /** One glow pool that fades through soft stops, like the live aura bloom. */

@@ -93,7 +93,7 @@ export function AppShell({
         </header>
 
         <header className="app-header sticky top-0 z-30 hidden md:block">
-          <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-3 px-7 py-4 lg:px-9">
+          <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-3 px-7 py-3.5 lg:px-9">
             <p className="truncate text-[13px] text-muted-foreground">
               Aurollis <span className="mx-1.5 text-muted-foreground/50">/</span>
               <span className="font-medium text-foreground">{title}</span>
@@ -112,7 +112,7 @@ export function AppShell({
 
         <main
           id="main-content"
-          className="mx-auto max-w-[1500px] px-4 pb-[calc(7.25rem+env(safe-area-inset-bottom,0px))] pt-6 sm:px-7 sm:pt-8 md:pb-16 lg:px-9 lg:pt-10"
+          className="mx-auto max-w-[1500px] px-4 pb-[calc(7.25rem+env(safe-area-inset-bottom,0px))] pt-7 sm:px-7 sm:pt-8 md:pb-16 lg:px-9 lg:pt-10"
         >
           {header ?? (
             <div className="eco-fade-up mb-8 sm:mb-10">

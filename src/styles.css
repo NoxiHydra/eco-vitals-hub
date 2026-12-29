@@ -71,7 +71,8 @@
 :root {
   --radius: 1.25rem;
 
-  --background: oklch(0.972 0.014 292);
+  /* Light canvas: soft misty off-white/sage, identical on every route. */
+  --background: #f4f6f5;
   --foreground: oklch(0.225 0.04 287);
   --card: oklch(0.995 0.004 290);
   --card-foreground: oklch(0.225 0.04 287);
@@ -140,15 +141,17 @@
   --glass-shadow: inset 0 1px 1px oklch(1 0 0 / 0.85), 0 28px 60px -40px oklch(0.3 0.04 292 / 0.35);
   --glass-shadow-lift: 0 34px 70px -34px oklch(0.3 0.04 292 / 0.4);
   --mesh-edge: rgba(255, 255, 255, 0.75);
+  /* Prismatic acrylic top highlight for the primary vitals cards. */
+  --mesh-inner: inset 0 1px 2px rgba(255, 255, 255, 0.75);
   --mesh-shadow: 0 30px 60px -38px rgba(40, 30, 80, 0.35);
   --wave-ink: 24, 22, 34;
 
-  /* Aura light field */
-  --wall-base: oklch(0.972 0.014 292);
-  --aura-a: oklch(0.74 0.18 286);
-  --aura-b: oklch(0.78 0.12 245);
-  --aura-c: oklch(0.8 0.14 322);
-  --aura-opacity: 0.32;
+  /* Aura light field — a misty sage wash over the #F4F6F5 canvas. */
+  --wall-base: #f4f6f5;
+  --aura-a: oklch(0.89 0.035 160);
+  --aura-b: oklch(0.9 0.03 210);
+  --aura-c: oklch(0.92 0.03 135);
+  --aura-opacity: 1;
 }
 
 /* ── Dark palette (default Aurollis look) ──────────────────────── */
@@ -222,7 +225,9 @@
   --glass-edge-soft: rgba(255, 255, 255, 0.12);
   --glass-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25), 0 34px 80px -46px rgba(0, 0, 0, 0.95);
   --glass-shadow-lift: 0 40px 90px -40px rgba(0, 0, 0, 0.98);
-  --mesh-edge: rgba(255, 255, 255, 0.25);
+  --mesh-edge: rgba(255, 255, 255, 0.35);
+  /* Prismatic acrylic top highlight for the primary vitals cards. */
+  --mesh-inner: inset 0 1px 1.5px rgba(255, 255, 255, 0.35);
   --mesh-shadow: 0 36px 80px -40px rgba(0, 0, 0, 0.9);
   --wave-ink: 255, 255, 255;
 
@@ -248,10 +253,10 @@
   --wall-base: #000000;
 }
 :root:not(.dark)[data-wallpaper="ember"] {
-  --aura-a: oklch(0.86 0.13 62);
-  --aura-b: oklch(0.76 0.17 22);
-  --aura-c: oklch(0.74 0.14 330);
-  --wall-base: oklch(0.965 0.016 60);
+  --aura-a: oklch(0.9 0.045 62);
+  --aura-b: oklch(0.89 0.05 25);
+  --aura-c: oklch(0.91 0.04 330);
+  --wall-base: #f4f6f5;
 }
 .dark[data-wallpaper="ember"] {
   --aura-a: oklch(0.8 0.17 64);
@@ -260,10 +265,10 @@
   --wall-base: #000000;
 }
 :root:not(.dark)[data-wallpaper="prism"] {
-  --aura-a: oklch(0.82 0.13 5);
-  --aura-b: oklch(0.78 0.12 262);
-  --aura-c: oklch(0.88 0.11 70);
-  --wall-base: oklch(0.97 0.012 300);
+  --aura-a: oklch(0.9 0.045 5);
+  --aura-b: oklch(0.9 0.045 262);
+  --aura-c: oklch(0.92 0.05 70);
+  --wall-base: #f4f6f5;
 }
 .dark[data-wallpaper="prism"] {
   --aura-a: oklch(0.62 0.27 6);
@@ -272,10 +277,10 @@
   --wall-base: #000000;
 }
 :root:not(.dark)[data-wallpaper="tidal"] {
-  --aura-a: oklch(0.76 0.1 165);
-  --aura-b: oklch(0.76 0.12 245);
-  --aura-c: oklch(0.74 0.13 285);
-  --wall-base: oklch(0.965 0.014 200);
+  --aura-a: oklch(0.9 0.04 165);
+  --aura-b: oklch(0.9 0.04 245);
+  --aura-c: oklch(0.91 0.04 285);
+  --wall-base: #f4f6f5;
 }
 .dark[data-wallpaper="tidal"] {
   --aura-a: oklch(0.68 0.14 164);
@@ -284,10 +289,10 @@
   --wall-base: #000000;
 }
 :root:not(.dark)[data-wallpaper="blush"] {
-  --aura-a: oklch(0.84 0.1 355);
-  --aura-b: oklch(0.9 0.08 55);
-  --aura-c: oklch(0.82 0.1 300);
-  --wall-base: oklch(0.97 0.014 350);
+  --aura-a: oklch(0.91 0.04 355);
+  --aura-b: oklch(0.92 0.04 55);
+  --aura-c: oklch(0.91 0.04 300);
+  --wall-base: #f4f6f5;
 }
 .dark[data-wallpaper="blush"] {
   --aura-a: oklch(0.68 0.22 355);
@@ -496,7 +501,7 @@
   position: relative;
   overflow: hidden;
   border: 0;
-  border-radius: 28px;
+  border-radius: 32px;
   background: var(--glass-surface);
   box-shadow: var(--glass-shadow);
   -webkit-backdrop-filter: blur(24px) saturate(150%);
@@ -526,7 +531,7 @@
   border-radius: 32px;
   background: var(--mesh-bg, var(--glass-surface));
   box-shadow:
-    inset 0 1px 1px var(--mesh-edge, rgba(255, 255, 255, 0.25)),
+    var(--mesh-inner, inset 0 1px 1.5px rgba(255, 255, 255, 0.35)),
     0 34px 70px -36px var(--mesh-glow, rgba(0, 0, 0, 0.85)),
     0 30px 60px -44px rgba(0, 0, 0, 0.6);
   -webkit-backdrop-filter: blur(26px) saturate(150%);
@@ -551,6 +556,14 @@
   --glass-chip-bg: rgba(255, 255, 255, 0.18);
   --glass-edge-soft: rgba(255, 255, 255, 0.24);
   --wave-ink: 255, 255, 255;
+}
+
+/* Light theme keeps the dark brand gradient on primary buttons, so saturated
+   cards switch their primary ink back to white instead of near-black. */
+:root:not(.dark) .mesh-rose,
+:root:not(.dark) .mesh-twilight,
+:root:not(.dark) .mesh-ember {
+  --primary-foreground: #ffffff;
 }
 
 /* Warm rose/coral glow for heart rate + stress cards. */
@@ -656,6 +669,95 @@
     ),
     linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.58) 100%);
   --mesh-glow: rgba(70, 58, 110, 0.24);
+}
+
+/* Status-tinted frost: a borderless card whose diffused glow carries the
+   status hue, so inner pages read the same as the dashboard mesh cards. */
+.mesh-status-normal {
+  --mesh-status: var(--status-normal);
+}
+.mesh-status-change {
+  --mesh-status: var(--status-change);
+}
+.mesh-status-important {
+  --mesh-status: var(--status-important);
+}
+
+:root .mesh-card.mesh-status-normal,
+:root .mesh-card.mesh-status-change,
+:root .mesh-card.mesh-status-important {
+  --mesh-bg:
+    radial-gradient(
+      115% 130% at 100% 0%,
+      color-mix(in oklab, var(--mesh-status) 24%, transparent) 0%,
+      transparent 58%
+    ),
+    radial-gradient(
+      110% 110% at 0% 100%,
+      color-mix(in oklab, var(--mesh-status) 12%, transparent) 0%,
+      transparent 62%
+    ),
+    var(--glass-surface);
+  --mesh-glow: color-mix(in oklab, var(--mesh-status) 22%, transparent);
+  color: var(--foreground);
+}
+
+/* Hairline tick meter — the telemetry stand-in for boxed progress bars. */
+.tick-meter {
+  --tick-ink: var(--foreground);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 16px;
+}
+
+.tick-meter > span {
+  display: block;
+  width: 1px;
+  height: 7px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--tick-ink) 16%, transparent);
+}
+
+.tick-meter > span[data-lit="true"] {
+  height: 16px;
+  background: color-mix(in oklab, var(--tick-ink) 76%, transparent);
+}
+
+.tick-meter-important {
+  --tick-ink: var(--status-important);
+}
+.tick-meter-change {
+  --tick-ink: var(--status-change);
+}
+.tick-meter-normal {
+  --tick-ink: var(--status-normal);
+}
+
+/* Hairline tick divider — replaces ruled borders between related blocks. */
+.hairline-ticks {
+  height: 14px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--foreground) 28%, transparent) 0 1px,
+    transparent 1px 6px
+  );
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+
+/* Timeline spine drawn as a dashed hairline instead of a ruled border. */
+.timeline-rail {
+  position: absolute;
+  top: 1.4rem;
+  bottom: 1.4rem;
+  left: 0.4375rem;
+  width: 1px;
+  background-image: repeating-linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--foreground) 26%, transparent) 0 4px,
+    transparent 4px 10px
+  );
 }
 
 @utility brand-gradient-bg {
@@ -795,18 +897,30 @@
   backdrop-filter: blur(30px) saturate(150%);
 }
 
-/* Desktop header floats on the canvas; phones get frosted glass over content. */
+/* The breadcrumb bar is sticky, so it frosts the canvas on every screen size:
+   content scrolling underneath blurs into the wall colour instead of colliding
+   with the breadcrumb text (which is what made the transparent light bar look
+   like it overlapped the page header). */
 .app-header {
   border: 0;
-  background: transparent;
+  background: color-mix(in oklab, var(--wall-base, var(--background)) 60%, transparent);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  backdrop-filter: blur(28px) saturate(150%);
 }
 
-@media (max-width: 767px) {
-  .app-header {
-    background: color-mix(in oklab, var(--wall-base, var(--background)) 72%, transparent);
-    -webkit-backdrop-filter: blur(24px) saturate(150%);
-    backdrop-filter: blur(24px) saturate(150%);
-  }
+.app-header::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -16px;
+  left: 0;
+  height: 16px;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--wall-base, var(--background)) 55%, transparent),
+    transparent
+  );
 }
 
 .nav-link {
@@ -867,6 +981,18 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* On the black canvas the script wordmark matches the crisp white of the
+   four-quadrant mark: solid #FFFFFF, no gradient fade, slightly thicker stroke. */
+.dark .logo-wordmark {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: #ffffff;
+  -webkit-text-fill-color: #ffffff;
+  -webkit-text-stroke: 0.4px #ffffff;
+  paint-order: stroke fill;
 }
 
 .logo-tagline {
@@ -1408,6 +1534,7 @@ html[data-surface="solid"] {
   --glass-edge-soft: transparent;
   --glass-shadow: 0 26px 60px -40px rgba(0, 0, 0, 0.7);
   --mesh-edge: rgba(255, 255, 255, 0.14);
+  --mesh-inner: inset 0 1px 1px rgba(255, 255, 255, 0.14);
 }
 
 html[data-surface="solid"] .mesh-frost,
