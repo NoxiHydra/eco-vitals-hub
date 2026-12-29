@@ -9,12 +9,14 @@ export function DemoModeBar() {
 
   if (!demoMode) {
     return (
-      <div className="border-b border-border bg-secondary/40">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-2.5 sm:px-6">
-          <span className="grid size-7 place-items-center rounded-lg bg-primary/10 text-primary">
-            <FlaskConical className="size-4" aria-hidden />
+      <div className="demo-bar">
+        <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-3 px-4 py-2.5 sm:px-7 lg:px-9">
+          <span className="frost-icon size-7">
+            <FlaskConical className="size-3.5" aria-hidden />
           </span>
-          <p className="text-sm text-muted-foreground">Explore the dashboard with sample data.</p>
+          <p className="text-[13px] text-muted-foreground">
+            Explore the dashboard with sample data.
+          </p>
           <Button size="sm" className="ml-auto" onClick={() => enableDemo("baseline")}>
             Start Demo Mode
           </Button>
@@ -26,10 +28,10 @@ export function DemoModeBar() {
   const activeIndex = DEMO_STAGES.findIndex((s) => s.id === demoStage);
 
   return (
-    <div className="border-b border-status-change/30 bg-status-change-soft/60">
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center">
+    <div className="demo-bar demo-bar-active">
+      <div className="mx-auto flex max-w-[1500px] flex-col gap-3 px-4 py-3 sm:px-7 lg:flex-row lg:items-center lg:px-9">
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-status-change px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-primary-foreground">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-status-change-soft px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-status-change">
             <FlaskConical className="size-3" aria-hidden />
             Demo · simulated data
           </span>
@@ -40,17 +42,17 @@ export function DemoModeBar() {
             <div key={stage.id} className="flex items-center gap-1.5">
               <Button
                 size="sm"
-                variant={stage.id === demoStage ? "default" : "outline"}
+                variant={stage.id === demoStage ? "default" : "secondary"}
                 onClick={() => setDemoStage(stage.id)}
                 className={stage.id === demoStage ? "" : i < activeIndex ? "opacity-60" : ""}
               >
                 <span
-                  className={`grid size-5 place-items-center rounded-full text-[10px] font-bold ${
+                  className={`grid size-5 place-items-center rounded-full text-[10px] font-semibold ${
                     stage.id === demoStage
-                      ? "bg-primary-foreground/20"
+                      ? "bg-primary-foreground/15"
                       : i < activeIndex
-                        ? "bg-primary/15 text-primary"
-                        : "bg-muted text-muted-foreground"
+                        ? "bg-foreground/10 text-foreground"
+                        : "bg-foreground/10 text-muted-foreground"
                   }`}
                 >
                   {i + 1}
@@ -59,7 +61,9 @@ export function DemoModeBar() {
               </Button>
               {i < DEMO_STAGES.length - 1 ? (
                 <span
-                  className={`hidden h-px w-4 sm:inline-block ${i < activeIndex ? "bg-primary/40" : "bg-border"}`}
+                  className={`hidden h-px w-4 sm:inline-block ${
+                    i < activeIndex ? "bg-foreground/35" : "bg-foreground/12"
+                  }`}
                   aria-hidden
                 />
               ) : null}
@@ -67,7 +71,7 @@ export function DemoModeBar() {
           ))}
         </div>
 
-        <div className="flex items-center gap-2 lg:ml-auto">
+        <div className="flex items-center gap-1.5 lg:ml-auto">
           <Button size="sm" variant="ghost" onClick={resetDemo}>
             <RotateCcw className="size-4" aria-hidden /> Reset
           </Button>

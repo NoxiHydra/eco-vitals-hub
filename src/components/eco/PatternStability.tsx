@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 
-import { AnimatedNumber } from "./AnimatedNumber";
+import { DottedNumber } from "./DottedNumber";
 import { statusStyles } from "./status";
 import type { PatternResult } from "@/lib/eco/patterns";
 import { patternStability } from "@/lib/eco/stability";
 
 const SIZE = 208;
-const STROKE = 14;
-const R = (SIZE - STROKE) / 2;
+const STROKE = 2;
+const R = (SIZE - STROKE) / 2 - 10;
 const C = 2 * Math.PI * R;
 
 /**
@@ -36,10 +36,10 @@ export function PatternStability({ pattern }: { pattern: PatternResult }) {
 
   return (
     <div className="flex flex-col items-center text-center">
-      <p className="text-[0.7rem] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+      <p className="text-[0.7rem] font-medium uppercase tracking-[0.2em] text-muted-foreground">
         Pattern stability
       </p>
-      <div className="relative mt-3" style={{ width: SIZE, height: SIZE }}>
+      <div className="relative mt-4" style={{ width: SIZE, height: SIZE }}>
         <svg
           width={SIZE}
           height={SIZE}
@@ -53,9 +53,8 @@ export function PatternStability({ pattern }: { pattern: PatternResult }) {
             cy={SIZE / 2}
             r={R}
             fill="none"
-            stroke="var(--color-muted)"
+            stroke="color-mix(in oklab, var(--foreground) 12%, transparent)"
             strokeWidth={STROKE}
-            opacity={0.6}
           />
           <circle
             cx={SIZE / 2}
@@ -69,16 +68,23 @@ export function PatternStability({ pattern }: { pattern: PatternResult }) {
             strokeDashoffset={offset}
             style={{
               transition: "stroke-dashoffset 1.5s cubic-bezier(0.22,1,0.36,1), stroke 0.5s",
+              filter: `drop-shadow(0 0 8px ${stroke})`,
             }}
           />
         </svg>
         <div className="absolute inset-0 grid place-items-center">
           <div>
-            <p className="font-display text-5xl font-bold tabular-nums">
-              <AnimatedNumber value={value} />
-              <span className="text-2xl align-top">%</span>
+            <p className="flex items-start justify-center gap-1 text-foreground">
+              <DottedNumber
+                value={String(Math.round(value))}
+                size={44}
+                label={`Pattern stability ${value} percent`}
+              />
+              <span className="mt-0.5 text-sm text-muted-foreground">%</span>
             </p>
-            <p className={`mt-1 text-xs font-bold uppercase tracking-wide ${s.text}`}>{label}</p>
+            <p className={`mt-2 text-[11px] font-medium uppercase tracking-[0.16em] ${s.text}`}>
+              {label}
+            </p>
           </div>
         </div>
       </div>

@@ -14,7 +14,7 @@ export function ThemeToggle() {
       aria-label="Dark mode"
       title={isDark ? "Light mode" : "Dark mode"}
       onClick={toggleTheme}
-      className="relative flex h-8 w-[4.25rem] items-center rounded-full border border-border bg-secondary p-1 transition-all duration-300 hover:border-primary/40 hover:shadow-soft"
+      className="relative flex h-8 w-[4.25rem] items-center rounded-full bg-secondary p-1 shadow-[inset_0_1px_1px_var(--glass-edge-soft)] backdrop-blur-md transition-colors duration-300 hover:bg-accent"
     >
       <span
         className={`grid size-6 place-items-center rounded-full bg-primary text-primary-foreground shadow-md transition-transform duration-300 ease-out ${

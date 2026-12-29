@@ -31,7 +31,7 @@ export function WhatChangedPanel({ changes }: { changes: MetricChange[] }) {
   return (
     <section className="glass-panel eco-rise p-6 sm:p-7" aria-label="What changed">
       <div className="relative">
-        <h2 className="font-display text-xl font-bold">What changed?</h2>
+        <h2 className="font-display text-2xl font-medium tracking-tight">What changed?</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Your personal baseline compared with your most recent window.
         </p>

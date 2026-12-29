@@ -77,20 +77,20 @@
   --card-foreground: oklch(0.225 0.04 287);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.225 0.04 287);
-  --primary: oklch(0.55 0.22 288);
+  --primary: oklch(0.22 0.02 292);
   --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.94 0.022 290);
-  --secondary-foreground: oklch(0.3 0.07 286);
-  --muted: oklch(0.94 0.016 290);
-  --muted-foreground: oklch(0.5 0.045 288);
-  --accent: oklch(0.925 0.035 290);
-  --accent-foreground: oklch(0.3 0.09 286);
+  --secondary: oklch(0.94 0.012 290);
+  --secondary-foreground: oklch(0.26 0.03 286);
+  --muted: oklch(0.94 0.01 290);
+  --muted-foreground: oklch(0.5 0.02 288);
+  --accent: oklch(0.925 0.02 290);
+  --accent-foreground: oklch(0.26 0.03 286);
   --destructive: oklch(0.58 0.22 18);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.89 0.022 290);
-  --input: oklch(0.87 0.028 290);
-  --ring: oklch(0.55 0.22 288);
-  --chart-1: oklch(0.55 0.22 288);
+  --border: oklch(0.89 0.012 290);
+  --input: oklch(0.87 0.02 290);
+  --ring: oklch(0.35 0.03 292);
+  --chart-1: oklch(0.3 0.03 292);
   --chart-2: oklch(0.66 0.16 255);
   --chart-3: oklch(0.68 0.17 330);
   --chart-4: oklch(0.75 0.14 65);
@@ -115,12 +115,7 @@
   --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-script: "Sacramento", "Segoe Script", cursive;
 
-  --gradient-brand: linear-gradient(
-    115deg,
-    oklch(0.82 0.1 302) 0%,
-    oklch(0.62 0.21 288) 48%,
-    oklch(0.7 0.15 240) 100%
-  );
+  --gradient-brand: linear-gradient(120deg, oklch(0.24 0.02 292) 0%, oklch(0.38 0.04 300) 100%);
   --logo-word-gradient: linear-gradient(100deg, #221c47 0%, #4b3fc0 55%, #3f7ae0 100%);
   --logo-mark-tint: #7c68f0;
   --logo-mark-tint-soft: #a99bfa;
@@ -128,163 +123,173 @@
   --shadow-soft: 0 10px 30px -14px oklch(0.42 0.14 288 / 0.4);
   --shadow-lift: 0 24px 50px -20px oklch(0.42 0.16 288 / 0.5);
 
-  /* Frosted-glass layers (light) */
+  /* Frosted-glass layers (light) — borderless with a bright top edge */
   --glass-bg: oklch(1 0 0 / 56%);
-  --glass-bg-strong: oklch(1 0 0 / 80%);
-  --glass-tile-bg: oklch(1 0 0 / 44%);
-  --glass-chip-bg: oklch(1 0 0 / 62%);
-  --glass-border: oklch(1 0 0 / 72%);
-  --glass-border-hover: oklch(0.55 0.18 288 / 38%);
+  --glass-bg-strong: oklch(1 0 0 / 82%);
+  --glass-surface: linear-gradient(
+    180deg,
+    oklch(1 0 0 / 0.84) 0%,
+    oklch(1 0 0 / 0.56) 46%,
+    oklch(1 0 0 / 0.66) 100%
+  );
+  --glass-surface-strong: linear-gradient(180deg, oklch(1 0 0 / 0.94), oklch(1 0 0 / 0.84));
+  --glass-tile-bg: oklch(1 0 0 / 0.5);
+  --glass-chip-bg: oklch(1 0 0 / 0.64);
+  --glass-border: transparent;
+  --glass-border-hover: transparent;
   --glass-highlight: oklch(1 0 0 / 80%);
-  --glass-edge: oklch(1 0 0 / 85%);
-  --glass-shadow:
-    0 28px 60px -34px oklch(0.45 0.13 288 / 0.42), 0 2px 8px oklch(0.45 0.13 288 / 0.06);
+  --glass-edge: oklch(1 0 0 / 0.92);
+  --glass-edge-soft: oklch(1 0 0 / 0.7);
+  --glass-shadow: inset 0 1px 1px oklch(1 0 0 / 0.85), 0 28px 60px -40px oklch(0.3 0.04 292 / 0.35);
+  --glass-shadow-lift: 0 34px 70px -34px oklch(0.3 0.04 292 / 0.4);
+  --mesh-edge: rgba(255, 255, 255, 0.75);
+  --mesh-shadow: 0 30px 60px -38px rgba(40, 30, 80, 0.35);
+  --wave-ink: 24, 22, 34;
 
   /* Aura light field */
   --wall-base: oklch(0.972 0.014 292);
   --aura-a: oklch(0.74 0.18 286);
   --aura-b: oklch(0.78 0.12 245);
   --aura-c: oklch(0.8 0.14 322);
-  --aura-op-1: 42%;
-  --aura-op-2: 28%;
-  --aura-op-3: 22%;
-  --aura-op-4: 22%;
-  --beam-opacity: 0.3;
+  --aura-opacity: 0.32;
 }
 
 /* ── Dark palette (default Aurollis look) ──────────────────────── */
 .dark {
-  --background: oklch(0.125 0.012 285);
-  --foreground: oklch(0.97 0.008 300);
-  --card: oklch(0.195 0.016 287);
-  --card-foreground: oklch(0.97 0.008 300);
-  --popover: oklch(0.21 0.018 287);
-  --popover-foreground: oklch(0.97 0.008 300);
-  --primary: oklch(0.77 0.15 288);
-  --primary-foreground: oklch(0.15 0.03 285);
-  --secondary: oklch(0.245 0.02 287);
-  --secondary-foreground: oklch(0.95 0.01 300);
-  --muted: oklch(0.23 0.016 287);
-  --muted-foreground: oklch(0.735 0.024 292);
-  --accent: oklch(0.275 0.035 288);
-  --accent-foreground: oklch(0.96 0.01 300);
-  --destructive: oklch(0.68 0.2 20);
-  --destructive-foreground: oklch(0.98 0.01 300);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.77 0.15 288);
-  --chart-1: oklch(0.77 0.15 288);
-  --chart-2: oklch(0.78 0.12 235);
-  --chart-3: oklch(0.8 0.13 322);
+  --background: #000000;
+  --foreground: oklch(0.985 0.004 300);
+  --card: oklch(0.145 0.006 290);
+  --card-foreground: oklch(0.985 0.004 300);
+  --popover: oklch(0.13 0.006 290);
+  --popover-foreground: oklch(0.985 0.004 300);
+  --primary: oklch(0.985 0.006 85);
+  --primary-foreground: oklch(0.13 0.006 290);
+  --secondary: oklch(1 0 0 / 7%);
+  --secondary-foreground: oklch(0.97 0.004 300);
+  --muted: oklch(1 0 0 / 5%);
+  --muted-foreground: oklch(0.72 0.008 296);
+  --accent: oklch(1 0 0 / 10%);
+  --accent-foreground: oklch(0.985 0.004 300);
+  --destructive: oklch(0.7 0.19 20);
+  --destructive-foreground: oklch(0.99 0.004 300);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 13%);
+  --ring: oklch(1 0 0 / 55%);
+  --chart-1: oklch(0.98 0.006 85);
+  --chart-2: oklch(0.72 0.19 12);
+  --chart-3: oklch(0.62 0.2 272);
   --chart-4: oklch(0.84 0.13 70);
-  --chart-5: oklch(0.72 0.2 10);
-  --sidebar: oklch(0.17 0.014 287);
-  --sidebar-foreground: oklch(0.97 0.008 300);
-  --sidebar-primary: oklch(0.77 0.15 288);
-  --sidebar-primary-foreground: oklch(0.15 0.03 285);
-  --sidebar-accent: oklch(0.275 0.035 288);
-  --sidebar-accent-foreground: oklch(0.96 0.01 300);
-  --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: oklch(0.77 0.15 288);
+  --chart-5: oklch(0.8 0.12 330);
+  --sidebar: #000000;
+  --sidebar-foreground: oklch(0.985 0.004 300);
+  --sidebar-primary: oklch(0.985 0.006 85);
+  --sidebar-primary-foreground: oklch(0.13 0.006 290);
+  --sidebar-accent: oklch(1 0 0 / 10%);
+  --sidebar-accent-foreground: oklch(0.985 0.004 300);
+  --sidebar-border: transparent;
+  --sidebar-ring: oklch(1 0 0 / 55%);
 
-  --status-normal: oklch(0.8 0.16 160);
-  --status-normal-soft: oklch(0.8 0.16 160 / 14%);
-  --status-change: oklch(0.84 0.15 76);
-  --status-change-soft: oklch(0.84 0.15 76 / 14%);
-  --status-important: oklch(0.72 0.2 18);
-  --status-important-soft: oklch(0.72 0.2 18 / 18%);
+  --status-normal: oklch(0.82 0.15 158);
+  --status-normal-soft: oklch(0.82 0.15 158 / 14%);
+  --status-change: oklch(0.85 0.13 76);
+  --status-change-soft: oklch(0.85 0.13 76 / 14%);
+  --status-important: oklch(0.74 0.19 18);
+  --status-important-soft: oklch(0.74 0.19 18 / 16%);
 
+  --gradient-brand: linear-gradient(120deg, #ffffff 0%, #f6efe9 58%, #ffd9c7 100%);
   --logo-word-gradient: linear-gradient(100deg, #ffffff 0%, #f1ecff 40%, #b6a6ff 100%);
   --logo-mark-tint: #c9c1ff;
   --logo-mark-tint-soft: #ece9ff;
   --logo-mark-light: #ffffff;
-  --shadow-soft: 0 14px 40px -16px oklch(0.03 0 0 / 0.85);
-  --shadow-lift: 0 28px 70px -24px oklch(0.05 0.06 288 / 0.95);
+  --shadow-soft: 0 14px 40px -18px rgba(0, 0, 0, 0.9);
+  --shadow-lift: 0 30px 70px -26px rgba(0, 0, 0, 0.95);
 
-  /* Frosted jelly glass (dark) */
-  --glass-bg: oklch(1 0 0 / 5.5%);
-  --glass-bg-strong: oklch(0.155 0.014 287 / 80%);
-  --glass-tile-bg: oklch(1 0 0 / 4.5%);
-  --glass-chip-bg: oklch(1 0 0 / 7%);
-  --glass-border: oklch(1 0 0 / 11%);
-  --glass-border-hover: oklch(1 0 0 / 22%);
-  --glass-highlight: oklch(1 0 0 / 15%);
-  --glass-edge: oklch(1 0 0 / 14%);
-  --glass-shadow: 0 34px 80px -40px oklch(0.02 0 0 / 0.95), 0 2px 10px oklch(0.02 0 0 / 0.45);
+  /* Borderless frosted dark glass */
+  --glass-bg: rgba(255, 255, 255, 0.035);
+  --glass-bg-strong: rgba(12, 12, 16, 0.72);
+  --glass-surface: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0.024) 48%,
+    rgba(255, 255, 255, 0.036) 100%
+  );
+  --glass-surface-strong: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(14, 14, 18, 0.86) 60%,
+    rgba(10, 10, 14, 0.9) 100%
+  );
+  --glass-tile-bg: rgba(255, 255, 255, 0.04);
+  --glass-chip-bg: rgba(255, 255, 255, 0.07);
+  --glass-border: transparent;
+  --glass-border-hover: transparent;
+  --glass-highlight: rgba(255, 255, 255, 0.09);
+  --glass-edge: rgba(255, 255, 255, 0.25);
+  --glass-edge-soft: rgba(255, 255, 255, 0.12);
+  --glass-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25), 0 34px 80px -46px rgba(0, 0, 0, 0.95);
+  --glass-shadow-lift: 0 40px 90px -40px rgba(0, 0, 0, 0.98);
+  --mesh-edge: rgba(255, 255, 255, 0.25);
+  --mesh-shadow: 0 36px 80px -40px rgba(0, 0, 0, 0.9);
+  --wave-ink: 255, 255, 255;
 
-  /* Aura light field */
-  --wall-base: oklch(0.085 0.012 285);
+  /* Pure black canvas: all glow lives in the cards, never the page. */
+  --wall-base: #000000;
   --aura-a: oklch(0.62 0.24 286);
   --aura-b: oklch(0.64 0.18 258);
   --aura-c: oklch(0.62 0.24 322);
-  --aura-op-1: 78%;
-  --aura-op-2: 46%;
-  --aura-op-3: 34%;
-  --aura-op-4: 34%;
-  --beam-opacity: 0.6;
+  --aura-opacity: 0;
 }
 
 /* ── Wallpaper presets: swap the aura hues + canvas tint ───────── */
 /* Violet (default — brand indigo / periwinkle / magenta) */
 .dark[data-wallpaper="violet"] {
-  --aura-a: oklch(0.62 0.24 286);
-  --aura-b: oklch(0.64 0.18 252);
-  --aura-c: oklch(0.62 0.24 322);
+  --aura-a: oklch(0.6 0.25 282);
+  --aura-b: oklch(0.62 0.2 250);
+  --aura-c: oklch(0.58 0.25 326);
 }
 [data-wallpaper="ember"] {
-  --aura-a: oklch(0.8 0.16 62);
-  --aura-b: oklch(0.68 0.21 22);
-  --aura-c: oklch(0.6 0.16 330);
+  --aura-a: oklch(0.86 0.13 62);
+  --aura-b: oklch(0.76 0.17 22);
+  --aura-c: oklch(0.74 0.14 330);
   --wall-base: oklch(0.965 0.016 60);
 }
 .dark[data-wallpaper="ember"] {
-  --aura-a: oklch(0.8 0.16 60);
-  --aura-b: oklch(0.64 0.22 12);
-  --aura-c: oklch(0.5 0.15 335);
-  --wall-base: oklch(0.105 0.012 40);
-  --aura-op-1: 72%;
-  --beam-opacity: 0.85;
+  --aura-a: oklch(0.8 0.17 64);
+  --aura-b: oklch(0.64 0.23 22);
+  --aura-c: oklch(0.52 0.16 335);
 }
 [data-wallpaper="prism"] {
-  --aura-a: oklch(0.76 0.16 355);
-  --aura-b: oklch(0.72 0.14 252);
-  --aura-c: oklch(0.85 0.12 72);
+  --aura-a: oklch(0.82 0.13 5);
+  --aura-b: oklch(0.78 0.12 262);
+  --aura-c: oklch(0.88 0.11 70);
   --wall-base: oklch(0.97 0.012 300);
 }
 .dark[data-wallpaper="prism"] {
-  --aura-a: oklch(0.66 0.23 355);
-  --aura-b: oklch(0.6 0.2 255);
-  --aura-c: oklch(0.8 0.14 70);
-  --wall-base: oklch(0.08 0.01 280);
-  --aura-op-1: 58%;
-  --aura-op-2: 58%;
-  --aura-op-3: 52%;
-  --beam-opacity: 0.35;
+  --aura-a: oklch(0.62 0.27 6);
+  --aura-b: oklch(0.48 0.25 268);
+  --aura-c: oklch(0.8 0.17 68);
 }
 [data-wallpaper="tidal"] {
-  --aura-a: oklch(0.76 0.12 200);
-  --aura-b: oklch(0.7 0.14 245);
-  --aura-c: oklch(0.68 0.16 285);
-  --wall-base: oklch(0.965 0.014 220);
+  --aura-a: oklch(0.76 0.1 165);
+  --aura-b: oklch(0.76 0.12 245);
+  --aura-c: oklch(0.74 0.13 285);
+  --wall-base: oklch(0.965 0.014 200);
 }
 .dark[data-wallpaper="tidal"] {
-  --aura-a: oklch(0.74 0.13 200);
+  --aura-a: oklch(0.68 0.14 164);
   --aura-b: oklch(0.58 0.19 248);
   --aura-c: oklch(0.58 0.2 288);
-  --wall-base: oklch(0.08 0.016 240);
 }
 [data-wallpaper="blush"] {
-  --aura-a: oklch(0.8 0.14 355);
-  --aura-b: oklch(0.86 0.1 55);
-  --aura-c: oklch(0.76 0.14 300);
+  --aura-a: oklch(0.84 0.1 355);
+  --aura-b: oklch(0.9 0.08 55);
+  --aura-c: oklch(0.82 0.1 300);
   --wall-base: oklch(0.97 0.014 350);
 }
 .dark[data-wallpaper="blush"] {
-  --aura-a: oklch(0.7 0.2 350);
-  --aura-b: oklch(0.8 0.12 52);
-  --aura-c: oklch(0.62 0.18 300);
-  --wall-base: oklch(0.1 0.014 340);
-  --aura-op-1: 66%;
+  --aura-a: oklch(0.68 0.22 355);
+  --aura-b: oklch(0.82 0.13 50);
+  --aura-c: oklch(0.6 0.18 300);
 }
 
 @layer base {
@@ -310,56 +315,53 @@
     overflow-x: hidden;
   }
 
-  /* Aura light field: soft color pools rising from the canvas edges. */
+  /* Aura bloom: four glowing pools that fade through soft stops so the
+     color dissolves into the canvas instead of ending in a hard ring. */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
+    opacity: var(--aura-opacity);
     background:
       radial-gradient(
-        62% 44% at 50% -8%,
-        color-mix(in oklab, var(--aura-a) var(--aura-op-1), transparent) 0%,
-        transparent 70%
+        58% 54% at 14% 2%,
+        var(--aura-a) 0%,
+        color-mix(in oklab, var(--aura-a) 52%, transparent) 30%,
+        color-mix(in oklab, var(--aura-a) 20%, transparent) 50%,
+        color-mix(in oklab, var(--aura-a) 5%, transparent) 66%,
+        transparent 78%
       ),
       radial-gradient(
-        48% 42% at 96% 16%,
-        color-mix(in oklab, var(--aura-b) var(--aura-op-2), transparent) 0%,
-        transparent 72%
+        52% 50% at 92% 20%,
+        var(--aura-b) 0%,
+        color-mix(in oklab, var(--aura-b) 50%, transparent) 30%,
+        color-mix(in oklab, var(--aura-b) 18%, transparent) 50%,
+        color-mix(in oklab, var(--aura-b) 5%, transparent) 66%,
+        transparent 78%
       ),
       radial-gradient(
-        54% 46% at 2% 66%,
-        color-mix(in oklab, var(--aura-c) var(--aura-op-3), transparent) 0%,
-        transparent 72%
+        58% 54% at 88% 98%,
+        var(--aura-c) 0%,
+        color-mix(in oklab, var(--aura-c) 50%, transparent) 30%,
+        color-mix(in oklab, var(--aura-c) 18%, transparent) 50%,
+        color-mix(in oklab, var(--aura-c) 5%, transparent) 66%,
+        transparent 78%
       ),
       radial-gradient(
-        70% 50% at 50% 114%,
-        color-mix(in oklab, var(--aura-b) var(--aura-op-4), transparent) 0%,
-        transparent 72%
+        50% 46% at 2% 78%,
+        var(--aura-b) 0%,
+        color-mix(in oklab, var(--aura-b) 44%, transparent) 32%,
+        color-mix(in oklab, var(--aura-b) 14%, transparent) 54%,
+        transparent 76%
       ),
       var(--wall-base, var(--background));
   }
 
-  /* The signature light shaft: a blurred spotlight pouring from above. */
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    opacity: var(--beam-opacity);
-    filter: blur(48px);
-    background: conic-gradient(
-      from 180deg at 50% -14%,
-      transparent 36%,
-      color-mix(in oklab, var(--aura-a) 70%, transparent) 45%,
-      color-mix(in oklab, var(--aura-c) 58%, transparent) 50%,
-      color-mix(in oklab, var(--aura-a) 70%, transparent) 55%,
-      transparent 64%
-    );
-    -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 72%);
-    mask-image: linear-gradient(to bottom, black 0%, transparent 72%);
+  /* Dark mode is a pure black canvas: glow comes only from the mesh cards. */
+  .dark body::before {
+    display: none;
   }
 
   h1,
@@ -396,90 +398,78 @@
 
 /* ── Glass surfaces ────────────────────────────────────────────── */
 
+/* Borderless frosted glass: no hairline edge, just a bright top highlight. */
 @utility glass-panel {
   position: relative;
-  border: 1px solid var(--glass-border);
-  border-radius: 28px;
-  background: linear-gradient(152deg, var(--glass-highlight) 0%, transparent 34%), var(--glass-bg);
-  box-shadow:
-    var(--glass-shadow),
-    inset 0 1px 0 var(--glass-edge);
-  -webkit-backdrop-filter: blur(28px) saturate(170%);
-  backdrop-filter: blur(28px) saturate(170%);
+  border: 0;
+  border-radius: 32px;
+  background: var(--glass-surface);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  backdrop-filter: blur(26px) saturate(150%);
   transition:
-    border-color 0.35s ease,
     box-shadow 0.35s ease,
     transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @utility glass-strong {
-  border: 1px solid var(--glass-border-hover);
-  border-radius: 30px;
-  background:
-    linear-gradient(152deg, var(--glass-highlight) 0%, transparent 30%), var(--glass-bg-strong);
-  box-shadow:
-    var(--glass-shadow),
-    inset 0 1px 0 var(--glass-edge);
-  -webkit-backdrop-filter: blur(34px) saturate(180%);
-  backdrop-filter: blur(34px) saturate(180%);
+  border: 0;
+  border-radius: 32px;
+  background: var(--glass-surface-strong);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(34px) saturate(160%);
+  backdrop-filter: blur(34px) saturate(160%);
 }
 
 @utility surface-card {
-  border: 1px solid var(--glass-border);
-  border-radius: 24px;
+  border: 0;
+  border-radius: 28px;
   background: var(--glass-tile-bg);
-  box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  backdrop-filter: blur(20px) saturate(160%);
-  transition:
-    box-shadow 0.3s,
-    border-color 0.3s;
-
-  &:hover {
-    border-color: var(--glass-border-hover);
-  }
+  box-shadow:
+    inset 0 1px 1px var(--glass-edge-soft),
+    0 26px 60px -40px rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+  transition: box-shadow 0.3s ease;
 }
 
 /* Quiet layer inside a glass panel — deliberately not another card. */
 @utility glass-tile {
-  border: 1px solid var(--glass-border);
-  border-radius: 18px;
+  border: 0;
+  border-radius: 20px;
   background: var(--glass-tile-bg);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
-  backdrop-filter: blur(12px) saturate(150%);
-  transition:
-    background 0.3s,
-    border-color 0.3s;
-
-  &:hover {
-    border-color: var(--glass-border-hover);
-  }
+  box-shadow: inset 0 1px 1px var(--glass-edge-soft);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  transition: background 0.3s ease;
 }
 
 @utility glass-chip {
-  border: 1px solid var(--glass-border);
+  border: 0;
   border-radius: 999px;
   background: var(--glass-chip-bg);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
+  box-shadow: inset 0 1px 1px var(--glass-edge-soft);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
 }
 
 /* Prism tile: a prismatically tinted jelly tile. Pair with .tile-* for the hue. */
 @utility tile-tint {
-  border: 1px solid color-mix(in oklab, var(--tile-tint, var(--primary)) 34%, var(--glass-border));
+  border: 0;
+  border-radius: 24px;
   background:
     linear-gradient(
       152deg,
-      color-mix(in oklab, var(--tile-tint, var(--primary)) 40%, transparent) 0%,
-      color-mix(in oklab, var(--tile-tint, var(--primary)) 12%, transparent) 56%,
+      color-mix(in oklab, var(--tile-tint, var(--primary)) 34%, transparent) 0%,
+      color-mix(in oklab, var(--tile-tint, var(--primary)) 10%, transparent) 56%,
       transparent 100%
     ),
     var(--glass-tile-bg);
   box-shadow:
-    inset 0 1px 0 oklch(1 0 0 / 0.2),
-    0 24px 50px -28px color-mix(in oklab, var(--tile-tint, var(--primary)) 70%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  backdrop-filter: blur(16px) saturate(160%);
+    inset 0 1px 1px rgba(255, 255, 255, 0.25),
+    0 24px 50px -28px color-mix(in oklab, var(--tile-tint, var(--primary)) 60%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
 }
 
 .tile-rose {
@@ -501,22 +491,167 @@
 @utility hub-card {
   position: relative;
   overflow: hidden;
-  border: 1px solid var(--glass-border);
-  border-radius: 24px;
-  background: var(--glass-bg);
+  border: 0;
+  border-radius: 28px;
+  background: var(--glass-surface);
   box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
   transition:
     transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.35s,
-    border-color 0.35s;
+    box-shadow 0.35s ease;
 
   &:hover {
-    transform: translateY(-3px);
-    border-color: var(--glass-border-hover);
-    box-shadow: var(--shadow-lift);
+    transform: translateY(-2px);
+    box-shadow: var(--glass-shadow-lift);
   }
+}
+
+/* ── Glowing mesh cards ────────────────────────────────────────── */
+
+/*
+ * Borderless translucent glass filled with a soft diffused radial mesh. The
+ * only edge is an inset 0 1px 1px white top highlight; glow bleeds into the
+ * card instead of terminating in a hairline.
+ */
+@utility mesh-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 0;
+  border-radius: 32px;
+  background: var(--mesh-bg, var(--glass-surface));
+  box-shadow:
+    inset 0 1px 1px var(--mesh-edge, rgba(255, 255, 255, 0.25)),
+    0 34px 70px -36px var(--mesh-glow, rgba(0, 0, 0, 0.85)),
+    0 30px 60px -44px rgba(0, 0, 0, 0.6);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  backdrop-filter: blur(26px) saturate(150%);
+}
+
+/* Saturated glow cards switch their whole token set to white ink + white glass. */
+.mesh-rose,
+.mesh-twilight,
+.mesh-ember {
+  color: #ffffff;
+  --primary: #ffffff;
+  --primary-foreground: #131018;
+  --secondary: rgba(255, 255, 255, 0.16);
+  --secondary-foreground: #ffffff;
+  --accent: rgba(255, 255, 255, 0.22);
+  --accent-foreground: #ffffff;
+  --muted: rgba(255, 255, 255, 0.14);
+  --muted-foreground: rgba(255, 255, 255, 0.78);
+  --border: rgba(255, 255, 255, 0.2);
+  --glass-tile-bg: rgba(255, 255, 255, 0.13);
+  --glass-chip-bg: rgba(255, 255, 255, 0.18);
+  --glass-edge-soft: rgba(255, 255, 255, 0.24);
+  --wave-ink: 255, 255, 255;
+}
+
+/* Warm rose/coral glow for heart rate + stress cards. */
+.mesh-rose {
+  --mesh-bg:
+    radial-gradient(
+      120% 92% at 16% 0%,
+      rgba(255, 255, 255, 0.28) 0%,
+      rgba(255, 255, 255, 0.06) 30%,
+      transparent 56%
+    ),
+    radial-gradient(
+      94% 84% at 46% 50%,
+      #ff5478 0%,
+      rgba(255, 80, 114, 0.95) 26%,
+      rgba(224, 62, 102, 0.78) 50%,
+      rgba(160, 44, 88, 0.42) 72%,
+      transparent 90%
+    ),
+    radial-gradient(98% 88% at 96% 100%, #ffb49c 0%, rgba(255, 158, 144, 0.6) 34%, transparent 70%),
+    linear-gradient(158deg, #e988a4 0%, #c9537a 42%, #82305a 80%, #4e1b35 100%);
+  --mesh-glow: rgba(236, 84, 120, 0.5);
+}
+
+/* Deep indigo-to-peach twilight for sleep + recovery cards. */
+.mesh-twilight {
+  --mesh-bg:
+    radial-gradient(110% 84% at 14% 0%, rgba(255, 255, 255, 0.22) 0%, transparent 46%),
+    radial-gradient(96% 84% at 74% 10%, #5560ff 0%, rgba(66, 74, 232, 0.86) 38%, transparent 74%),
+    radial-gradient(
+      130% 88% at 56% 102%,
+      #ffb193 0%,
+      rgba(246, 156, 130, 0.9) 30%,
+      rgba(206, 116, 124, 0.5) 55%,
+      transparent 82%
+    ),
+    linear-gradient(168deg, #2a32ac 0%, #3c40cc 30%, #6f52b5 58%, #dd9187 88%, #f2a48c 100%);
+  --mesh-glow: rgba(74, 82, 232, 0.48);
+}
+
+/* Amber → indigo → deep blue for wide activity / insight cards. */
+.mesh-ember {
+  --mesh-bg:
+    radial-gradient(
+      88% 118% at 4% 0%,
+      #ffb64a 0%,
+      rgba(255, 158, 66, 0.88) 22%,
+      rgba(226, 108, 72, 0.42) 46%,
+      transparent 64%
+    ),
+    radial-gradient(70% 100% at 86% 8%, #6a5dff 0%, rgba(92, 84, 226, 0.5) 42%, transparent 72%),
+    radial-gradient(
+      112% 112% at 54% 116%,
+      #33479f 0%,
+      rgba(40, 60, 150, 0.82) 42%,
+      transparent 80%
+    ),
+    linear-gradient(128deg, #9a5a2f 0%, #5c3d54 34%, #2f3178 64%, #1a2a63 100%);
+  --mesh-glow: rgba(255, 158, 66, 0.32);
+}
+
+/* Frosted white-tinted glass for secondary tiles. */
+.mesh-frost {
+  --mesh-bg:
+    radial-gradient(
+      115% 95% at 6% 0%,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.05) 36%,
+      transparent 68%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.075) 0%,
+      rgba(255, 255, 255, 0.03) 50%,
+      rgba(255, 255, 255, 0.045) 100%
+    );
+  --mesh-glow: rgba(0, 0, 0, 0.9);
+  color: var(--foreground);
+}
+
+.mesh-calm {
+  --mesh-bg:
+    radial-gradient(70% 90% at 88% 4%, rgba(126, 235, 186, 0.14) 0%, transparent 60%),
+    radial-gradient(110% 95% at 6% 0%, rgba(255, 255, 255, 0.14) 0%, transparent 62%),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.065) 0%,
+      rgba(255, 255, 255, 0.028) 52%,
+      rgba(255, 255, 255, 0.04) 100%
+    );
+  --mesh-glow: rgba(0, 0, 0, 0.9);
+  color: var(--foreground);
+}
+
+:root:not(.dark) .mesh-frost,
+:root:not(.dark) .mesh-calm {
+  --mesh-bg:
+    radial-gradient(
+      120% 95% at 4% 0%,
+      rgba(255, 255, 255, 0.92) 0%,
+      rgba(255, 255, 255, 0.42) 40%,
+      transparent 72%
+    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.58) 100%);
+  --mesh-glow: rgba(70, 58, 110, 0.24);
 }
 
 @utility brand-gradient-bg {
@@ -540,6 +675,8 @@
   .dark {
     --glass-bg: var(--card);
     --glass-bg-strong: var(--card);
+    --glass-surface: var(--card);
+    --glass-surface-strong: var(--card);
     --glass-tile-bg: var(--muted);
     --glass-chip-bg: var(--secondary);
   }
@@ -549,6 +686,7 @@
   .glass-tile,
   .glass-chip,
   .hub-card,
+  .mesh-card,
   .app-sidebar,
   .app-header,
   .mobile-dock {
@@ -624,13 +762,13 @@
   0%,
   100% {
     box-shadow:
-      0 0 0 0 color-mix(in oklab, var(--aura-a) 55%, transparent),
-      0 10px 30px -8px color-mix(in oklab, var(--aura-a) 80%, transparent);
+      inset 0 1px 1px rgba(255, 255, 255, 0.9),
+      0 12px 30px -10px rgba(255, 214, 190, 0.42);
   }
   50% {
     box-shadow:
-      0 0 0 8px color-mix(in oklab, var(--aura-a) 0%, transparent),
-      0 12px 34px -8px color-mix(in oklab, var(--aura-b) 90%, transparent);
+      inset 0 1px 1px rgba(255, 255, 255, 0.9),
+      0 16px 40px -8px rgba(255, 214, 190, 0.68);
   }
 }
 
@@ -641,19 +779,30 @@
   min-height: 100vh;
 }
 
+/* Floating frosted-glass rail: borderless, inset from the canvas edge. */
 .app-sidebar {
-  border-right: 1px solid var(--glass-border);
-  background: color-mix(in oklab, var(--wall-base, var(--background)) 56%, transparent);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
-  backdrop-filter: blur(28px) saturate(160%);
-  box-shadow: inset -1px 0 0 oklch(1 0 0 / 4%);
+  border: 0;
+  border-radius: 32px;
+  background: var(--glass-surface);
+  box-shadow:
+    inset 0 1px 1px var(--glass-edge),
+    0 34px 80px -50px rgba(0, 0, 0, 0.9);
+  -webkit-backdrop-filter: blur(30px) saturate(150%);
+  backdrop-filter: blur(30px) saturate(150%);
 }
 
+/* Desktop header floats on the canvas; phones get frosted glass over content. */
 .app-header {
-  border-bottom: 1px solid var(--glass-border);
-  background: color-mix(in oklab, var(--wall-base, var(--background)) 52%, transparent);
-  -webkit-backdrop-filter: blur(24px) saturate(170%);
-  backdrop-filter: blur(24px) saturate(170%);
+  border: 0;
+  background: transparent;
+}
+
+@media (max-width: 767px) {
+  .app-header {
+    background: color-mix(in oklab, var(--wall-base, var(--background)) 72%, transparent);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    backdrop-filter: blur(24px) saturate(150%);
+  }
 }
 
 .nav-link {
@@ -666,18 +815,12 @@
 
 .nav-link-active {
   color: var(--foreground);
-  background: linear-gradient(
-    110deg,
-    color-mix(in oklab, var(--primary) 26%, transparent) 0%,
-    color-mix(in oklab, var(--aura-b, var(--primary)) 12%, transparent) 100%
-  );
-  box-shadow:
-    inset 0 0 0 1px color-mix(in oklab, var(--primary) 38%, transparent),
-    0 10px 26px -14px color-mix(in oklab, var(--primary) 70%, transparent);
+  background: color-mix(in oklab, var(--foreground) 9%, transparent);
+  box-shadow: inset 0 1px 1px color-mix(in oklab, var(--foreground) 18%, transparent);
 }
 
 .nav-link-active svg {
-  color: var(--primary);
+  color: var(--foreground);
 }
 
 /* ── Logo ──────────────────────────────────────────────────────── */
@@ -718,16 +861,15 @@
     justify-content: space-between;
     gap: 0.15rem;
     padding: 0.4rem;
-    border: 1px solid var(--glass-border-hover);
+    border: 0;
     border-radius: 999px;
     transform: translateX(-50%);
-    background:
-      linear-gradient(160deg, var(--glass-highlight) 0%, transparent 40%), var(--glass-bg-strong);
+    background: var(--glass-surface-strong);
     box-shadow:
-      var(--glass-shadow),
-      inset 0 1px 0 var(--glass-edge);
-    -webkit-backdrop-filter: blur(30px) saturate(180%);
-    backdrop-filter: blur(30px) saturate(180%);
+      inset 0 1px 1px rgba(255, 255, 255, 0.25),
+      0 34px 70px -30px rgba(0, 0, 0, 0.85);
+    -webkit-backdrop-filter: blur(30px) saturate(160%);
+    backdrop-filter: blur(30px) saturate(160%);
   }
 
   .dock-item {
@@ -755,12 +897,12 @@
 
   .dock-item-active {
     color: var(--foreground);
-    background: color-mix(in oklab, var(--foreground) 11%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent);
+    background: color-mix(in oklab, var(--foreground) 10%, transparent);
+    box-shadow: inset 0 1px 1px color-mix(in oklab, var(--foreground) 18%, transparent);
   }
 
   .dock-item-active svg {
-    color: var(--primary);
+    color: var(--foreground);
   }
 
   .dock-orb {
@@ -770,21 +912,11 @@
     flex: none;
     place-items: center;
     border-radius: 999px;
-    color: oklch(0.99 0 0);
-    background:
-      radial-gradient(
-        120% 120% at 22% 12%,
-        color-mix(in oklab, oklch(0.9 0.12 320) 92%, white) 0%,
-        transparent 55%
-      ),
-      linear-gradient(
-        140deg,
-        color-mix(in oklab, var(--aura-a) 88%, white 12%) 0%,
-        color-mix(in oklab, var(--aura-b) 88%, oklch(0.4 0.2 280)) 100%
-      );
+    color: #16131c;
+    background: linear-gradient(150deg, #ffffff 0%, #f8f1ec 62%, #ffd9c7 100%);
     box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 45%),
-      0 10px 26px -8px color-mix(in oklab, var(--aura-a) 85%, transparent);
+      inset 0 1px 1px rgba(255, 255, 255, 0.9),
+      0 12px 30px -10px rgba(255, 214, 190, 0.42);
     animation: dockOrbPulse 5s ease-in-out infinite;
     transition: transform 0.25s ease;
   }
@@ -794,209 +926,462 @@
   }
 
   .dock-orb-active {
-    outline: 2px solid color-mix(in oklab, var(--aura-a) 72%, white);
-    outline-offset: 2px;
+    outline: 1px solid rgba(255, 255, 255, 0.65);
+    outline-offset: 3px;
   }
 }
 
 /* ── Dashboard composition ─────────────────────────────────────── */
 
-.dashboard-top-grid,
-.dashboard-bottom-grid {
-  display: grid;
-  gap: 1rem;
+.dashboard-demo-note {
+  color: var(--status-change);
+  font-size: 0.75rem;
+  letter-spacing: 0.01em;
 }
 
-.dashboard-small-card {
-  min-height: 165px;
+/* Hero waveform: floats directly on the black canvas, no card. */
+.dashboard-wave {
+  position: relative;
+  padding: 0.25rem 0 0;
 }
 
-/* Rings stack in the narrow third column; they sit side by side on phones. */
-.dashboard-side-metrics {
-  flex-direction: column;
-}
-
-.dashboard-icon {
-  display: grid;
-  width: 2.25rem;
-  height: 2.25rem;
-  flex: none;
-  place-items: center;
-  border-radius: 999px;
-  color: var(--primary);
-  background: color-mix(in oklab, var(--primary) 14%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 22%, transparent);
-}
-
-.dashboard-pill {
-  padding: 0.5rem 0.85rem;
-  border: 1px solid var(--glass-border);
-  border-radius: 999px;
-  color: var(--foreground);
-  background: var(--glass-chip-bg);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  transition:
-    background-color 0.25s ease,
-    border-color 0.25s ease;
-}
-
-.dashboard-pill:hover {
-  border-color: var(--glass-border-hover);
-  background: var(--accent);
-}
-
-.dashboard-chart {
-  border: 1px solid var(--glass-border);
-  border-radius: 20px;
-  background: color-mix(in oklab, var(--wall-base, var(--background)) 46%, transparent);
-}
-
-.dashboard-heart-line {
+.dashboard-wave-head {
   display: flex;
-  height: 2.5rem;
-  align-items: center;
-  gap: 3px;
-  overflow: hidden;
-  color: oklch(0.7 0.23 12);
-  -webkit-mask-image: linear-gradient(to right, black 70%, transparent 100%);
-  mask-image: linear-gradient(to right, black 70%, transparent 100%);
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
 }
 
-.dashboard-heart-line span {
-  width: 5px;
-  height: 28%;
-  flex: none;
+.dashboard-wave-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1.35rem;
+}
+
+.wave-tab {
+  position: relative;
+  cursor: pointer;
+  padding: 0.25rem 0 0.5rem;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  transition: color 0.25s ease;
+}
+
+.wave-tab::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 4px;
+  height: 4px;
   border-radius: 999px;
   background: currentColor;
-  box-shadow: 0 0 10px color-mix(in oklab, currentColor 60%, transparent);
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 0.25s ease;
 }
 
-.dashboard-ring,
-.dashboard-sleep-ring {
+.wave-tab:hover,
+.wave-tab[aria-pressed="true"] {
+  color: var(--foreground);
+}
+
+.wave-tab[aria-pressed="true"]::after {
+  opacity: 1;
+}
+
+.dashboard-wave-readout {
   display: flex;
-  width: 8rem;
-  height: 8rem;
-  flex: none;
+  align-items: flex-end;
+  gap: 1.25rem;
+}
+
+.wave-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding-bottom: 0.1rem;
+  color: var(--foreground);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: opacity 0.25s ease;
+}
+
+.wave-link:hover {
+  opacity: 0.72;
+}
+
+.dashboard-wave-canvas {
+  position: relative;
+  margin-top: 0.35rem;
+}
+
+.dashboard-wave-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.2rem;
-  border: 1px solid color-mix(in oklab, var(--tile-tint, var(--primary)) 45%, transparent);
+  gap: 0.6rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.wave-form:focus-within {
+  outline: 1px solid color-mix(in oklab, var(--foreground) 32%, transparent);
+  outline-offset: 8px;
+  border-radius: 20px;
+}
+
+.wave-label {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  transition: color 0.25s ease;
+}
+
+.wave-label[data-active="true"] {
+  color: var(--foreground);
+}
+
+.wave-tab:focus-visible,
+.wave-link:focus-visible,
+.text-link:focus-visible {
+  outline: 1px solid var(--ring);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+/* Mesh grid: two glowing hero cards + a stacked frosted pair. */
+.dashboard-mesh-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.dashboard-card {
+  display: flex;
+  min-height: 236px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1.25rem;
+  text-align: center;
+}
+
+.mesh-icon {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
   border-radius: 999px;
-  background:
-    radial-gradient(
-      110% 110% at 30% 16%,
-      color-mix(in oklab, var(--tile-tint, var(--primary)) 42%, transparent) 0%,
-      transparent 62%
-    ),
-    var(--glass-tile-bg);
-  box-shadow:
-    inset 0 1px 0 oklch(1 0 0 / 0.22),
-    0 22px 46px -22px color-mix(in oklab, var(--tile-tint, var(--primary)) 78%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  color: #ffffff;
 }
 
-.dashboard-ring-blue {
-  --tile-tint: oklch(0.7 0.18 252);
+.mesh-label {
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
 }
 
-.dashboard-ring-water {
-  --tile-tint: oklch(0.8 0.13 205);
+.dashboard-card .mesh-label {
+  margin-top: 0.65rem;
 }
 
-.dashboard-sleep-ring {
-  --tile-tint: oklch(0.7 0.18 292);
+.mesh-value {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 0.85rem;
+  color: #ffffff;
+  font-family: var(--font-display);
 }
 
-.dashboard-activity-card {
-  border: 1px solid color-mix(in oklab, oklch(0.7 0.18 252) 34%, var(--glass-border));
-  border-radius: 28px;
-  background:
-    linear-gradient(
-      155deg,
-      color-mix(in oklab, oklch(0.64 0.2 352) 46%, transparent) 0%,
-      color-mix(in oklab, oklch(0.62 0.19 258) 30%, transparent) 48%,
-      transparent 100%
-    ),
-    var(--glass-bg);
-  box-shadow:
-    var(--glass-shadow),
-    inset 0 1px 0 var(--glass-edge);
-  -webkit-backdrop-filter: blur(28px) saturate(175%);
-  backdrop-filter: blur(28px) saturate(175%);
+.mesh-unit {
+  margin-bottom: 0.3rem;
+  color: rgba(255, 255, 255, 0.78);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
 
-.dashboard-activity-card .dashboard-icon {
-  color: oklch(0.97 0.02 320);
-  background: oklch(1 0 0 / 14%);
-  box-shadow: inset 0 0 0 1px oklch(1 0 0 / 18%);
+.mesh-wave {
+  width: 100%;
+  max-width: 15rem;
+  margin-top: 0.9rem;
+  color: #ffffff;
 }
 
-.dashboard-activity-link {
-  padding: 0.55rem 0.95rem;
-  border: 1px solid oklch(1 0 0 / 26%);
+.mesh-foot {
+  margin-top: 0.85rem;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 0.6875rem;
+  letter-spacing: 0.02em;
+}
+
+.dashboard-frost-stack {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.dashboard-frost-tile {
+  display: flex;
+  min-height: 108px;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.15rem 1.25rem;
+}
+
+.frost-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--foreground);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.frost-label svg {
+  color: var(--muted-foreground);
+}
+
+.frost-date {
+  white-space: nowrap;
+  color: var(--muted-foreground);
+  font-size: 0.6875rem;
+  letter-spacing: 0.02em;
+}
+
+.frost-icon {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
   border-radius: 999px;
-  color: oklch(0.98 0.01 300);
-  background: oklch(1 0 0 / 12%);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  background: color-mix(in oklab, var(--foreground) 7%, transparent);
+  box-shadow: inset 0 1px 1px color-mix(in oklab, var(--foreground) 14%, transparent);
+  color: var(--foreground);
+}
+
+.dashboard-duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.dashboard-activity,
+.dashboard-pattern,
+.dashboard-context {
+  padding: 1.5rem;
+}
+
+.dashboard-activity {
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-activity .mesh-value {
+  justify-content: flex-start;
+  margin-top: 1.25rem;
+}
+
+.dashboard-activity .mesh-foot {
+  margin-top: 0.5rem;
+}
+
+.dashboard-activity .mesh-wave {
+  max-width: none;
+  margin-top: 1.25rem;
+}
+
+.dashboard-pattern {
+  display: flex;
+  flex-direction: column;
+  min-height: 240px;
+}
+
+/* Floating glass dock inside the wide activity card. */
+.activity-dock {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 1.5rem;
+  padding: 0.4rem 0.45rem 0.4rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.28);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  color: #ffffff;
+}
+
+.activity-dock-item {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.75rem;
+  font-weight: 500;
   transition:
     background-color 0.25s ease,
-    transform 0.25s ease;
+    color 0.25s ease;
 }
 
-.dashboard-activity-link:hover {
-  background: oklch(1 0 0 / 22%);
-  transform: translateY(-1px);
+.activity-dock-item:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
 }
 
-.dashboard-sleep-card {
-  background:
-    linear-gradient(
-      155deg,
-      color-mix(in oklab, oklch(0.62 0.22 288) 32%, transparent) 0%,
-      transparent 62%
-    ),
-    var(--glass-bg);
+.activity-dock-orb {
+  display: grid;
+  width: 2.4rem;
+  height: 2.4rem;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  color: #16131c;
+  background: linear-gradient(150deg, #ffffff 0%, #f8f1ec 62%, #ffd9c7 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    0 12px 26px -10px rgba(255, 210, 190, 0.5);
+  transition: transform 0.25s ease;
 }
 
-.dashboard-insight-card {
-  background:
-    linear-gradient(
-      155deg,
-      color-mix(in oklab, oklch(0.8 0.13 72) 22%, transparent) 0%,
-      transparent 58%
-    ),
-    var(--glass-bg);
+.activity-dock-orb:hover {
+  transform: scale(1.05);
 }
 
-@media (min-width: 760px) {
-  .dashboard-top-grid {
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.35fr) minmax(0, 0.72fr);
+.text-link {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--foreground);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  transition: opacity 0.25s ease;
+}
+
+.text-link:hover {
+  opacity: 0.72;
+}
+
+.dashboard-pill {
+  padding: 0.5rem 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  color: var(--foreground);
+  background: var(--glass-chip-bg);
+  box-shadow: inset 0 1px 1px var(--glass-edge-soft);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  transition: background-color 0.25s ease;
+}
+
+.dashboard-pill:hover {
+  background: var(--accent);
+}
+
+.demo-bar {
+  background: transparent;
+}
+
+.demo-bar-active {
+  background: linear-gradient(180deg, rgba(255, 190, 90, 0.06), rgba(255, 190, 90, 0.015));
+}
+
+@media (min-width: 1024px) {
+  .dashboard-mesh-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.92fr);
   }
 
-  .dashboard-bottom-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .dashboard-frost-stack {
+    grid-column: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-frost-tile {
+    min-height: 0;
+  }
+
+  .dashboard-duo {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+
+  .dashboard-activity,
+  .dashboard-pattern,
+  .dashboard-context {
+    padding: 1.75rem;
   }
 }
 
-@media (max-width: 759px) {
-  .dashboard-side-metrics {
-    flex-direction: row;
+@media (max-width: 640px) {
+  .dashboard-wave-readout {
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .dashboard-wave-readout > div {
+    text-align: left;
+  }
+}
+
+@media (max-width: 520px) {
+  .dashboard-card {
+    min-height: 208px;
+    padding: 1.25rem 0.9rem;
+  }
+
+  .dashboard-frost-tile {
+    padding: 1rem;
+  }
+
+  .mesh-wave {
+    max-width: 12rem;
   }
 }
 
 /* Solid surface mode: opaque panels, no blur. */
 html[data-surface="solid"] {
+  --glass-surface: var(--card);
+  --glass-surface-strong: var(--card);
   --glass-bg: var(--card);
   --glass-bg-strong: var(--card);
   --glass-tile-bg: color-mix(in oklab, var(--card) 90%, var(--foreground));
   --glass-chip-bg: var(--secondary);
-  --glass-border: var(--border);
   --glass-edge: transparent;
-  --glass-highlight: transparent;
+  --glass-edge-soft: transparent;
+  --glass-shadow: 0 26px 60px -40px rgba(0, 0, 0, 0.7);
+  --mesh-edge: rgba(255, 255, 255, 0.14);
+}
+
+html[data-surface="solid"] .mesh-frost,
+html[data-surface="solid"] .mesh-calm {
+  --mesh-bg: var(--card);
 }
 
 html[data-surface="solid"] .glass-panel,
@@ -1005,15 +1390,12 @@ html[data-surface="solid"] .glass-tile,
 html[data-surface="solid"] .glass-chip,
 html[data-surface="solid"] .hub-card,
 html[data-surface="solid"] .surface-card,
+html[data-surface="solid"] .mesh-card,
 html[data-surface="solid"] .app-sidebar,
 html[data-surface="solid"] .app-header,
 html[data-surface="solid"] .mobile-dock,
-html[data-surface="solid"] .dashboard-chart,
 html[data-surface="solid"] .dashboard-pill,
-html[data-surface="solid"] .dashboard-activity-card,
-html[data-surface="solid"] .dashboard-activity-link,
-html[data-surface="solid"] .dashboard-ring,
-html[data-surface="solid"] .dashboard-sleep-ring,
+html[data-surface="solid"] .activity-dock,
 html[data-surface="solid"] .tile-tint {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;

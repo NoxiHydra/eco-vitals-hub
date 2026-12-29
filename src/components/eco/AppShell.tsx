@@ -19,11 +19,13 @@ export function AppShell({
   title,
   subtitle,
   header,
+  meta,
   children,
 }: {
   title: string;
   subtitle?: string;
   header?: ReactNode;
+  meta?: ReactNode;
   children: ReactNode;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -37,11 +39,11 @@ export function AppShell({
         Skip to content
       </a>
 
-      <aside className="app-sidebar fixed inset-y-0 left-0 z-40 hidden w-64 flex-col md:flex">
-        <Link to="/" className="block px-5 pb-6 pt-6" aria-label="Aurollis home">
+      <aside className="app-sidebar fixed inset-y-3 left-3 z-40 hidden w-[15.5rem] flex-col md:flex">
+        <Link to="/" className="block px-5 pb-5 pt-5" aria-label="Aurollis home">
           <Logo size="md" />
         </Link>
-        <p className="px-6 pb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+        <p className="px-6 pb-2 text-[10px] font-medium uppercase tracking-[0.2em] text-muted-foreground/80">
           Workspace
         </p>
         <nav aria-label="Main navigation" className="flex-1 overflow-y-auto px-3 pb-2">
@@ -64,9 +66,9 @@ export function AppShell({
             ))}
           </ul>
         </nav>
-        <div className="flex flex-col gap-3 px-3 pb-4">
+        <div className="flex flex-col gap-3 px-3 pb-3">
           <div className="flex items-center justify-between gap-2 px-2">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+            <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-muted-foreground/80">
               Appearance
             </span>
             <ThemeToggle />
@@ -77,7 +79,7 @@ export function AppShell({
 
       <MobileNav open={menuOpen} onOpenChange={setMenuOpen} />
 
-      <div className="md:pl-64">
+      <div className="md:pl-[17rem]">
         <header
           className="app-header sticky top-0 z-30 md:hidden"
           style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
@@ -91,16 +93,16 @@ export function AppShell({
         </header>
 
         <header className="app-header sticky top-0 z-30 hidden md:block">
-          <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-3 px-7 py-3.5 lg:px-9">
-            <p className="truncate text-sm text-muted-foreground">
-              Aurollis <span className="mx-1.5 text-primary">/</span>
-              <span className="font-semibold text-foreground">{title}</span>
+          <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-3 px-7 py-4 lg:px-9">
+            <p className="truncate text-[13px] text-muted-foreground">
+              Aurollis <span className="mx-1.5 text-muted-foreground/50">/</span>
+              <span className="font-medium text-foreground">{title}</span>
             </p>
             <Link
               to="/assistant"
-              className="dashboard-pill inline-flex items-center gap-2 text-xs font-semibold"
+              className="dashboard-pill inline-flex items-center gap-2 text-xs font-medium"
             >
-              <Sparkles className="size-3.5 text-primary" aria-hidden />
+              <Sparkles className="size-3.5" aria-hidden />
               Ask Aurollis
             </Link>
           </div>
@@ -110,25 +112,28 @@ export function AppShell({
 
         <main
           id="main-content"
-          className="mx-auto max-w-[1500px] px-4 pb-[calc(7.25rem+env(safe-area-inset-bottom,0px))] pt-5 sm:px-7 sm:pt-7 md:pb-16 lg:px-9 lg:pt-9"
+          className="mx-auto max-w-[1500px] px-4 pb-[calc(7.25rem+env(safe-area-inset-bottom,0px))] pt-6 sm:px-7 sm:pt-8 md:pb-16 lg:px-9 lg:pt-10"
         >
           {header ?? (
-            <div className="eco-fade-up mb-6 sm:mb-8">
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary sm:text-xs">
-                Your health, in focus
-              </p>
-              <h1 className="text-balance text-[1.65rem] font-semibold leading-tight tracking-tight sm:text-4xl">
-                {title}
-              </h1>
-              {subtitle && (
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                  {subtitle}
-                </p>
-              )}
+            <div className="eco-fade-up mb-8 sm:mb-10">
+              <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+                <div className="min-w-0">
+                  <p className="mb-3 text-sm text-muted-foreground">Your health, in focus</p>
+                  <h1 className="text-balance font-display text-[2.15rem] font-medium leading-[1.05] tracking-[-0.03em] sm:text-[3.1rem]">
+                    {title}
+                  </h1>
+                  {subtitle && (
+                    <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
+                      {subtitle}
+                    </p>
+                  )}
+                </div>
+                {meta ? <div className="shrink-0 pb-1">{meta}</div> : null}
+              </div>
             </div>
           )}
           {children}
-          <p className="mt-14 border-t border-border pt-6 text-xs leading-relaxed text-muted-foreground sm:mt-16">
+          <p className="mt-16 text-xs leading-relaxed text-muted-foreground/80">
             Aurollis compares your recent measurements with your own historical baseline. It does
             not diagnose conditions and is not a medical device. Always speak with a healthcare
             professional about health concerns.

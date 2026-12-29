@@ -10,16 +10,25 @@ const MODE_OPTIONS: ReadonlyArray<{ id: Theme; label: string; hint: string }> = 
 ];
 
 const AURA_BASE: Record<Theme, string> = {
-  dark: "#0b0a12",
-  light: "#f3f1fb",
+  dark: "#000000",
+  light: "#f4f2fb",
 };
 
-/** Swatch background for one wallpaper preset: three aura pools on its canvas. */
+/** One glow pool that fades through soft stops, like the live aura bloom. */
+function auraPool(hue: string, size: string, position: string) {
+  return `radial-gradient(${size} at ${position}, ${hue} 0%, color-mix(in oklab, ${hue} 50%, transparent) 30%, color-mix(in oklab, ${hue} 18%, transparent) 50%, color-mix(in oklab, ${hue} 5%, transparent) 66%, transparent 78%)`;
+}
+
+/** Swatch background for one wallpaper preset: the same four pools as the page aura. */
 function auraBackground(hues: [string, string, string], theme: Theme) {
+  // Dark mode stays pure black so the glowing mesh cards float; presets only tint light mode.
+  if (theme === "dark") return AURA_BASE.dark;
+  const [a, b, c] = hues;
   return [
-    `radial-gradient(120% 100% at 50% -6%, ${hues[0]} 0%, transparent 66%)`,
-    `radial-gradient(95% 85% at 100% 28%, ${hues[1]} 0%, transparent 70%)`,
-    `radial-gradient(95% 85% at 0% 78%, ${hues[2]} 0%, transparent 70%)`,
+    auraPool(a, "58% 54%", "14% 2%"),
+    auraPool(b, "52% 50%", "92% 20%"),
+    auraPool(c, "58% 54%", "88% 98%"),
+    auraPool(b, "50% 46%", "2% 78%"),
     AURA_BASE[theme],
   ].join(", ");
 }
@@ -156,7 +165,7 @@ export function AppearanceSection() {
           Aura background
         </h3>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          Each preset is a gradient light field tuned for the current mode.
+          Each preset tints the light canvas. Dark mode stays pure black so the glow cards float.
         </p>
         <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
           {WALLPAPER_OPTIONS.map((option) => {
