@@ -84,7 +84,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      {
+        name: "viewport",
+        content: "width=device-width, initial-scale=1, viewport-fit=cover",
+      },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-title", content: "Aurollis" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { title: "Aurollis — personal health baseline & early-warning system" },
       {
         name: "description",
@@ -92,7 +99,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Aurollis learns your personal health baseline, detects meaningful changes early, explains them and suggests safe next steps.",
       },
       { name: "author", content: "Aurollis" },
-      { name: "theme-color", content: "#09131d" },
+      { name: "theme-color", content: "#08070d" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -102,17 +109,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700&family=Sacramento&display=swap",
       },
-      {
-        rel: "icon",
-        href: "/aurollis-icon-dark-transparent.png",
-        type: "image/png",
-      },
-      {
-        rel: "apple-touch-icon",
-        href: "/aurollis-icon-dark-transparent.png",
-      },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
+      { rel: "manifest", href: "/site.webmanifest" },
     ],
   }),
   shellComponent: RootShell,

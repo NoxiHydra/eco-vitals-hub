@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent, type KeyboardEvent } from "react";
 import { toast } from "sonner";
 
 import { CheckInbox } from "@/components/eco/CheckInbox";
+import { Logo } from "@/components/eco/Logo";
 import { ThemeToggle } from "@/components/eco/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -160,21 +161,8 @@ function LoginPage() {
   return (
     <main className="relative flex min-h-screen flex-col px-4 py-5 text-foreground sm:px-6 sm:py-8">
       <div className="flex items-center justify-between gap-3">
-        <Link to="/" aria-label="Aurollis home" className="block w-36 sm:w-44">
-          <img
-            src="/aurollis-logo-light-transparent.png"
-            alt="Aurollis — Understand Your Health. Earlier."
-            className="w-full dark:hidden"
-            width={1695}
-            height={325}
-          />
-          <img
-            src="/aurollis-logo-dark-transparent.png"
-            alt="Aurollis — Understand Your Health. Earlier."
-            className="hidden w-full dark:block"
-            width={890}
-            height={185}
-          />
+        <Link to="/" aria-label="Aurollis home" className="block">
+          <Logo size="sm" />
         </Link>
         <ThemeToggle />
       </div>

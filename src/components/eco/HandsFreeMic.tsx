@@ -354,9 +354,9 @@ export function HandsFreeMic() {
   const active = state !== "idle";
 
   return (
-    <div className="fixed bottom-24 right-4 z-50 flex w-[min(22rem,calc(100vw-2rem))] flex-col items-end gap-3 print:hidden sm:bottom-28 sm:right-6">
+    <div className="fixed bottom-[calc(9.75rem+env(safe-area-inset-bottom,0px))] right-4 z-50 flex w-[min(22rem,calc(100vw-2rem))] flex-col items-end gap-3 print:hidden md:bottom-28 md:right-6">
       {active ? (
-        <div className="w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-border bg-card p-5 text-center text-sm text-card-foreground shadow-2xl">
+        <div className="glass-strong w-[min(22rem,calc(100vw-2rem))] !rounded-2xl p-5 text-center text-sm text-card-foreground">
           <div className="flex items-center justify-between gap-3">
             <span className="flex min-w-0 flex-1 items-center justify-center gap-2 font-semibold">
               {state === "thinking" || state === "transcribing" ? (
@@ -435,7 +435,7 @@ export function HandsFreeMic() {
               : "Wake-word listening is on — say Hey Aurollis"
             : "Voice is unavailable in this browser"
         }
-        className={`fixed bottom-5 right-5 grid size-14 place-items-center rounded-full shadow-lift transition-transform hover:-translate-y-0.5 sm:bottom-6 sm:right-6 ${
+        className={`fixed bottom-[calc(6.25rem+env(safe-area-inset-bottom,0px))] right-4 grid size-14 place-items-center rounded-full shadow-lift transition-transform hover:-translate-y-0.5 md:bottom-6 md:right-6 ${
           active ? "bg-primary text-primary-foreground" : "glass-strong text-primary"
         }`}
       >

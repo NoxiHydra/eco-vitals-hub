@@ -3,11 +3,12 @@ import { Link } from "@tanstack/react-router";
 import { X } from "lucide-react";
 
 import { AccountCard } from "./AccountCard";
+import { Logo } from "./Logo";
 import { NAV } from "./nav";
 
 /**
- * Mobile navigation: a side drawer that slides in from the left over a blurred
- * backdrop, carrying the main nav and the same account card as the desktop sidebar.
+ * Phone drawer opened from the dock's "More" button: the full workspace nav
+ * plus the same account card as the desktop sidebar.
  */
 export function MobileNav({
   open,
@@ -22,7 +23,11 @@ export function MobileNav({
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-background/55 backdrop-blur-md duration-300 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
         <DialogPrimitive.Content
           aria-describedby={undefined}
-          className="fixed inset-y-0 left-0 z-50 flex w-[min(19.5rem,88vw)] flex-col rounded-r-3xl border-r border-border bg-card/85 text-foreground shadow-2xl backdrop-blur-2xl outline-none duration-300 data-[state=open]:animate-in data-[state=open]:slide-in-from-left data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left"
+          className="glass-strong fixed inset-y-0 left-0 z-50 flex w-[min(20rem,88vw)] flex-col !rounded-l-none !rounded-r-[2rem] text-foreground outline-none duration-300 data-[state=open]:animate-in data-[state=open]:slide-in-from-left data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left"
+          style={{
+            paddingTop: "env(safe-area-inset-top, 0px)",
+            paddingBottom: "env(safe-area-inset-bottom, 0px)",
+          }}
         >
           <DialogPrimitive.Title className="sr-only">Navigation</DialogPrimitive.Title>
 
@@ -33,20 +38,7 @@ export function MobileNav({
               className="block min-w-0"
               aria-label="Aurollis home"
             >
-              <img
-                src="/aurollis-logo-light-transparent.png"
-                alt="Aurollis — Understand Your Health. Earlier."
-                className="h-9 w-auto dark:hidden"
-                width={1695}
-                height={325}
-              />
-              <img
-                src="/aurollis-logo-dark-transparent.png"
-                alt="Aurollis — Understand Your Health. Earlier."
-                className="hidden h-9 w-auto dark:block"
-                width={890}
-                height={185}
-              />
+              <Logo size="sm" />
             </Link>
             <DialogPrimitive.Close
               className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-border bg-card/60 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -67,13 +59,13 @@ export function MobileNav({
                     to={to}
                     onClick={() => onOpenChange(false)}
                     activeOptions={{ exact: to === "/" }}
-                    className="nav-link flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                    className="nav-link flex items-center gap-3 rounded-2xl px-4 py-3.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                     activeProps={{
                       className:
-                        "nav-link nav-link-active flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm font-semibold text-foreground",
+                        "nav-link nav-link-active flex items-center gap-3 rounded-2xl px-4 py-3.5 text-sm font-semibold text-foreground",
                     }}
                   >
-                    <Icon className="size-4" aria-hidden />
+                    <Icon className="size-[18px]" aria-hidden />
                     {label}
                   </Link>
                 </li>
