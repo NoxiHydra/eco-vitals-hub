@@ -3,14 +3,15 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/eco/AppShell";
+import { DottedNumber } from "@/components/eco/DottedNumber";
+import { MetricTabs } from "@/components/eco/MetricTabs";
 import { MetricTrendChart } from "@/components/eco/MetricTrendChart";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useEco } from "@/lib/eco/provider";
-import { METRICS, METRIC_KEYS, formatMetric, type MetricKey } from "@/lib/eco/types";
+import { METRICS, METRIC_KEYS, formatMetricValue, type MetricKey } from "@/lib/eco/types";
 
 const TITLE = "Vitals — log sleep, activity, hydration, heart rate & BMI";
 const DESCRIPTION =
@@ -149,28 +150,38 @@ function VitalsPage() {
   return (
     <AppShell title="Vitals" subtitle="Log your measurements and see how they change over time.">
       <div className="space-y-10">
-        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {METRIC_KEYS.map((key) => (
-            <div key={key} className="glass-panel p-5">
-              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                {METRICS[key].label} today
-              </p>
-              <p className="mt-2 font-display text-2xl font-bold">
-                {formatMetric(key, latest?.[key])}
-              </p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Baseline{" "}
-                {baseline.metrics[key]
-                  ? formatMetric(key, baseline.metrics[key]!.baseline)
-                  : "learning"}
-              </p>
-            </div>
-          ))}
+        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Today's vitals">
+          {METRIC_KEYS.map((key) => {
+            const meta = METRICS[key];
+            const value = latest?.[key];
+            const baselineValue = baseline.metrics[key]?.baseline;
+            return (
+              <div key={key} className="glass-panel p-5">
+                <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                  {meta.label} today
+                </p>
+                <p className="mt-3 flex items-end gap-1.5">
+                  <DottedNumber
+                    value={formatMetricValue(key, value)}
+                    size={28}
+                    label={`${meta.label} today ${formatMetricValue(key, value)} ${meta.unit}`}
+                  />
+                  <span className="mb-0.5 text-xs text-muted-foreground">{meta.unit}</span>
+                </p>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Baseline{" "}
+                  {baselineValue !== undefined
+                    ? `${formatMetricValue(key, baselineValue)} ${meta.unit}`
+                    : "learning"}
+                </p>
+              </div>
+            );
+          })}
         </section>
 
         <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
           <section className="glass-panel p-6">
-            <h2 className="text-xl font-bold">Log a day</h2>
+            <h2 className="font-display text-xl font-medium tracking-tight">Log a day</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Leave a field empty to skip it. Saving the same date updates that day.
             </p>
@@ -269,7 +280,7 @@ function VitalsPage() {
           </section>
 
           <section className="glass-panel p-6">
-            <h2 className="text-xl font-bold">BMI calculator</h2>
+            <h2 className="font-display text-xl font-medium tracking-tight">BMI calculator</h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-3">
               <Field label="Age" id="age">
                 <Input
@@ -309,7 +320,9 @@ function VitalsPage() {
               </Button>
             </div>
 
-            <h3 className="mt-8 font-display text-base font-bold">Saved BMI records</h3>
+            <h3 className="mt-8 font-display text-base font-medium tracking-tight">
+              Saved BMI records
+            </h3>
             {dataset.bmi.length === 0 ? (
               <p className="mt-2 text-sm text-muted-foreground">No BMI records yet.</p>
             ) : (
@@ -317,7 +330,7 @@ function VitalsPage() {
                 {dataset.bmi.slice(0, 6).map((r) => (
                   <li
                     key={r.id}
-                    className="flex flex-wrap items-baseline justify-between gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm"
+                    className="glass-tile flex flex-wrap items-baseline justify-between gap-2 px-4 py-2.5 text-sm"
                   >
                     <span className="font-semibold">BMI {r.bmi}</span>
                     <span className="text-muted-foreground">{r.status}</span>
@@ -335,18 +348,10 @@ function VitalsPage() {
           </section>
         </div>
 
-        <section className="glass-panel p-6">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-xl font-bold">History</h2>
-            <Tabs value={metric} onValueChange={(v) => setMetric(v as MetricKey)}>
-              <TabsList className="h-auto w-full flex-wrap justify-start sm:h-9 sm:w-auto">
-                {METRIC_KEYS.map((k) => (
-                  <TabsTrigger key={k} value={k}>
-                    {METRICS[k].label}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
+        <section className="glass-panel p-6" aria-label="Measurement history">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-display text-xl font-medium tracking-tight">History</h2>
+            <MetricTabs value={metric} onValueChange={setMetric} />
           </div>
           <MetricTrendChart records={records} baseline={baseline} metric={metric} days={30} />
         </section>

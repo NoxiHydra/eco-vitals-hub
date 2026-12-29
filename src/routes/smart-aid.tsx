@@ -152,17 +152,19 @@ function SmartAidPage() {
       title="Smart Aid"
       subtitle="Report an incident and get calm first-response guidance. Smart Aid never replaces emergency services."
     >
-      <section
-        aria-label="Emergency Mode"
-        className="glass-panel mb-6 border-status-important/35 p-6"
-      >
+      <section aria-label="Emergency Mode" className="mesh-card mesh-rose mb-6 rounded-[32px] p-6">
         <div className="flex flex-wrap items-center gap-4">
-          <span className="eco-pulse-ring grid size-11 shrink-0 place-items-center rounded-full bg-status-important/15 text-status-important">
+          <span className="eco-pulse-ring grid size-11 shrink-0 place-items-center rounded-full bg-white/20 text-white">
             <Siren className="size-5" aria-hidden />
           </span>
           <div className="min-w-56 flex-1">
-            <h2 className="font-display text-lg font-bold">Emergency Mode</h2>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-white/75">
+              Urgent help
+            </p>
+            <h2 className="mt-1 font-display text-lg font-medium tracking-tight text-white">
+              Emergency Mode
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
               Saves your location and a health summary as an emergency record for the responder
               dashboard. Calling, messaging and sharing always ask for your confirmation first.
             </p>
@@ -197,22 +199,60 @@ function SmartAidPage() {
         </p>
       </section>
 
-      <section className="glass-panel mb-6 p-6" aria-label="Smart Aid Watch">
-        <div className="flex flex-wrap items-center justify-between gap-4"><div className="flex items-center gap-3"><span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary"><Watch className="size-5" aria-hidden /></span><div><h2 className="text-lg font-semibold">Smart Aid Watch</h2><p className="text-sm text-muted-foreground">Wearable emergency support</p></div></div><span className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">No watch connected</span></div>
-        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">Watch connectivity and live wearable health data are not available yet. The simulated watch SOS above is for testing only.</p>
+      <section
+        className="mesh-card mesh-frost mb-6 rounded-[32px] p-6"
+        aria-label="Smart Aid Watch"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <span className="grid size-11 place-items-center rounded-full bg-foreground/10 text-foreground">
+              <Watch className="size-5" aria-hidden />
+            </span>
+            <div>
+              <h2 className="font-display text-lg font-medium tracking-tight">Smart Aid Watch</h2>
+              <p className="text-sm text-muted-foreground">Wearable emergency support</p>
+            </div>
+          </div>
+          <span className="glass-chip px-3.5 py-1.5 text-xs text-muted-foreground">
+            No watch connected
+          </span>
+        </div>
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+          Watch connectivity and live wearable health data are not available yet. The simulated
+          watch SOS above is for testing only.
+        </p>
       </section>
       <section className="glass-panel mb-6 p-6" aria-label="Emergency response network">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Emergency response network</p>
-        <h2 className="mt-2 text-xl font-semibold">Know what happens next</h2>
+        <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+          Emergency response network
+        </p>
+        <h2 className="mt-2 font-display text-xl font-medium tracking-tight">
+          Know what happens next
+        </h2>
         <div className="mt-5 grid gap-3 md:grid-cols-3">
-          <div className="glass-tile p-4"><p className="font-semibold">1. Save a report</p><p className="mt-1 text-sm text-muted-foreground">Incident reports on this page are saved on this device.</p></div>
-          <div className="glass-tile p-4"><p className="font-semibold">2. Contact emergency services</p><p className="mt-1 text-sm text-muted-foreground">Call your local emergency number directly when someone is in danger.</p></div>
-          <div className="glass-tile p-4"><p className="font-semibold">3. Department response</p><p className="mt-1 text-sm text-muted-foreground">Automatic routing and department receipt are not confirmed for these reports.</p></div>
+          <div className="glass-tile p-4">
+            <p className="font-medium">1. Save a report</p>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+              Incident reports on this page are saved on this device.
+            </p>
+          </div>
+          <div className="glass-tile p-4">
+            <p className="font-medium">2. Contact emergency services</p>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+              Call your local emergency number directly when someone is in danger.
+            </p>
+          </div>
+          <div className="glass-tile p-4">
+            <p className="font-medium">3. Department response</p>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+              Automatic routing and department receipt are not confirmed for these reports.
+            </p>
+          </div>
         </div>
       </section>
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
         <section className="glass-panel p-6">
-          <h2 className="text-xl font-bold">Report an incident</h2>
+          <h2 className="font-display text-xl font-medium tracking-tight">Report an incident</h2>
           <div className="mt-5 space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="type" className="text-xs font-semibold text-muted-foreground">
@@ -248,7 +288,7 @@ function SmartAidPage() {
                 type="button"
                 onClick={detectLocation}
                 disabled={locating}
-                className="mt-1.5 inline-flex items-center gap-2 rounded-full border border-border bg-card/50 px-3 py-1.5 text-xs font-semibold text-primary transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-soft disabled:cursor-not-allowed disabled:opacity-50"
+                className="glass-chip mt-1.5 inline-flex cursor-pointer items-center gap-2 px-3.5 py-2 text-xs font-semibold text-primary transition-all hover:-translate-y-0.5 hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <LocateFixed className={`size-3.5 ${locating ? "animate-spin" : ""}`} aria-hidden />
                 {locating ? "Detecting…" : "Detect my current location"}
@@ -287,10 +327,12 @@ function SmartAidPage() {
         </section>
 
         <aside className="space-y-4">
-          <div className="glass-panel border-status-important/35 p-5">
+          <div className="mesh-card mesh-frost mesh-status-important p-5">
             <div className="flex items-center gap-2">
               <AlertTriangle className="size-4 text-status-important" aria-hidden />
-              <h2 className="font-display text-base font-bold">Immediate guidance</h2>
+              <h2 className="font-display text-base font-medium tracking-tight">
+                Immediate guidance
+              </h2>
             </div>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
               {guidance.map((g) => (
@@ -307,7 +349,7 @@ function SmartAidPage() {
           <div className="glass-panel p-5">
             <div className="flex items-center gap-2">
               <LifeBuoy className="size-4 text-primary" aria-hidden />
-              <h2 className="font-display text-base font-bold">Saved reports</h2>
+              <h2 className="font-display text-base font-medium tracking-tight">Saved reports</h2>
             </div>
             {dataset.aid.length === 0 ? (
               <p className="mt-3 text-sm text-muted-foreground">No reports saved yet.</p>

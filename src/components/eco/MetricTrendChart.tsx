@@ -1,17 +1,22 @@
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ReferenceArea,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { useState } from "react";
 
+import { DottedNumber } from "@/components/eco/DottedNumber";
+import { HairlineWaveform, type WavePoint } from "@/components/eco/HairlineWaveform";
 import type { BaselineResult } from "@/lib/eco/baseline";
-import { METRICS, type DailyRecord, type MetricKey } from "@/lib/eco/types";
+import { METRICS, formatMetricValue, type DailyRecord, type MetricKey } from "@/lib/eco/types";
 
+function shortDate(iso: string) {
+  return new Date(`${iso}T12:00:00Z`).toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+  });
+}
+
+/**
+ * Metric history drawn as a hairline tick waveform, matching the dashboard's
+ * hero reading instead of a boxed chart. The typical personal range stays in
+ * the readout so the baseline comparison is not lost.
+ */
 export function MetricTrendChart({
   records,
   baseline,
@@ -24,62 +29,72 @@ export function MetricTrendChart({
   days?: number;
 }) {
   const meta = METRICS[metric];
-  const m = baseline.metrics[metric];
-  const data = records.slice(-days).map((r) => ({
-    date: r.date.slice(5),
-    value: r[metric] ?? null,
-  }));
+  const range = baseline.metrics[metric];
+  const [active, setActive] = useState<WavePoint | null>(null);
+
+  const points: WavePoint[] = records
+    .slice(-days)
+    .filter((record) => typeof record[metric] === "number")
+    .map((record) => ({ label: shortDate(record.date), value: record[metric] as number }));
+
+  const shown =
+    active && points.some((point) => point.label === active.label)
+      ? active
+      : (points[points.length - 1] ?? null);
 
   return (
-    <div className="h-64 w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-          <defs>
-            <linearGradient id={`fill-${metric}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--color-primary)" stopOpacity={0.35} />
-              <stop offset="100%" stopColor="var(--color-primary)" stopOpacity={0.02} />
-            </linearGradient>
-          </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
-          <XAxis
-            dataKey="date"
-            tick={{ fontSize: 11, fill: "var(--color-muted-foreground)" }}
-            interval="preserveStartEnd"
-          />
-          <YAxis
-            tick={{ fontSize: 11, fill: "var(--color-muted-foreground)" }}
-            width={46}
-            domain={["auto", "auto"]}
-          />
-          {m ? (
-            <ReferenceArea
-              y1={m.low}
-              y2={m.high}
-              fill="var(--color-status-normal)"
-              fillOpacity={0.12}
+    <div>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <div>
+          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+            {meta.label} · last {days} days
+          </p>
+          <p className="mt-2 flex items-end gap-1.5">
+            <DottedNumber
+              value={shown ? formatMetricValue(metric, shown.value) : "—"}
+              size={32}
+              label={
+                shown
+                  ? `${meta.label} ${formatMetricValue(metric, shown.value)} ${meta.unit}`
+                  : `No ${meta.label.toLowerCase()} readings`
+              }
             />
-          ) : null}
-          <Tooltip
-            contentStyle={{
-              borderRadius: 12,
-              border: "1px solid var(--color-border)",
-              fontSize: 12,
-            }}
-            formatter={(value: number | string) => [`${value} ${meta.unit}`, meta.label]}
+            <span className="mb-0.5 text-xs text-muted-foreground">{meta.unit}</span>
+          </p>
+          <p className="mt-2 text-[11px] text-muted-foreground">
+            {shown ? shown.label : "No readings in this window"}
+            {range
+              ? ` · typical ${formatMetricValue(metric, range.low)}–${formatMetricValue(metric, range.high)} ${meta.unit}`
+              : ""}
+          </p>
+        </div>
+        {range ? (
+          <span className="glass-chip px-3.5 py-1.5 text-[11px] text-muted-foreground">
+            Personal range {formatMetricValue(metric, range.low)}–
+            {formatMetricValue(metric, range.high)} {meta.unit}
+          </span>
+        ) : null}
+      </div>
+
+      <div className="mt-4">
+        {points.length > 0 ? (
+          <HairlineWaveform
+            key={metric}
+            points={points}
+            height={172}
+            unit={meta.unit}
+            label={`Scrub ${meta.label.toLowerCase()} readings`}
+            onActiveChange={setActive}
           />
-          <Area
-            type="monotone"
-            dataKey="value"
-            stroke="var(--color-primary)"
-            strokeWidth={2.5}
-            fill={`url(#fill-${metric})`}
-            connectNulls
-          />
-        </AreaChart>
-      </ResponsiveContainer>
-      <p className="mt-2 text-xs text-muted-foreground">
-        Shaded band = your typical personal range for {meta.label.toLowerCase()}.
-      </p>
+        ) : (
+          <>
+            <HairlineWaveform points={[]} height={172} />
+            <p className="mt-3 text-center text-sm text-muted-foreground">
+              Your {meta.label.toLowerCase()} trend starts with your first logged reading.
+            </p>
+          </>
+        )}
+      </div>
     </div>
   );
 }

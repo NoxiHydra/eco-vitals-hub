@@ -43,10 +43,10 @@ export const WALLPAPER_OPTIONS: ReadonlyArray<WallpaperOption> = [
   {
     id: "violet",
     label: "Violet",
-    hint: "Indigo bloom on a black canvas",
+    hint: "Sage mist on a black canvas",
     hues: {
       dark: ["oklch(0.6 0.25 282)", "oklch(0.62 0.2 250)", "oklch(0.58 0.25 326)"],
-      light: ["oklch(0.74 0.18 286)", "oklch(0.78 0.12 245)", "oklch(0.8 0.14 322)"],
+      light: ["oklch(0.89 0.035 160)", "oklch(0.9 0.03 210)", "oklch(0.92 0.03 135)"],
     },
   },
   {
@@ -55,7 +55,7 @@ export const WALLPAPER_OPTIONS: ReadonlyArray<WallpaperOption> = [
     hint: "Rose, cobalt and amber glass",
     hues: {
       dark: ["oklch(0.62 0.27 6)", "oklch(0.48 0.25 268)", "oklch(0.8 0.17 68)"],
-      light: ["oklch(0.82 0.13 5)", "oklch(0.78 0.12 262)", "oklch(0.88 0.11 70)"],
+      light: ["oklch(0.9 0.045 5)", "oklch(0.9 0.045 262)", "oklch(0.92 0.05 70)"],
     },
   },
   {
@@ -64,7 +64,7 @@ export const WALLPAPER_OPTIONS: ReadonlyArray<WallpaperOption> = [
     hint: "Amber spotlight with rose edges",
     hues: {
       dark: ["oklch(0.8 0.17 64)", "oklch(0.64 0.23 22)", "oklch(0.52 0.16 335)"],
-      light: ["oklch(0.86 0.13 62)", "oklch(0.76 0.17 22)", "oklch(0.74 0.14 330)"],
+      light: ["oklch(0.9 0.045 62)", "oklch(0.89 0.05 25)", "oklch(0.91 0.04 330)"],
     },
   },
   {
@@ -73,7 +73,7 @@ export const WALLPAPER_OPTIONS: ReadonlyArray<WallpaperOption> = [
     hint: "Jade, mint and sea blue",
     hues: {
       dark: ["oklch(0.68 0.14 164)", "oklch(0.58 0.19 248)", "oklch(0.58 0.2 288)"],
-      light: ["oklch(0.76 0.1 165)", "oklch(0.76 0.12 245)", "oklch(0.74 0.13 285)"],
+      light: ["oklch(0.9 0.04 165)", "oklch(0.9 0.04 245)", "oklch(0.91 0.04 285)"],
     },
   },
   {
@@ -82,7 +82,7 @@ export const WALLPAPER_OPTIONS: ReadonlyArray<WallpaperOption> = [
     hint: "Soft pink, peach and lilac",
     hues: {
       dark: ["oklch(0.68 0.22 355)", "oklch(0.82 0.13 50)", "oklch(0.6 0.18 300)"],
-      light: ["oklch(0.84 0.1 355)", "oklch(0.9 0.08 55)", "oklch(0.82 0.1 300)"],
+      light: ["oklch(0.91 0.04 355)", "oklch(0.92 0.04 55)", "oklch(0.91 0.04 300)"],
     },
   },
 ];
