@@ -24,6 +24,31 @@ export interface VoiceCaptureHandle {
   cancel: () => void;
 }
 
+/** Number of microphone captures currently holding an open stream. */
+let openCaptures = 0;
+
+/**
+ * True while any capture is open (wake listener, command capture, assistant
+ * dictation). Callers use this to avoid opening a second stream on the same
+ * microphone.
+ */
+export function isVoiceCaptureActive(): boolean {
+  return openCaptures > 0;
+}
+
+const captureStartListeners = new Set<() => void>();
+
+/**
+ * Subscribe to foreground captures opening (not `background: true` ones, such
+ * as the wake listener). Background listeners use this to release the mic.
+ */
+export function onVoiceCaptureStart(listener: () => void): () => void {
+  captureStartListeners.add(listener);
+  return () => {
+    captureStartListeners.delete(listener);
+  };
+}
+
 export function voiceCaptureSupported(): boolean {
   return (
     typeof window !== "undefined" &&
@@ -51,6 +76,8 @@ function pickMimeType(): string | null {
 const SPEECH_RMS_THRESHOLD = 0.015;
 /** Recordings shorter than this are discarded as accidental noise. */
 const MIN_RECORDING_MS = 500;
+/** How often the analyser is sampled while recording. */
+const METER_INTERVAL_MS = 100;
 
 /**
  * Records one utterance from the microphone. Recording stops automatically
@@ -68,6 +95,12 @@ export async function startVoiceCapture(opts: {
   maxDurationMs?: number;
   /** Max wait for the first sound before giving up quietly. */
   noSpeechMs?: number;
+  /** RMS above which audio counts as speech. Raise it for noisy wake windows. */
+  speechRmsThreshold?: number;
+  /** Speech shorter than this is noise — the window ends via `onEmpty`. */
+  minSpeechMs?: number;
+  /** Ambient listener capture: yields the mic when a foreground capture starts. */
+  background?: boolean;
 }): Promise<VoiceCaptureHandle | null> {
   if (!voiceCaptureSupported()) {
     opts.onError(
@@ -82,6 +115,8 @@ export async function startVoiceCapture(opts: {
   const silenceMs = opts.silenceMs ?? 2000;
   const maxDurationMs = opts.maxDurationMs ?? 30000;
   const noSpeechMs = opts.noSpeechMs ?? 10000;
+  const speechThreshold = opts.speechRmsThreshold ?? SPEECH_RMS_THRESHOLD;
+  const minSpeechMs = opts.minSpeechMs ?? 0;
 
   let stream: MediaStream;
   try {
@@ -113,7 +148,8 @@ export async function startVoiceCapture(opts: {
 
   let cancelled = false;
   let finished = false;
-  let hasSpeech = false;
+  let detectedSpeech = false;
+  let speechMs = 0;
   let lastSpeechAt = Date.now();
   const startedAt = Date.now();
 
@@ -139,29 +175,35 @@ export async function startVoiceCapture(opts: {
           sum += v * v;
         }
         const rms = Math.sqrt(sum / buffer.length);
-        if (rms > SPEECH_RMS_THRESHOLD) {
-          hasSpeech = true;
+        if (rms > speechThreshold) {
+          detectedSpeech = true;
+          speechMs += METER_INTERVAL_MS;
           lastSpeechAt = Date.now();
-        } else if (hasSpeech && Date.now() - lastSpeechAt >= silenceMs) {
+        } else if (detectedSpeech && Date.now() - lastSpeechAt >= silenceMs) {
           finish();
-        } else if (!hasSpeech && Date.now() - startedAt >= noSpeechMs) {
+        } else if (!detectedSpeech && Date.now() - startedAt >= noSpeechMs) {
           // Nobody started speaking — end this take quietly instead of
           // holding the microphone open until maxDurationMs.
           finish();
         }
-      }, 100);
+      }, METER_INTERVAL_MS);
     }
   } catch {
     audioContext = null;
   }
 
   let maxTimer: ReturnType<typeof setTimeout> | null = null;
+  let released = false;
 
   const cleanup = () => {
     if (meter !== null) clearInterval(meter);
     if (maxTimer !== null) clearTimeout(maxTimer);
     stream.getTracks().forEach((track) => track.stop());
     void audioContext?.close().catch(() => undefined);
+    if (!released) {
+      released = true;
+      openCaptures = Math.max(0, openCaptures - 1);
+    }
   };
 
   const emit = () => {
@@ -169,7 +211,8 @@ export async function startVoiceCapture(opts: {
     if (cancelled) return;
     const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
     const longEnough = Date.now() - startedAt >= MIN_RECORDING_MS;
-    if (!hasSpeech || !longEnough || blob.size === 0) {
+    const spokeEnough = detectedSpeech && speechMs >= minSpeechMs;
+    if (!spokeEnough || !longEnough || blob.size === 0) {
       opts.onEmpty?.();
       return;
     }
@@ -197,7 +240,11 @@ export async function startVoiceCapture(opts: {
     if (!cancelled) opts.onError("recorder-error", "The recording failed. Please try again.");
   };
 
+  openCaptures += 1;
   recorder.start(250);
+  if (!opts.background) {
+    for (const listener of captureStartListeners) listener();
+  }
   maxTimer = setTimeout(finish, maxDurationMs);
 
   return {
@@ -213,7 +260,33 @@ export async function startVoiceCapture(opts: {
 /* Transcription upload (primary path)                                      */
 /* ------------------------------------------------------------------------ */
 
-export type TranscriptionOutcome = { ok: true; transcript: string } | { ok: false; error: string };
+export type TranscriptionFailureCode =
+  "rate-limited" | "timeout" | "network" | "not-configured" | "rejected" | "failed";
+
+export type TranscriptionOutcome =
+  | { ok: true; transcript: string }
+  | { ok: false; error: string; code: TranscriptionFailureCode; retryAfterMs?: number };
+
+/**
+ * Shared client-side pause after the STT endpoint reports a rate limit, so no
+ * voice surface (wake word, dictation, assistant) keeps hammering it.
+ */
+let transcriptionCooldownUntil = 0;
+
+function readRetryAfterMs(
+  response: Response,
+  payload: { retryAfterMs?: unknown },
+): number | undefined {
+  if (typeof payload.retryAfterMs === "number" && Number.isFinite(payload.retryAfterMs)) {
+    return Math.min(120_000, Math.max(0, payload.retryAfterMs));
+  }
+  const header = response.headers.get("retry-after");
+  if (header) {
+    const seconds = Number(header);
+    if (Number.isFinite(seconds) && seconds > 0) return Math.min(120_000, seconds * 1000);
+  }
+  return undefined;
+}
 
 /**
  * Uploads one recording to the server-side Whisper STT endpoint. Aborted
@@ -224,6 +297,16 @@ export async function transcribeBlob(
   language = "en",
   timeoutMs = 20000,
 ): Promise<TranscriptionOutcome> {
+  const waitMs = transcriptionCooldownUntil - Date.now();
+  if (waitMs > 0) {
+    return {
+      ok: false,
+      code: "rate-limited",
+      retryAfterMs: waitMs,
+      error: "Voice is cooling down for a moment — I'll be ready again shortly.",
+    };
+  }
+
   const form = new FormData();
   form.append("audio", blob, "voice.webm");
   form.append("language", language);
@@ -237,15 +320,20 @@ export async function transcribeBlob(
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === "TimeoutError") {
-      return { ok: false, error: "Transcription took too long. Please try again." };
+      return {
+        ok: false,
+        code: "timeout",
+        error: "Transcription took too long. Please try again.",
+      };
     }
     return {
       ok: false,
+      code: "network",
       error: "Voice transcription couldn't connect. Please check your connection.",
     };
   }
 
-  let payload: { transcript?: unknown; error?: unknown } = {};
+  let payload: { transcript?: unknown; error?: unknown; retryAfterMs?: unknown } = {};
   try {
     payload = (await response.json()) as typeof payload;
   } catch {
@@ -253,8 +341,22 @@ export async function transcribeBlob(
   }
 
   if (!response.ok) {
+    const code: TranscriptionFailureCode =
+      response.status === 429
+        ? "rate-limited"
+        : response.status === 503
+          ? "not-configured"
+          : response.status === 400 || response.status === 413 || response.status === 415
+            ? "rejected"
+            : "failed";
+    const retryAfterMs = code === "rate-limited" ? readRetryAfterMs(response, payload) : undefined;
+    if (code === "rate-limited") {
+      transcriptionCooldownUntil = Date.now() + (retryAfterMs ?? 12_000);
+    }
     return {
       ok: false,
+      code,
+      ...(retryAfterMs !== undefined ? { retryAfterMs } : {}),
       error:
         typeof payload.error === "string"
           ? payload.error
@@ -456,6 +558,23 @@ export function speak(text: string, onEnd?: () => void): void {
 
   const session = speechSession;
   const synthesis = window.speechSynthesis;
+  let finished = false;
+  let watchdog: number | null = null;
+  // Speech synthesis can stall silently (missing voices, blocked audio) and
+  // never fire `onend`. Release the caller after the expected spoken length.
+  const estimateMs = Math.min(180_000, 6_000 + chunks.join(" ").length * 140);
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    if (watchdog !== null) window.clearTimeout(watchdog);
+    watchdog = null;
+    cancelVoiceWait?.();
+    onEnd?.();
+  };
+  watchdog = window.setTimeout(() => {
+    if (session === speechSession) finish();
+  }, estimateMs);
+
   const start = () => {
     if (session !== speechSession) return;
     const voice = selectSpeechVoice(synthesis.getVoices());
@@ -463,7 +582,7 @@ export function speak(text: string, onEnd?: () => void): void {
     const speakNext = () => {
       if (session !== speechSession) return;
       if (index >= chunks.length) {
-        onEnd?.();
+        finish();
         return;
       }
       const utterance = new SpeechSynthesisUtterance(chunks[index++]);
@@ -473,7 +592,7 @@ export function speak(text: string, onEnd?: () => void): void {
       utterance.pitch = 1;
       utterance.onend = speakNext;
       utterance.onerror = () => {
-        if (session === speechSession) onEnd?.();
+        if (session === speechSession) finish();
       };
       synthesis.speak(utterance);
     };

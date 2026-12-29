@@ -117,9 +117,6 @@
 
   --gradient-brand: linear-gradient(120deg, oklch(0.24 0.02 292) 0%, oklch(0.38 0.04 300) 100%);
   --logo-word-gradient: linear-gradient(100deg, #221c47 0%, #4b3fc0 55%, #3f7ae0 100%);
-  --logo-mark-tint: #7c68f0;
-  --logo-mark-tint-soft: #a99bfa;
-  --logo-mark-light: #dcd4ff;
   --shadow-soft: 0 10px 30px -14px oklch(0.42 0.14 288 / 0.4);
   --shadow-lift: 0 24px 50px -20px oklch(0.42 0.16 288 / 0.5);
 
@@ -198,9 +195,6 @@
 
   --gradient-brand: linear-gradient(120deg, #ffffff 0%, #f6efe9 58%, #ffd9c7 100%);
   --logo-word-gradient: linear-gradient(100deg, #ffffff 0%, #f1ecff 40%, #b6a6ff 100%);
-  --logo-mark-tint: #c9c1ff;
-  --logo-mark-tint-soft: #ece9ff;
-  --logo-mark-light: #ffffff;
   --shadow-soft: 0 14px 40px -18px rgba(0, 0, 0, 0.9);
   --shadow-lift: 0 30px 70px -26px rgba(0, 0, 0, 0.95);
 
@@ -824,6 +818,33 @@
 }
 
 /* ── Logo ──────────────────────────────────────────────────────── */
+
+.logo-mark {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.logo-mark-img {
+  height: 100%;
+  width: auto;
+  aspect-ratio: 1 / 1;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Dark canvas shows the original glass mark; light canvas shows its re-shaded twin. */
+.logo-mark-img-dark {
+  display: none;
+}
+
+.dark .logo-mark-img-dark {
+  display: block;
+}
+
+.dark .logo-mark-img-light {
+  display: none;
+}
 
 .logo-wordmark {
   font-family: var(--font-script);

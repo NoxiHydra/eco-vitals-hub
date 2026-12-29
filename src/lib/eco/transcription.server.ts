@@ -25,11 +25,38 @@ export type TranscriptionErrorCode =
 
 export class TranscriptionError extends Error {
   readonly code: TranscriptionErrorCode;
-  constructor(code: TranscriptionErrorCode, message: string) {
+  /** Suggested wait before retrying, when the provider tells us (rate limits). */
+  readonly retryAfterMs: number | undefined;
+  constructor(code: TranscriptionErrorCode, message: string, retryAfterMs?: number) {
     super(message);
     this.name = "TranscriptionError";
     this.code = code;
+    this.retryAfterMs = retryAfterMs;
   }
+}
+
+/**
+ * Reads a retry delay from a `Retry-After` header or the provider's message
+ * ("... Please try again in 2.4s."). Never throws — returns undefined if absent.
+ */
+function readRetryAfterMs(response: Response, body: string): number | undefined {
+  const header = response.headers.get("retry-after");
+  if (header) {
+    const seconds = Number(header);
+    if (Number.isFinite(seconds) && seconds > 0) {
+      return Math.min(120_000, Math.round(seconds * 1000));
+    }
+  }
+  const match = /try again in\s+([\d.]+)\s*(ms|s|m)\b/i.exec(body);
+  if (match) {
+    const value = Number(match[1]);
+    if (Number.isFinite(value)) {
+      const unit = match[2]?.toLowerCase();
+      const ms = unit === "ms" ? value : unit === "m" ? value * 60_000 : value * 1000;
+      return Math.min(120_000, Math.max(500, Math.round(ms)));
+    }
+  }
+  return undefined;
 }
 
 /** Groq infers the container format from the file extension. */
@@ -98,7 +125,11 @@ export async function transcribeAudio(opts: {
       throw new TranscriptionError("provider-auth", "The transcription provider rejected the key.");
     }
     if (response.status === 429) {
-      throw new TranscriptionError("rate-limited", "The transcription provider is busy.");
+      throw new TranscriptionError(
+        "rate-limited",
+        "The transcription provider is busy.",
+        readRetryAfterMs(response, body) ?? 15_000,
+      );
     }
     throw new TranscriptionError("provider-error", "The transcription provider failed.");
   }
