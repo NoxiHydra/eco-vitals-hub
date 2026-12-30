@@ -15,8 +15,8 @@ interface InstallStep {
   icon: LucideIcon | null;
 }
 
-// Waits for the intro brand veil (~2s) to clear so the slide-in is actually seen.
-const SHOW_DELAY_MS = 2400;
+// Waits for the opening brand shutter (~1s) to clear so the slide-in is actually seen.
+const SHOW_DELAY_MS = 1200;
 const EXIT_MS = 240;
 
 const IOS_STEPS: readonly InstallStep[] = [
