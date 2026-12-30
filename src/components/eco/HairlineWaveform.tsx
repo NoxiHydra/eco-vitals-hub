@@ -33,8 +33,9 @@ function formatReading(value: number, unit?: string) {
 
 /**
  * Ultra-thin white hairline tick waveform centred on a dashed baseline. The
- * active reading carries a soft glowing circular focus indicator; non-compact
- * variants can be scrubbed by pointer or keyboard.
+ * active reading carries a soft glowing circular focus indicator. Every
+ * variant can be scrubbed by pointer or keyboard; non-compact variants also
+ * label the timeline.
  */
 export function HairlineWaveform({
   points,
@@ -125,9 +126,25 @@ export function HairlineWaveform({
   };
 
   const handlePointer = (event: PointerEvent<SVGSVGElement>) => {
-    if (compact || !hasData) return;
+    if (!hasData) return;
     const rect = event.currentTarget.getBoundingClientRect();
     commitRatio((event.clientX - rect.left - padX) / plotWidth);
+  };
+
+  const handlePointerDown = (event: PointerEvent<SVGSVGElement>) => {
+    if (!hasData) return;
+    handlePointer(event);
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // Capture is best-effort — some browsers reject it for pointers they no longer track.
+    }
+  };
+
+  const handlePointerEnd = (event: PointerEvent<SVGSVGElement>) => {
+    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
   };
 
   const activePoint = hasData ? points[pointIndexAt(ratio)] : null;
@@ -142,10 +159,12 @@ export function HairlineWaveform({
         width={width}
         height={height}
         viewBox={`0 0 ${width} ${height}`}
-        className="block touch-pan-y overflow-visible"
+        className={cn("block touch-pan-y overflow-visible", hasData && "cursor-ew-resize")}
         aria-hidden="true"
         onPointerMove={handlePointer}
-        onPointerDown={handlePointer}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerEnd}
+        onPointerCancel={handlePointerEnd}
       >
         <defs>
           <filter id={filterId} x="-300%" y="-300%" width="700%" height="700%">
@@ -216,6 +235,7 @@ export function HairlineWaveform({
       {!compact && hasData ? (
         <>
           <div className="relative h-5" aria-hidden="true">
+            {" "}
             {BASE_FRACTIONS.map((fraction) => {
               const point = points[pointIndexAt(fraction)];
               const isActive = Math.abs(fraction - ratio) <= 0.085;
@@ -234,7 +254,6 @@ export function HairlineWaveform({
                 </span>
               );
             })}
-
             {BASE_FRACTIONS.every((fraction) => Math.abs(fraction - ratio) > 0.085) ? (
               <span
                 className="wave-label"
@@ -245,23 +264,25 @@ export function HairlineWaveform({
               </span>
             ) : null}
           </div>
-
-          <input
-            type="range"
-            min={0}
-            max={100}
-            step={1}
-            value={Math.round(ratio * 100)}
-            onChange={(event) => commitRatio(Number(event.target.value) / 100)}
-            aria-label={label ?? "Scrub through readings"}
-            aria-valuetext={
-              activePoint
-                ? `${activePoint.label}: ${formatReading(activePoint.value, unit)}`
-                : "No readings"
-            }
-            className="sr-only"
-          />
         </>
+      ) : null}
+
+      {hasData ? (
+        <input
+          type="range"
+          min={0}
+          max={100}
+          step={1}
+          value={Math.round(ratio * 100)}
+          onChange={(event) => commitRatio(Number(event.target.value) / 100)}
+          aria-label={label ?? "Scrub through readings"}
+          aria-valuetext={
+            activePoint
+              ? `${activePoint.label}: ${formatReading(activePoint.value, unit)}`
+              : "No readings"
+          }
+          className="sr-only"
+        />
       ) : null}
     </div>
   );
