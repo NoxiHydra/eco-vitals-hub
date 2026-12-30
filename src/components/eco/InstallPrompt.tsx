@@ -15,7 +15,6 @@ interface InstallStep {
   icon: LucideIcon | null;
 }
 
-const DISMISS_KEY = "aurollis:install-prompt-dismissed";
 // Waits for the intro brand veil (~2s) to clear so the slide-in is actually seen.
 const SHOW_DELAY_MS = 2400;
 const EXIT_MS = 240;
@@ -37,22 +36,6 @@ const STANDALONE_QUERIES = [
   "(display-mode: minimal-ui)",
   "(display-mode: window-controls-overlay)",
 ];
-
-function readDismissed() {
-  try {
-    return window.localStorage.getItem(DISMISS_KEY) !== null;
-  } catch {
-    return false;
-  }
-}
-
-function rememberDismissal() {
-  try {
-    window.localStorage.setItem(DISMISS_KEY, new Date().toISOString());
-  } catch {
-    // Storage can be blocked (private mode): the dismissal still holds for this visit.
-  }
-}
 
 function isStandaloneDisplay() {
   if (typeof window === "undefined") return false;
@@ -84,8 +67,7 @@ export function InstallPrompt() {
   const mountedRef = useRef(false);
   const closeTimerRef = useRef<number | null>(null);
 
-  const hide = useCallback((remember: boolean) => {
-    if (remember) rememberDismissal();
+  const hide = useCallback(() => {
     setSignal(null);
     setInstalling(false);
     if (!mountedRef.current) return;
@@ -102,7 +84,7 @@ export function InstallPrompt() {
   }, []);
 
   useEffect(() => {
-    if (isStandaloneDisplay() || readDismissed()) return;
+    if (isStandaloneDisplay()) return;
 
     const handleBeforeInstallPrompt = (event: Event) => {
       event.preventDefault();
@@ -113,7 +95,7 @@ export function InstallPrompt() {
 
     const handleInstalled = () => {
       promptEventRef.current = null;
-      hide(false);
+      hide();
     };
 
     const standaloneQuery = window.matchMedia("(display-mode: standalone)");
@@ -138,7 +120,7 @@ export function InstallPrompt() {
 
   useEffect(() => {
     if (!signal) return;
-    if (readDismissed() || isStandaloneDisplay()) return;
+    if (isStandaloneDisplay()) return;
 
     const timer = window.setTimeout(() => {
       mountedRef.current = true;
@@ -173,8 +155,8 @@ export function InstallPrompt() {
       await promptEvent.prompt();
       await promptEvent.userChoice;
       promptEventRef.current = null;
-      // A declined native sheet is not a permanent dismissal — it can return next visit.
-      hide(false);
+      // A declined native sheet is not a dismissal — it can return next visit.
+      hide();
     } catch {
       promptEventRef.current = null;
       setInstalling(false);
@@ -206,7 +188,7 @@ export function InstallPrompt() {
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           event.stopPropagation();
-          hide(true);
+          hide();
         }
       }}
     >
@@ -214,7 +196,7 @@ export function InstallPrompt() {
         <button
           type="button"
           className="install-close"
-          onClick={() => hide(true)}
+          onClick={() => hide()}
           aria-label="Close install prompt"
         >
           <X className="size-4" aria-hidden />
@@ -273,7 +255,7 @@ export function InstallPrompt() {
                 );
               })}
             </ol>
-            <button type="button" className="install-primary mt-4" onClick={() => hide(true)}>
+            <button type="button" className="install-primary mt-4" onClick={() => hide()}>
               Got it
             </button>
           </div>
@@ -288,7 +270,7 @@ export function InstallPrompt() {
               <Download className="size-4" aria-hidden />
               {installing ? "Opening installer…" : "Install App"}
             </button>
-            <button type="button" className="install-secondary mt-1" onClick={() => hide(true)}>
+            <button type="button" className="install-secondary mt-1" onClick={() => hide()}>
               Maybe Later
             </button>
           </>
