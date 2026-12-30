@@ -53,34 +53,45 @@ function seriesFor(records: DailyRecord[], key: MetricKey, limit = 30): WavePoin
     }));
 }
 
+/** Resolves a scrubbed reading against fresh data, falling back to the latest point. */
+function pickReading(series: WavePoint[], active: WavePoint | null): WavePoint | null {
+  if (active) {
+    const match = series.find((point) => point.label === active.label);
+    if (match) return match;
+  }
+  return series[series.length - 1] ?? null;
+}
+
 export function DashboardOverview() {
   const { records, pattern, dataset, demoMode } = useEco();
   const [metric, setMetric] = useState<MetricKey>("restingHr");
   const [activeReading, setActiveReading] = useState<WavePoint | null>(null);
+  const [cardReadings, setCardReadings] = useState<Partial<Record<MetricKey, WavePoint>>>({});
+
+  const setCardReading = (key: MetricKey, reading: WavePoint) =>
+    setCardReadings((current) => ({ ...current, [key]: reading }));
 
   const latest = (key: MetricKey) =>
     [...records].reverse().find((record) => typeof record[key] === "number");
-  const heart = latest("restingHr");
-  const sleep = latest("sleepHours");
-  const activity = latest("steps");
   const water = latest("waterMl");
   const temperature = [...records]
     .reverse()
     .find((record) => record.environment?.temperatureC != null);
 
   const wavePoints = seriesFor(records, metric);
-  const selectedReading =
-    activeReading && wavePoints.some((point) => point.label === activeReading.label)
-      ? activeReading
-      : null;
-  const shown = wavePoints.length
-    ? (selectedReading ?? wavePoints[wavePoints.length - 1] ?? null)
-    : null;
+  const shown = pickReading(wavePoints, activeReading);
   const typical = baselineRange(pattern, metric);
 
   const heartSeries = seriesFor(records, "restingHr", 18);
   const sleepSeries = seriesFor(records, "sleepHours", 18);
   const activitySeries = seriesFor(records, "steps", 18);
+
+  const heartShown = pickReading(heartSeries, cardReadings.restingHr ?? null);
+  const sleepShown = pickReading(sleepSeries, cardReadings.sleepHours ?? null);
+  const activityShown = pickReading(activitySeries, cardReadings.steps ?? null);
+
+  const showingLatest = (series: WavePoint[], reading: WavePoint | null) =>
+    reading?.label === series[series.length - 1]?.label;
 
   const trendFor = (key: MetricKey): "up" | "down" | undefined => {
     const change = pattern.changes.find((item) => item.key === key);
@@ -181,18 +192,25 @@ export function DashboardOverview() {
           <h2 className="mesh-label">Heart rate</h2>
           <p className="mesh-value">
             <DottedNumber
-              value={readingText("restingHr", heart?.restingHr)}
+              value={readingText("restingHr", heartShown?.value)}
               size={44}
-              trend={trendFor("restingHr")}
-              label={`Resting heart rate ${readingText("restingHr", heart?.restingHr)} BPM`}
+              trend={showingLatest(heartSeries, heartShown) ? trendFor("restingHr") : undefined}
+              label={`Resting heart rate ${readingText("restingHr", heartShown?.value)} BPM`}
             />
             <span className="mesh-unit">BPM</span>
           </p>
           <div className="mesh-wave">
-            <HairlineWaveform points={heartSeries} compact height={48} />
+            <HairlineWaveform
+              points={heartSeries}
+              compact
+              height={48}
+              unit={METRICS.restingHr.unit}
+              label="Scrub resting heart rate readings"
+              onActiveChange={(reading) => setCardReading("restingHr", reading)}
+            />
           </div>
           <p className="mesh-foot">
-            {heart ? `Logged ${shortDate(heart.date)}` : "No reading logged yet"}
+            {heartShown ? `Logged ${heartShown.label}` : "No reading logged yet"}
           </p>
         </section>
 
@@ -206,19 +224,26 @@ export function DashboardOverview() {
           <h2 className="mesh-label">Sleep &amp; recovery</h2>
           <p className="mesh-value">
             <DottedNumber
-              value={readingText("sleepHours", sleep?.sleepHours)}
+              value={readingText("sleepHours", sleepShown?.value)}
               size={44}
-              trend={trendFor("sleepHours")}
-              label={`Sleep ${readingText("sleepHours", sleep?.sleepHours)} hours`}
+              trend={showingLatest(sleepSeries, sleepShown) ? trendFor("sleepHours") : undefined}
+              label={`Sleep ${readingText("sleepHours", sleepShown?.value)} hours`}
             />
             <span className="mesh-unit">h</span>
           </p>
           <div className="mesh-wave">
-            <HairlineWaveform points={sleepSeries} compact height={48} />
+            <HairlineWaveform
+              points={sleepSeries}
+              compact
+              height={48}
+              unit={METRICS.sleepHours.unit}
+              label="Scrub sleep readings"
+              onActiveChange={(reading) => setCardReading("sleepHours", reading)}
+            />
           </div>
           <p className="mesh-foot">
-            {sleep
-              ? `Last logged ${shortDate(sleep.date)}`
+            {sleepShown
+              ? `Last logged ${sleepShown.label}`
               : "Your sleep history starts with a log."}
           </p>
         </section>
@@ -285,20 +310,27 @@ export function DashboardOverview() {
           </div>
           <p className="mesh-value">
             <DottedNumber
-              value={readingText("steps", activity?.steps)}
+              value={readingText("steps", activityShown?.value)}
               size={40}
-              trend={trendFor("steps")}
-              label={`Activity ${readingText("steps", activity?.steps)} steps`}
+              trend={showingLatest(activitySeries, activityShown) ? trendFor("steps") : undefined}
+              label={`Activity ${readingText("steps", activityShown?.value)} steps`}
             />
             <span className="mesh-unit">steps</span>
           </p>
           <p className="mesh-foot">
-            {activity
-              ? `Last logged ${shortDate(activity.date)}`
+            {activityShown
+              ? `Last logged ${activityShown.label}`
               : "Log your steps to see your activity"}
           </p>
           <div className="mesh-wave">
-            <HairlineWaveform points={activitySeries} compact height={50} />
+            <HairlineWaveform
+              points={activitySeries}
+              compact
+              height={50}
+              unit={METRICS.steps.unit}
+              label="Scrub activity readings"
+              onActiveChange={(reading) => setCardReading("steps", reading)}
+            />
           </div>
           <div className="activity-dock">
             <Link to="/vitals" className="activity-dock-item">
