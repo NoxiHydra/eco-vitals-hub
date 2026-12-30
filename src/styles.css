@@ -118,6 +118,8 @@
 
   --gradient-brand: linear-gradient(120deg, oklch(0.24 0.02 292) 0%, oklch(0.38 0.04 300) 100%);
   --logo-word-gradient: linear-gradient(100deg, #221c47 0%, #4b3fc0 55%, #3f7ae0 100%);
+  /* Aurollis brand accent — the periwinkle lavender from the logo mark. */
+  --aurollis-accent: oklch(0.58 0.14 288);
   --shadow-soft: 0 10px 30px -14px oklch(0.42 0.14 288 / 0.4);
   --shadow-lift: 0 24px 50px -20px oklch(0.42 0.16 288 / 0.5);
 
@@ -198,6 +200,8 @@
 
   --gradient-brand: linear-gradient(120deg, #ffffff 0%, #f6efe9 58%, #ffd9c7 100%);
   --logo-word-gradient: linear-gradient(100deg, #ffffff 0%, #f1ecff 40%, #b6a6ff 100%);
+  /* Aurollis brand accent — the periwinkle lavender from the logo mark. */
+  --aurollis-accent: oklch(0.74 0.105 288);
   --shadow-soft: 0 14px 40px -18px rgba(0, 0, 0, 0.9);
   --shadow-lift: 0 30px 70px -26px rgba(0, 0, 0, 0.95);
 
@@ -623,6 +627,48 @@
     ),
     linear-gradient(128deg, #9a5a2f 0%, #5c3d54 34%, #2f3178 64%, #1a2a63 100%);
   --mesh-glow: rgba(255, 158, 66, 0.32);
+}
+
+/*
+ * Dark theme: the three saturated mesh cards recede into quiet ink glass on the
+ * pure-black canvas — a low-chroma whisper of each metric hue glowing over the
+ * Aurollis lavender accent, instead of full-bleed neon fills. Light mode keeps
+ * the vivid cards.
+ */
+:root.dark .mesh-rose,
+:root.dark .mesh-twilight,
+:root.dark .mesh-ember {
+  --mesh-bg:
+    radial-gradient(
+      120% 96% at 14% 0%,
+      color-mix(in oklab, var(--aurollis-accent) 20%, transparent) 0%,
+      transparent 58%
+    ),
+    radial-gradient(
+      96% 90% at 86% 100%,
+      color-mix(in oklab, var(--mesh-hue) 24%, transparent) 0%,
+      transparent 70%
+    ),
+    linear-gradient(
+      158deg,
+      color-mix(in oklab, var(--aurollis-accent) 10%, oklch(0.165 0.012 288)) 0%,
+      oklch(0.125 0.01 288) 58%,
+      oklch(0.1 0.008 288) 100%
+    );
+  --mesh-glow: color-mix(in oklab, var(--mesh-hue) 16%, transparent);
+  --mesh-inner: inset 0 1px 1px rgba(255, 255, 255, 0.14);
+}
+
+:root.dark .mesh-rose {
+  --mesh-hue: oklch(0.66 0.1 355);
+}
+
+:root.dark .mesh-twilight {
+  --mesh-hue: oklch(0.62 0.09 275);
+}
+
+:root.dark .mesh-ember {
+  --mesh-hue: oklch(0.7 0.08 62);
 }
 
 /* Frosted white-tinted glass for secondary tiles. */
