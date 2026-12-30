@@ -1925,7 +1925,7 @@ html[data-surface="solid"] .mobile-dock {
 
 /* ── Page transition loader ────────────────────────────────────── */
 
-/* Brand moment on open and between routes: the four-petal pinwheel opens
+/* Brand shutter on open and between routes: the four-petal pinwheel opens
    like a shutter inside an early-warning radar sweep, the script wordmark
    wipes in, then the whole veil lifts away. Tokens keep it themed. */
 .eco-loader {
@@ -1941,29 +1941,13 @@ html[data-surface="solid"] .mobile-dock {
   will-change: opacity;
 }
 
-/* The veil fades itself out on a CSS timeline, so the intro runs from the
+/* The veil fades itself out on a CSS timeline, so the shutter runs from the
    very first paint and can never get stuck over the app. */
-.eco-loader[data-variant="intro"] {
-  animation: ecoLoaderVeilIntro 2s ease both;
+.eco-loader {
+  animation: ecoLoaderVeil 0.85s ease both;
 }
 
-.eco-loader[data-variant="route"] {
-  animation: ecoLoaderVeilRoute 0.85s ease both;
-}
-
-@keyframes ecoLoaderVeilIntro {
-  0%,
-  76% {
-    opacity: 1;
-    visibility: visible;
-  }
-  100% {
-    opacity: 0;
-    visibility: hidden;
-  }
-}
-
-@keyframes ecoLoaderVeilRoute {
+@keyframes ecoLoaderVeil {
   0%,
   56% {
     opacity: 1;
@@ -2001,18 +1985,18 @@ html[data-surface="solid"] .mobile-dock {
   flex-direction: column;
   align-items: center;
   gap: 1.15rem;
-  scale: 1;
-  animation: ecoLoaderStageIntro 2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  scale: 0.78;
+  animation: ecoLoaderStage 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes ecoLoaderStageIntro {
+@keyframes ecoLoaderStage {
   0%,
-  74% {
-    scale: 1;
+  54% {
+    scale: 0.78;
     opacity: 1;
   }
   100% {
-    scale: 1.06;
+    scale: 0.84;
     opacity: 0;
   }
 }
@@ -2059,81 +2043,12 @@ html[data-surface="solid"] .mobile-dock {
   position: relative;
   z-index: 1;
   filter: drop-shadow(0 12px 28px color-mix(in oklab, var(--aurollis-accent) 42%, transparent));
-  animation: ecoLoaderMark 0.95s cubic-bezier(0.22, 1.12, 0.36, 1) both;
+  animation: ecoLoaderMark 0.6s cubic-bezier(0.22, 1.12, 0.36, 1) both;
 }
 
 .eco-loader-word {
   font-size: clamp(3rem, 9vw, 3.9rem);
-  animation: ecoLoaderWord 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.36s both;
-}
-
-.eco-loader-tagline {
-  margin-top: -0.3rem;
-  font-size: 0.625rem;
-  font-weight: 600;
-  line-height: 1.5;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  text-align: center;
-  color: var(--muted-foreground);
-  animation: ecoLoaderTagline 0.6s ease 0.6s both;
-}
-
-.eco-loader-progress {
-  position: relative;
-  display: block;
-  width: 9.5rem;
-  height: 2px;
-  margin-top: 0.3rem;
-  overflow: hidden;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--foreground) 12%, transparent);
-  animation: ecoLoaderTagline 0.5s ease 0.5s both;
-}
-
-.eco-loader-progress > span {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  transform-origin: left center;
-  background: linear-gradient(
-    90deg,
-    color-mix(in oklab, var(--aurollis-accent) 90%, transparent),
-    color-mix(in oklab, var(--aura-b) 85%, transparent)
-  );
-  animation: ecoLoaderFill 0.95s cubic-bezier(0.3, 0, 0.2, 1) 0.35s both;
-}
-
-/* Route switches use a compact, quicker version of the lockup. */
-.eco-loader[data-variant="route"] .eco-loader-stage {
-  scale: 0.78;
-  animation: ecoLoaderStageRoute 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes ecoLoaderStageRoute {
-  0%,
-  54% {
-    scale: 0.78;
-    opacity: 1;
-  }
-  100% {
-    scale: 0.84;
-    opacity: 0;
-  }
-}
-
-.eco-loader[data-variant="route"] .eco-loader-tagline,
-.eco-loader[data-variant="route"] .eco-loader-progress {
-  display: none;
-}
-
-.eco-loader[data-variant="route"] .eco-loader-mark {
-  animation-duration: 0.6s;
-}
-
-.eco-loader[data-variant="route"] .eco-loader-word {
-  animation-duration: 0.5s;
-  animation-delay: 0.14s;
+  animation: ecoLoaderWord 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
 }
 
 @keyframes ecoLoaderMark {
@@ -2162,26 +2077,6 @@ html[data-surface="solid"] .mobile-dock {
     clip-path: inset(-12% -6% -12% -6%);
     transform: translateX(0);
     letter-spacing: 0.01em;
-  }
-}
-
-@keyframes ecoLoaderTagline {
-  from {
-    opacity: 0;
-    transform: translateY(7px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes ecoLoaderFill {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
   }
 }
 
