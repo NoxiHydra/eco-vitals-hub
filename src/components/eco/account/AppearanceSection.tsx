@@ -234,18 +234,28 @@ export function AppearanceSection() {
                 )}
               >
                 <span className="relative block aspect-[16/10] w-full overflow-hidden rounded-xl border border-border/60 transition-transform duration-500 group-hover:scale-[1.02]">
-                  <img
-                    src={option.thumb}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    width={480}
-                    height={300}
-                    className={cn(
-                      "size-full object-cover transition duration-500",
-                      !unlocked && "scale-110 blur-[3px] brightness-75",
-                    )}
-                  />
+                  {option.thumb ? (
+                    <img
+                      src={option.thumb}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      width={480}
+                      height={300}
+                      className={cn(
+                        "size-full object-cover transition duration-500",
+                        !unlocked && "scale-110 blur-[3px] brightness-75",
+                      )}
+                    />
+                  ) : (
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "wallpaper-swatch-ink block size-full transition duration-500",
+                        !unlocked && "scale-110 blur-[3px] brightness-75",
+                      )}
+                    />
+                  )}
                   {!unlocked && (
                     <span className="absolute inset-0 grid place-items-center">
                       <span className="grid size-9 place-items-center rounded-full bg-black/55 text-white backdrop-blur-sm">
@@ -298,7 +308,7 @@ export function AppearanceSection() {
                 )}
               >
                 <span className="relative block h-20 w-full overflow-hidden rounded-xl border border-border/60">
-                  {selectedWallpaper ? (
+                  {selectedWallpaper?.thumb ? (
                     <img
                       src={selectedWallpaper.thumb}
                       alt=""
@@ -306,6 +316,8 @@ export function AppearanceSection() {
                       decoding="async"
                       className="absolute inset-0 size-full object-cover"
                     />
+                  ) : selectedWallpaper ? (
+                    <span aria-hidden className="wallpaper-swatch-ink absolute inset-0" />
                   ) : null}
                   <span
                     className="absolute inset-3 rounded-lg border"
@@ -367,7 +379,7 @@ export function AppearanceSection() {
           aria-hidden
           className="relative mt-3 h-28 w-full overflow-hidden rounded-2xl border border-border/60"
         >
-          {selectedWallpaper ? (
+          {selectedWallpaper?.thumb ? (
             <img
               src={selectedWallpaper.thumb}
               alt=""
@@ -375,6 +387,8 @@ export function AppearanceSection() {
               decoding="async"
               className="absolute inset-0 size-full object-cover"
             />
+          ) : selectedWallpaper ? (
+            <span aria-hidden className="wallpaper-swatch-ink absolute inset-0" />
           ) : null}
           <div className="glass-panel absolute inset-5 grid place-items-center !rounded-2xl text-xs font-medium text-card-foreground">
             Live glass preview
