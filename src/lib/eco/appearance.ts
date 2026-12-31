@@ -1,6 +1,6 @@
 export type Theme = "light" | "dark";
 export type Surface = "glass" | "solid";
-export type Wallpaper = "violet" | "prism" | "ember" | "tidal" | "blush" | "aurora";
+export type Wallpaper = "violet" | "prism" | "ember" | "tidal" | "blush" | "ink" | "aurora";
 
 /** Live-editable frosted-glass recipe. */
 export interface GlassPrefs {
@@ -54,6 +54,7 @@ export const WALLPAPERS: readonly Wallpaper[] = [
   "ember",
   "tidal",
   "blush",
+  "ink",
   "aurora",
 ];
 
@@ -63,7 +64,6 @@ const LEGACY_WALLPAPERS: Record<string, Wallpaper> = {
   aurora: "violet",
   dunes: "ember",
   tide: "tidal",
-  ink: "violet",
   midnight: "violet",
   "midnight-current": "violet",
   "prismatic-glass": "prism",
@@ -79,10 +79,10 @@ export interface WallpaperOption {
   id: Wallpaper;
   label: string;
   hint: string;
-  /** Optimized webp background shown behind the app. */
-  image: string;
-  /** Small webp preview for the picker. */
-  thumb: string;
+  /** Optimized webp background shown behind the app; null for plain backdrops. */
+  image: string | null;
+  /** Small webp preview for the picker; null falls back to a CSS swatch. */
+  thumb: string | null;
   /** Aura hues still tint glass edges, cursor light and shimmer. */
   hues: { dark: [string, string, string]; light: [string, string, string] };
   /** Hidden until unlocked through an easter egg. */
@@ -143,6 +143,17 @@ export const WALLPAPER_OPTIONS: ReadonlyArray<WallpaperOption> = [
     hues: {
       dark: ["oklch(0.68 0.22 355)", "oklch(0.82 0.13 50)", "oklch(0.6 0.18 300)"],
       light: ["oklch(0.91 0.04 355)", "oklch(0.92 0.04 55)", "oklch(0.91 0.04 300)"],
+    },
+  },
+  {
+    id: "ink",
+    label: "Ink",
+    hint: "Old pitch black and white — pure monochrome",
+    image: null,
+    thumb: null,
+    hues: {
+      dark: ["oklch(0.95 0 0)", "oklch(0.78 0 0)", "oklch(0.6 0 0)"],
+      light: ["oklch(0.88 0 0)", "oklch(0.74 0 0)", "oklch(0.62 0 0)"],
     },
   },
   {

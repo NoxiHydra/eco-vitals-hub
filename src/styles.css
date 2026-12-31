@@ -287,8 +287,16 @@ html[data-wallpaper="tidal"] {
 html[data-wallpaper="blush"] {
   --wall-image: url("/wallpapers/blush.webp");
 }
+html[data-wallpaper="ink"] {
+  --wall-image: none;
+}
 html[data-wallpaper="aurora"] {
   --wall-image: url("/wallpapers/aurora.webp");
+}
+
+/* Picker swatch for the plain Ink backdrop. */
+.wallpaper-swatch-ink {
+  background: linear-gradient(135deg, oklch(0 0 0) 0 50%, oklch(1 0 0) 50% 100%);
 }
 
 /* ── Wallpaper presets: swap the aura hues + canvas tint ───────── */
@@ -351,6 +359,24 @@ html[data-wallpaper="aurora"] {
   --aura-b: oklch(0.82 0.13 50);
   --aura-c: oklch(0.6 0.18 300);
   --wall-base: #000000;
+}
+/* Ink — the old plain monochrome backdrop: pitch black in dark, pure white
+   in light. No image, no scrim and no color bloom; only grayscale auras for
+   cursor light and shimmer. */
+:root:not(.dark)[data-wallpaper="ink"] {
+  --aura-a: oklch(0.88 0 0);
+  --aura-b: oklch(0.74 0 0);
+  --aura-c: oklch(0.62 0 0);
+  --wall-base: #ffffff;
+  --aura-opacity: 0;
+  --wall-image-opacity: 0;
+}
+.dark[data-wallpaper="ink"] {
+  --aura-a: oklch(0.95 0 0);
+  --aura-b: oklch(0.78 0 0);
+  --aura-c: oklch(0.6 0 0);
+  --wall-base: #000000;
+  --wall-image-opacity: 0;
 }
 
 @layer base {
