@@ -154,10 +154,14 @@
   --aura-b: oklch(0.9 0.03 210);
   --aura-c: oklch(0.92 0.03 135);
   --aura-opacity: 1;
+  --cursor-glow-opacity: 0.85;
+  --spotlight-strength: 45%;
 }
 
 /* ── Dark palette (default Aurollis look) ──────────────────────── */
 .dark {
+  --cursor-glow-opacity: 0.16;
+  --spotlight-strength: 22%;
   --background: #000000;
   --foreground: oklch(0.985 0.004 300);
   --card: oklch(0.145 0.006 290);
@@ -407,6 +411,56 @@
     background: color-mix(in oklab, var(--foreground) 18%, transparent);
     background-clip: content-box;
   }
+}
+
+/* ── Cursor lighting (driven by CursorLight.tsx) ───────────────── */
+
+/* Ambient glow trailing the pointer, tinted by the active wallpaper's aura. */
+.cursor-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    var(--aura-a) 0%,
+    color-mix(in oklab, var(--aura-b) 60%, transparent) 45%,
+    transparent 70%
+  );
+  filter: blur(60px);
+  opacity: 0;
+  will-change: transform;
+  transition:
+    opacity 0.6s ease,
+    background 1s ease;
+}
+
+.cursor-glow[data-active="true"] {
+  opacity: var(--cursor-glow-opacity);
+}
+
+/* Highlight that follows the pointer across glass surfaces (--mx / --my). */
+.glass-panel::after,
+.hub-card::after,
+.mesh-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in oklab, var(--aura-a) var(--spotlight-strength), transparent),
+    transparent 62%
+  );
+}
+
+.glass-panel[data-lit]::after,
+.hub-card[data-lit]::after,
+.mesh-card[data-lit]::after {
+  opacity: 1;
 }
 
 /* ── Glass surfaces ────────────────────────────────────────────── */
