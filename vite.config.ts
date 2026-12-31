@@ -46,7 +46,7 @@ export default defineConfig({
     plugins: [publicSupabaseEnvPlugin()],
     server: {
       // Allow the sandboxed preview hosts used by the development environment.
-      allowedHosts: [".prod-runtime.all-hands.dev"],
+      allowedHosts: true,
     },
   },
 });
