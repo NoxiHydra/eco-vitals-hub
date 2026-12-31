@@ -1,1 +1,3 @@
-- [ ] Apply the reference-inspired midnight glass styling and blue ambient background across existing EcoVitals screens without replacing current features.
+- [ ] Replace the old gradient-only wallpaper choices with optimized image wallpapers and editable glass controls; add subtle motion that respects reduced-motion settings.
+- [ ] Publish updates to future visits and refresh already-open published sessions when a new deployment is available.
+- [ ] Resolve the current typecheck/build diagnostics and verify appearance and deployment updates in the running app.
