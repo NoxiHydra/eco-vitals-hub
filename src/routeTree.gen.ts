@@ -18,6 +18,7 @@ import { Route as SmartAidRouteImport } from './routes/smart-aid'
 import { Route as TimelineRouteImport } from './routes/timeline'
 import { Route as VitalsRouteImport } from './routes/vitals'
 import { Route as ApiTranscribeRouteImport } from './routes/api/transcribe'
+import { Route as ApiVersionRouteImport } from './routes/api/version'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 
 const IndexRoute = IndexRouteImport.update({
@@ -65,6 +66,11 @@ const ApiTranscribeRoute = ApiTranscribeRouteImport.update({
   path: '/api/transcribe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiVersionRoute = ApiVersionRouteImport.update({
+  id: '/api/version',
+  path: '/api/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/auth/callback',
   path: '/auth/callback',
@@ -81,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/timeline': typeof TimelineRoute
   '/vitals': typeof VitalsRoute
   '/api/transcribe': typeof ApiTranscribeRoute
+  '/api/version': typeof ApiVersionRoute
   '/auth/callback': typeof AuthCallbackRoute
 }
 export interface FileRoutesByTo {
@@ -93,6 +100,7 @@ export interface FileRoutesByTo {
   '/timeline': typeof TimelineRoute
   '/vitals': typeof VitalsRoute
   '/api/transcribe': typeof ApiTranscribeRoute
+  '/api/version': typeof ApiVersionRoute
   '/auth/callback': typeof AuthCallbackRoute
 }
 export interface FileRoutesById {
@@ -106,6 +114,7 @@ export interface FileRoutesById {
   '/timeline': typeof TimelineRoute
   '/vitals': typeof VitalsRoute
   '/api/transcribe': typeof ApiTranscribeRoute
+  '/api/version': typeof ApiVersionRoute
   '/auth/callback': typeof AuthCallbackRoute
 }
 export interface FileRouteTypes {
@@ -120,6 +129,7 @@ export interface FileRouteTypes {
     | '/timeline'
     | '/vitals'
     | '/api/transcribe'
+    | '/api/version'
     | '/auth/callback'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -132,6 +142,7 @@ export interface FileRouteTypes {
     | '/timeline'
     | '/vitals'
     | '/api/transcribe'
+    | '/api/version'
     | '/auth/callback'
   id:
     | '__root__'
@@ -144,6 +155,7 @@ export interface FileRouteTypes {
     | '/timeline'
     | '/vitals'
     | '/api/transcribe'
+    | '/api/version'
     | '/auth/callback'
   fileRoutesById: FileRoutesById
 }
@@ -157,6 +169,7 @@ export interface RootRouteChildren {
   TimelineRoute: typeof TimelineRoute
   VitalsRoute: typeof VitalsRoute
   ApiTranscribeRoute: typeof ApiTranscribeRoute
+  ApiVersionRoute: typeof ApiVersionRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
 }
 
@@ -225,6 +238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTranscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/version': {
+      id: '/api/version'
+      path: '/api/version'
+      fullPath: '/api/version'
+      preLoaderRoute: typeof ApiVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/callback': {
       id: '/auth/callback'
       path: '/auth/callback'
@@ -245,6 +265,7 @@ const rootRouteChildren: RootRouteChildren = {
   TimelineRoute: TimelineRoute,
   VitalsRoute: VitalsRoute,
   ApiTranscribeRoute: ApiTranscribeRoute,
+  ApiVersionRoute: ApiVersionRoute,
   AuthCallbackRoute: AuthCallbackRoute,
 }
 export const routeTree = rootRouteImport

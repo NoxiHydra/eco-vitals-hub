@@ -26,10 +26,16 @@ function publicSupabaseEnvPlugin(): Plugin {
         env["SUPABASE_ANON_KEY"] ||
         env["NEXT_PUBLIC_SUPABASE_ANON_KEY"] ||
         "";
+      // Stable per-deployment id used by the in-app updater. Both the client and
+      // SSR bundles see the same value, and a new deploy changes it so open
+      // sessions know to refresh themselves.
+      const deploymentId = env["VERCEL_GIT_COMMIT_SHA"] || env["VERCEL_DEPLOYMENT_ID"] || "";
+      const buildId = mode === "development" ? "dev" : deploymentId || "local";
       return {
         define: {
           "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(url),
           "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(publishableKey),
+          __APP_BUILD_ID__: JSON.stringify(buildId),
         },
       };
     },

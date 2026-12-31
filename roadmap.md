@@ -1,3 +1,3 @@
-- [ ] Replace the old gradient-only wallpaper choices with optimized image wallpapers and editable glass controls; add subtle motion that respects reduced-motion settings.
-- [ ] Publish updates to future visits and refresh already-open published sessions when a new deployment is available.
-- [ ] Resolve the current typecheck/build diagnostics and verify appearance and deployment updates in the running app.
+- [x] Replace the old gradient-only wallpaper choices with optimized image wallpapers and editable glass controls; add subtle motion that respects reduced-motion settings.
+- [x] Publish updates to future visits and refresh already-open published sessions when a new deployment is available.
+- [x] Resolve the current typecheck/build diagnostics and verify appearance and deployment updates in the running app.

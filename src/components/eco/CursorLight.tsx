@@ -34,7 +34,7 @@ export function CursorLight() {
       if (event.pointerType === "touch") return;
       target.x = event.clientX;
       target.y = event.clientY;
-      glow.dataset.active = "true";
+      glow.dataset["active"] = "true";
       if (!frame) frame = requestAnimationFrame(render);
 
       const surface =
@@ -51,7 +51,7 @@ export function CursorLight() {
     };
 
     const onLeave = () => {
-      glow.dataset.active = "false";
+      glow.dataset["active"] = "false";
       litSurface?.removeAttribute("data-lit");
       litSurface = null;
     };
@@ -67,7 +67,7 @@ export function CursorLight() {
   }, []);
 
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div aria-hidden className="pointer-events-none fixed inset-0 -z-[1] overflow-hidden">
       <div
         ref={glowRef}
         data-active="false"

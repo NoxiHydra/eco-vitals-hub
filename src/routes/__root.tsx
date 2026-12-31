@@ -18,6 +18,8 @@ import { HandsFreeMic } from "@/components/eco/HandsFreeMic";
 import { InstallPrompt } from "@/components/eco/InstallPrompt";
 import { PageLoader } from "@/components/eco/PageLoader";
 import { CursorLight } from "@/components/eco/CursorLight";
+import { AppUpdater } from "@/components/eco/AppUpdater";
+import { EasterEggs } from "@/components/eco/EasterEggs";
 import { AccountDialogProvider } from "@/components/eco/AccountDialog";
 import { themeInitScript } from "@/lib/eco/appearance";
 import { ThemeProvider } from "@/lib/eco/theme";
@@ -153,6 +155,8 @@ function RootComponent() {
                 <CursorLight />
                 {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
                 <Outlet />
+                <EasterEggs />
+                <AppUpdater />
                 <HandsFreeMic />
                 <InstallPrompt />
                 <PageLoader />

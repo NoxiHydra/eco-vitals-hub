@@ -123,23 +123,36 @@
   --shadow-soft: 0 10px 30px -14px oklch(0.42 0.14 288 / 0.4);
   --shadow-lift: 0 24px 50px -20px oklch(0.42 0.16 288 / 0.5);
 
+  /* Editable glass recipe — overridden live from Appearance → Glass lab */
+  --glass-blur: 26px;
+  --glass-blur-strong: 34px;
+  --glass-blur-soft: 13px;
+  --glass-saturate: 150%;
+  --glass-alpha: 1;
+  --glass-radius: 32px;
+  --glass-edge-alpha: 1;
+
   /* Frosted-glass layers (light) — borderless with a bright top edge */
-  --glass-bg: oklch(1 0 0 / 56%);
-  --glass-bg-strong: oklch(1 0 0 / 82%);
+  --glass-bg: oklch(1 0 0 / calc(0.56 * var(--glass-alpha)));
+  --glass-bg-strong: oklch(1 0 0 / calc(0.82 * var(--glass-alpha)));
   --glass-surface: linear-gradient(
     180deg,
-    oklch(1 0 0 / 0.84) 0%,
-    oklch(1 0 0 / 0.56) 46%,
-    oklch(1 0 0 / 0.66) 100%
+    oklch(1 0 0 / calc(0.84 * var(--glass-alpha))) 0%,
+    oklch(1 0 0 / calc(0.56 * var(--glass-alpha))) 46%,
+    oklch(1 0 0 / calc(0.66 * var(--glass-alpha))) 100%
   );
-  --glass-surface-strong: linear-gradient(180deg, oklch(1 0 0 / 0.94), oklch(1 0 0 / 0.84));
-  --glass-tile-bg: oklch(1 0 0 / 0.5);
-  --glass-chip-bg: oklch(1 0 0 / 0.64);
+  --glass-surface-strong: linear-gradient(
+    180deg,
+    oklch(1 0 0 / calc(0.94 * var(--glass-alpha))),
+    oklch(1 0 0 / calc(0.84 * var(--glass-alpha)))
+  );
+  --glass-tile-bg: oklch(1 0 0 / calc(0.5 * var(--glass-alpha)));
+  --glass-chip-bg: oklch(1 0 0 / calc(0.64 * var(--glass-alpha)));
   --glass-border: transparent;
   --glass-border-hover: transparent;
-  --glass-highlight: oklch(1 0 0 / 80%);
-  --glass-edge: oklch(1 0 0 / 0.92);
-  --glass-edge-soft: oklch(1 0 0 / 0.7);
+  --glass-highlight: oklch(1 0 0 / calc(0.8 * var(--glass-alpha)));
+  --glass-edge: oklch(1 0 0 / calc(0.92 * var(--glass-edge-alpha)));
+  --glass-edge-soft: oklch(1 0 0 / calc(0.7 * var(--glass-edge-alpha)));
   --glass-shadow: inset 0 1px 1px oklch(1 0 0 / 0.85), 0 28px 60px -40px oklch(0.3 0.04 292 / 0.35);
   --glass-shadow-lift: 0 34px 70px -34px oklch(0.3 0.04 292 / 0.4);
   --mesh-edge: rgba(255, 255, 255, 0.75);
@@ -153,9 +166,12 @@
   --aura-a: oklch(0.89 0.035 160);
   --aura-b: oklch(0.9 0.03 210);
   --aura-c: oklch(0.92 0.03 135);
-  --aura-opacity: 1;
+  --aura-opacity: 0.9;
   --cursor-glow-opacity: 0.85;
   --spotlight-strength: 45%;
+  /* Light mode shows the wallpaper as a soft, washed-out texture. */
+  --wall-image-opacity: 0.4;
+  --wall-scrim: linear-gradient(180deg, rgba(244, 246, 245, 0.7), rgba(244, 246, 245, 0.5));
 }
 
 /* ── Dark palette (default Aurollis look) ──────────────────────── */
@@ -210,27 +226,27 @@
   --shadow-lift: 0 30px 70px -26px rgba(0, 0, 0, 0.95);
 
   /* Borderless frosted dark glass */
-  --glass-bg: rgba(255, 255, 255, 0.035);
-  --glass-bg-strong: rgba(12, 12, 16, 0.72);
+  --glass-bg: rgba(255, 255, 255, calc(0.035 * var(--glass-alpha)));
+  --glass-bg-strong: rgba(12, 12, 16, calc(0.72 * var(--glass-alpha)));
   --glass-surface: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.07) 0%,
-    rgba(255, 255, 255, 0.024) 48%,
-    rgba(255, 255, 255, 0.036) 100%
+    rgba(255, 255, 255, calc(0.07 * var(--glass-alpha))) 0%,
+    rgba(255, 255, 255, calc(0.024 * var(--glass-alpha))) 48%,
+    rgba(255, 255, 255, calc(0.036 * var(--glass-alpha))) 100%
   );
   --glass-surface-strong: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.085) 0%,
-    rgba(14, 14, 18, 0.86) 60%,
-    rgba(10, 10, 14, 0.9) 100%
+    rgba(255, 255, 255, calc(0.085 * var(--glass-alpha))) 0%,
+    rgba(14, 14, 18, calc(0.86 * var(--glass-alpha))) 60%,
+    rgba(10, 10, 14, calc(0.9 * var(--glass-alpha))) 100%
   );
-  --glass-tile-bg: rgba(255, 255, 255, 0.04);
-  --glass-chip-bg: rgba(255, 255, 255, 0.07);
+  --glass-tile-bg: rgba(255, 255, 255, calc(0.04 * var(--glass-alpha)));
+  --glass-chip-bg: rgba(255, 255, 255, calc(0.07 * var(--glass-alpha)));
   --glass-border: transparent;
   --glass-border-hover: transparent;
-  --glass-highlight: rgba(255, 255, 255, 0.09);
-  --glass-edge: rgba(255, 255, 255, 0.25);
-  --glass-edge-soft: rgba(255, 255, 255, 0.12);
+  --glass-highlight: rgba(255, 255, 255, calc(0.09 * var(--glass-alpha)));
+  --glass-edge: rgba(255, 255, 255, calc(0.25 * var(--glass-edge-alpha)));
+  --glass-edge-soft: rgba(255, 255, 255, calc(0.12 * var(--glass-edge-alpha)));
   --glass-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25), 0 34px 80px -46px rgba(0, 0, 0, 0.95);
   --glass-shadow-lift: 0 40px 90px -40px rgba(0, 0, 0, 0.98);
   --mesh-edge: rgba(255, 255, 255, 0.35);
@@ -239,12 +255,40 @@
   --mesh-shadow: 0 36px 80px -40px rgba(0, 0, 0, 0.9);
   --wave-ink: 255, 255, 255;
 
-  /* Pure black canvas: all glow lives in the cards, never the page. */
+  /* Dark canvas sits behind the image wallpaper with a soft vignette. */
   --wall-base: #000000;
   --aura-a: oklch(0.62 0.24 286);
   --aura-b: oklch(0.64 0.18 258);
   --aura-c: oklch(0.62 0.24 322);
   --aura-opacity: 0;
+  --wall-image-opacity: 1;
+  --wall-scrim: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.28) 0%,
+    rgba(0, 0, 0, 0.4) 55%,
+    rgba(0, 0, 0, 0.62) 100%
+  );
+}
+
+/* ── Image wallpapers ──────────────────────────────────────────── */
+/* Each preset pairs an optimized webp scene with its aura hues. */
+html[data-wallpaper="violet"] {
+  --wall-image: url("/wallpapers/violet.webp");
+}
+html[data-wallpaper="prism"] {
+  --wall-image: url("/wallpapers/prism.webp");
+}
+html[data-wallpaper="ember"] {
+  --wall-image: url("/wallpapers/ember.webp");
+}
+html[data-wallpaper="tidal"] {
+  --wall-image: url("/wallpapers/tidal.webp");
+}
+html[data-wallpaper="blush"] {
+  --wall-image: url("/wallpapers/blush.webp");
+}
+html[data-wallpaper="aurora"] {
+  --wall-image: url("/wallpapers/aurora.webp");
 }
 
 /* ── Wallpaper presets: swap the aura hues + canvas tint ───────── */
@@ -373,12 +417,41 @@
         color-mix(in oklab, var(--aura-b) 14%, transparent) 54%,
         transparent 76%
       ),
-      var(--wall-base, var(--background));
+      transparent;
   }
 
-  /* Dark mode is a pure black canvas: glow comes only from the mesh cards. */
+  /* Dark mode is a pure black canvas with the wallpaper doing the lighting. */
   .dark body::before {
     display: none;
+  }
+
+  /* Wallpaper scene: sits under the aura bloom and behind all content. */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background-image: var(--wall-scrim, linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.5))),
+      var(--wall-image, none);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    opacity: var(--wall-image-opacity, 1);
+    scale: 1.08;
+    translate: 0 var(--wall-parallax, 0px);
+    animation: wallBreathe 44s ease-in-out infinite;
+    transition: opacity 0.6s ease;
+  }
+
+  @keyframes wallBreathe {
+    0%,
+    100% {
+      scale: 1.08;
+    }
+    50% {
+      scale: 1.14;
+    }
   }
 
   h1,
@@ -469,11 +542,11 @@
 @utility glass-panel {
   position: relative;
   border: 0;
-  border-radius: 32px;
+  border-radius: var(--glass-radius, 32px);
   background: var(--glass-surface);
   box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: blur(26px) saturate(150%);
-  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 26px)) saturate(var(--glass-saturate, 150%));
+  backdrop-filter: blur(var(--glass-blur, 26px)) saturate(var(--glass-saturate, 150%));
   transition:
     box-shadow 0.35s ease,
     transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
@@ -481,33 +554,33 @@
 
 @utility glass-strong {
   border: 0;
-  border-radius: 32px;
+  border-radius: var(--glass-radius, 32px);
   background: var(--glass-surface-strong);
   box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: blur(34px) saturate(160%);
-  backdrop-filter: blur(34px) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-strong, 34px)) saturate(var(--glass-saturate, 150%));
+  backdrop-filter: blur(var(--glass-blur-strong, 34px)) saturate(var(--glass-saturate, 150%));
 }
 
 @utility surface-card {
   border: 0;
-  border-radius: 28px;
+  border-radius: calc(var(--glass-radius, 32px) * 0.875);
   background: var(--glass-tile-bg);
   box-shadow:
     inset 0 1px 1px var(--glass-edge-soft),
     0 26px 60px -40px rgba(0, 0, 0, 0.55);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
-  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-soft, 13px)) saturate(var(--glass-saturate, 150%));
+  backdrop-filter: blur(var(--glass-blur-soft, 13px)) saturate(var(--glass-saturate, 150%));
   transition: box-shadow 0.3s ease;
 }
 
 /* Quiet layer inside a glass panel — deliberately not another card. */
 @utility glass-tile {
   border: 0;
-  border-radius: 20px;
+  border-radius: calc(var(--glass-radius, 32px) * 0.625);
   background: var(--glass-tile-bg);
   box-shadow: inset 0 1px 1px var(--glass-edge-soft);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
-  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-soft, 13px)) saturate(var(--glass-saturate, 150%));
+  backdrop-filter: blur(var(--glass-blur-soft, 13px)) saturate(var(--glass-saturate, 150%));
   transition: background 0.3s ease;
 }
 
@@ -516,14 +589,14 @@
   border-radius: 999px;
   background: var(--glass-chip-bg);
   box-shadow: inset 0 1px 1px var(--glass-edge-soft);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-soft, 13px)) saturate(var(--glass-saturate, 150%));
+  backdrop-filter: blur(var(--glass-blur-soft, 13px)) saturate(var(--glass-saturate, 150%));
 }
 
 /* Prism tile: a prismatically tinted jelly tile. Pair with .tile-* for the hue. */
 @utility tile-tint {
   border: 0;
-  border-radius: 24px;
+  border-radius: calc(var(--glass-radius, 32px) * 0.75);
   background:
     linear-gradient(
       152deg,
@@ -535,8 +608,8 @@
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.25),
     0 24px 50px -28px color-mix(in oklab, var(--tile-tint, var(--primary)) 60%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-soft, 13px)) saturate(var(--glass-saturate, 150%));
+  backdrop-filter: blur(var(--glass-blur-soft, 13px)) saturate(var(--glass-saturate, 150%));
 }
 
 .tile-rose {
@@ -559,11 +632,11 @@
   position: relative;
   overflow: hidden;
   border: 0;
-  border-radius: 32px;
+  border-radius: var(--glass-radius, 32px);
   background: var(--glass-surface);
   box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: blur(24px) saturate(150%);
-  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 26px)) saturate(var(--glass-saturate, 150%));
+  backdrop-filter: blur(var(--glass-blur, 26px)) saturate(var(--glass-saturate, 150%));
   transition:
     transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.35s ease;
@@ -592,8 +665,8 @@
     var(--mesh-inner, inset 0 1px 1.5px rgba(255, 255, 255, 0.35)),
     0 34px 70px -36px var(--mesh-glow, rgba(0, 0, 0, 0.85)),
     0 30px 60px -44px rgba(0, 0, 0, 0.6);
-  -webkit-backdrop-filter: blur(26px) saturate(150%);
-  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 26px)) saturate(var(--glass-saturate, 150%));
+  backdrop-filter: blur(var(--glass-blur, 26px)) saturate(var(--glass-saturate, 150%));
 }
 
 /* Saturated glow cards switch their whole token set to white ink + white glass. */
@@ -993,8 +1066,8 @@
   box-shadow:
     inset 0 1px 1px var(--glass-edge),
     0 34px 80px -50px rgba(0, 0, 0, 0.9);
-  -webkit-backdrop-filter: blur(30px) saturate(150%);
-  backdrop-filter: blur(30px) saturate(150%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-strong, 34px)) saturate(var(--glass-saturate, 150%));
+  backdrop-filter: blur(var(--glass-blur-strong, 34px)) saturate(var(--glass-saturate, 150%));
 }
 
 /* The breadcrumb bar is sticky, so it frosts the canvas on every screen size:
@@ -1004,8 +1077,8 @@
 .app-header {
   border: 0;
   background: color-mix(in oklab, var(--wall-base, var(--background)) 60%, transparent);
-  -webkit-backdrop-filter: blur(28px) saturate(150%);
-  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 26px)) saturate(var(--glass-saturate, 150%));
+  backdrop-filter: blur(var(--glass-blur, 26px)) saturate(var(--glass-saturate, 150%));
 }
 
 .app-header::after {
@@ -1125,8 +1198,8 @@
     box-shadow:
       inset 0 1px 1px rgba(255, 255, 255, 0.25),
       0 34px 70px -30px rgba(0, 0, 0, 0.85);
-    -webkit-backdrop-filter: blur(30px) saturate(160%);
-    backdrop-filter: blur(30px) saturate(160%);
+    -webkit-backdrop-filter: blur(var(--glass-blur-strong, 34px)) saturate(var(--glass-saturate, 150%));
+    backdrop-filter: blur(var(--glass-blur-strong, 34px)) saturate(var(--glass-saturate, 150%));
   }
 
   .dock-item {
@@ -1294,8 +1367,8 @@
     0 30px 70px -24px rgba(0, 0, 0, 0.85),
     0 0 46px -18px rgba(124, 92, 255, 0.5),
     inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  -webkit-backdrop-filter: blur(26px) saturate(160%);
-  backdrop-filter: blur(26px) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 26px)) saturate(var(--glass-saturate, 150%));
+  backdrop-filter: blur(var(--glass-blur, 26px)) saturate(var(--glass-saturate, 150%));
 }
 
 /* A single glint along the top edge — the only decorative flourish. */
@@ -1797,8 +1870,8 @@ html[data-surface="solid"] .install-card {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.13);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.28);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-soft, 13px)) saturate(var(--glass-saturate, 150%));
+  backdrop-filter: blur(var(--glass-blur-soft, 13px)) saturate(var(--glass-saturate, 150%));
   color: #ffffff;
 }
 
@@ -1864,8 +1937,8 @@ html[data-surface="solid"] .install-card {
   color: var(--foreground);
   background: var(--glass-chip-bg);
   box-shadow: inset 0 1px 1px var(--glass-edge-soft);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-soft, 13px)) saturate(var(--glass-saturate, 150%));
+  backdrop-filter: blur(var(--glass-blur-soft, 13px)) saturate(var(--glass-saturate, 150%));
   transition: background-color 0.25s ease;
 }
 
@@ -2156,6 +2229,156 @@ html[data-surface="solid"] .mobile-dock {
     opacity: 1;
     transform: scale(1.05);
   }
+}
+
+/* ── Glass lab range sliders ───────────────────────────────────── */
+
+.glass-range {
+  width: 100%;
+  height: 1.25rem;
+  cursor: pointer;
+  appearance: none;
+  background: transparent;
+}
+
+.glass-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--foreground) 16%, transparent);
+}
+
+.glass-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -5px;
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 18%, transparent);
+  transition: box-shadow 0.2s ease;
+}
+
+.glass-range:hover::-webkit-slider-thumb {
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--primary) 22%, transparent);
+}
+
+.glass-range::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--foreground) 16%, transparent);
+}
+
+.glass-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 18%, transparent);
+}
+
+.glass-range:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+
+/* ── Scroll motion ─────────────────────────────────────────────── */
+
+/* Thin reading-progress line pinned to the very top of the viewport. */
+.scroll-progress {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 70;
+  height: 2px;
+  pointer-events: none;
+  transform-origin: 0 50%;
+  scale: var(--scroll-progress, 0) 1;
+  background: linear-gradient(90deg, var(--aura-a), var(--aura-b), var(--aura-c));
+  box-shadow: 0 0 12px color-mix(in oklab, var(--aura-b) 60%, transparent);
+}
+
+/* Scroll reveal: only armed once JS adds data-motion, so content never hides
+   when scripts fail. Elements glide up as they enter the viewport. */
+html[data-motion="on"] [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+}
+
+html[data-motion="on"] [data-reveal][data-revealed="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Easter egg aurora burst ───────────────────────────────────── */
+
+.egg-burst {
+  position: fixed;
+  inset: 0;
+  z-index: 68;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(
+      60% 55% at 20% 30%,
+      color-mix(in oklab, oklch(0.75 0.17 160) 42%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      55% 55% at 80% 30%,
+      color-mix(in oklab, oklch(0.62 0.22 290) 46%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      60% 60% at 50% 90%,
+      color-mix(in oklab, oklch(0.7 0.15 205) 38%, transparent),
+      transparent 72%
+    );
+  animation: eggBurst 2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes eggBurst {
+  0% {
+    opacity: 0;
+    filter: saturate(0.6) blur(0px);
+    transform: scale(1.1);
+  }
+  22% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    filter: saturate(1.4) blur(8px);
+    transform: scale(1);
+  }
+}
+
+/* Logo "heartbeat" when the click easter egg fires. */
+@keyframes logoPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  18% {
+    transform: scale(1.12) rotate(-3deg);
+  }
+  36% {
+    transform: scale(0.97) rotate(2deg);
+  }
+  54% {
+    transform: scale(1.08) rotate(-1deg);
+  }
+  72% {
+    transform: scale(1);
+  }
+}
+
+.logo-pulse {
+  animation: logoPulse 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
