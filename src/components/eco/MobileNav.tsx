@@ -1,7 +1,8 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Link } from "@tanstack/react-router";
-import { X } from "lucide-react";
+import { Palette, X } from "lucide-react";
 
+import { useAccountDialog } from "./AccountDialog";
 import { AccountCard } from "./AccountCard";
 import { Logo } from "./Logo";
 import { NAV } from "./nav";
@@ -17,6 +18,8 @@ export function MobileNav({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { open: openAccountDialog } = useAccountDialog();
+
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
@@ -73,7 +76,18 @@ export function MobileNav({
             </ul>
           </nav>
 
-          <div className="px-3 pb-5 pt-2">
+          <div className="flex flex-col gap-2 px-3 pb-5 pt-2">
+            <button
+              type="button"
+              onClick={() => {
+                onOpenChange(false);
+                openAccountDialog("appearance");
+              }}
+              className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Palette className="size-4" aria-hidden />
+              Wallpapers & glass
+            </button>
             <AccountCard onNavigate={() => onOpenChange(false)} />
           </div>
         </DialogPrimitive.Content>

@@ -21,8 +21,10 @@ import { AppearanceSection } from "./account/AppearanceSection";
 import { DataSection } from "./account/DataSection";
 import { ProfileSection } from "./account/ProfileSection";
 
+type SectionId = "profile" | "appearance" | "data" | "account";
+
 interface AccountDialogContextValue {
-  open: () => void;
+  open: (section?: SectionId) => void;
   close: () => void;
 }
 
@@ -68,8 +70,6 @@ const SECTIONS: readonly [SectionMeta, ...SectionMeta[]] = [
   },
 ];
 
-type SectionId = SectionMeta["id"];
-
 const OVERLAY_CLASS =
   "fixed inset-0 z-50 bg-background/40 backdrop-blur-xl duration-200 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0";
 
@@ -87,8 +87,8 @@ export function AccountDialogProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [section, setSection] = useState<SectionId>("profile");
 
-  const open = useCallback(() => {
-    setSection("profile");
+  const open = useCallback((next: SectionId = "profile") => {
+    setSection(next);
     setIsOpen(true);
   }, []);
   const close = useCallback(() => setIsOpen(false), []);
@@ -142,6 +142,29 @@ function AccountDialogBody({
   }
 
   if (status !== "signed-in" || !user) {
+    // Appearance is device-level, so it works without an account.
+    if (section === "appearance") {
+      return (
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-7 sm:py-6">
+          <header className="mb-5 pr-8">
+            <h2 className="text-lg font-semibold tracking-tight">Appearance</h2>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+              Wallpapers, glass tuning and light or dark mode, saved on this device. Sign in to sync
+              your theme and wallpaper across devices.
+            </p>
+          </header>
+          <AppearanceSection />
+          <div className="mt-6">
+            <Button variant="outline" size="sm" asChild>
+              <Link to="/login" onClick={onClose}>
+                Sign in to sync
+              </Link>
+            </Button>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="flex min-h-0 flex-1 flex-col justify-center px-6 py-8 sm:px-10">
         <span className="grid size-12 place-items-center rounded-2xl bg-primary/12 text-primary">

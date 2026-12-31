@@ -44,12 +44,39 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+/**
+ * Adds baseline security headers and makes sure HTML documents are never
+ * served stale, so a fresh deployment is picked up on the next navigation or
+ * by the in-app updater.
+ */
+function finalizeDocumentResponse(request: Request, response: Response): Response {
+  const contentType = response.headers.get("content-type") ?? "";
+  if (!contentType.includes("text/html")) return response;
+
+  const headers = new Headers(response.headers);
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  headers.set("Strict-Transport-Security", "max-age=63072000");
+  headers.set("Permissions-Policy", "camera=(), microphone=(self), geolocation=(self)");
+  if (request.method === "GET" || request.method === "HEAD") {
+    headers.set("Cache-Control", "private, no-cache, must-revalidate, max-age=0");
+    headers.set("CDN-Cache-Control", "no-store");
+    headers.set("Vercel-CDN-Cache-Control", "no-store");
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      const normalized = await normalizeCatastrophicSsrResponse(response);
+      return finalizeDocumentResponse(request, normalized);
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {

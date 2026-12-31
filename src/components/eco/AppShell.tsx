@@ -1,13 +1,15 @@
 import { Link } from "@tanstack/react-router";
-import { Brain, HeartPulse, LayoutDashboard, LayoutGrid, Sparkles } from "lucide-react";
+import { Brain, HeartPulse, LayoutDashboard, LayoutGrid, Palette, Sparkles } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
+import { useAccountDialog } from "./AccountDialog";
 import { ThemeToggle } from "./ThemeToggle";
 import { DemoModeBar } from "./DemoModeBar";
 import { AccountCard } from "./AccountCard";
 import { MobileNav } from "./MobileNav";
 import { Logo } from "./Logo";
 import { NAV } from "./nav";
+import { ScrollFX } from "./ScrollFX";
 
 const DOCK_ITEMS = [
   { to: "/", label: "Home", icon: LayoutDashboard },
@@ -29,9 +31,11 @@ export function AppShell({
   children: ReactNode;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { open: openAccountDialog } = useAccountDialog();
 
   return (
     <div className="app-shell min-h-screen text-foreground">
+      <ScrollFX />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
@@ -71,7 +75,18 @@ export function AppShell({
             <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-muted-foreground/80">
               Appearance
             </span>
-            <ThemeToggle />
+            <span className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => openAccountDialog("appearance")}
+                aria-label="Customize appearance, wallpaper and glass"
+                title="Wallpapers & glass"
+                className="grid size-8 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Palette className="size-4" aria-hidden />
+              </button>
+              <ThemeToggle />
+            </span>
           </div>
           <AccountCard />
         </div>

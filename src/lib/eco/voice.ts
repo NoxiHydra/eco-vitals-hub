@@ -80,6 +80,36 @@ const MIN_RECORDING_MS = 500;
 const METER_INTERVAL_MS = 100;
 
 /**
+ * One shared AudioContext for speech detection. iOS Safari and Chrome leave an
+ * AudioContext suspended until it is created or resumed inside a user gesture;
+ * reusing one unlocked context keeps the analyser honest across quiet wake
+ * windows instead of reading a silent, stuck stream.
+ */
+let analysisContext: AudioContext | null = null;
+
+function getAnalysisContext(): AudioContext | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const Ctor =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctor) return null;
+    if (!analysisContext || analysisContext.state === "closed") analysisContext = new Ctor();
+    return analysisContext;
+  } catch {
+    return null;
+  }
+}
+
+/** Call from a click/key handler so the analyser can start running. */
+export function primeAudioAnalysis(): void {
+  const context = getAnalysisContext();
+  if (context && context.state === "suspended") {
+    void context.resume().catch(() => undefined);
+  }
+}
+
+/**
  * Records one utterance from the microphone. Recording stops automatically
  * after `silenceMs` of quiet once speech has been detected, at
  * `maxDurationMs`, or when no speech at all is heard within `noSpeechMs` of
@@ -153,43 +183,61 @@ export async function startVoiceCapture(opts: {
   let lastSpeechAt = Date.now();
   const startedAt = Date.now();
 
-  // Silence detection via an analyser node. If AudioContext is unavailable,
-  // recording simply runs until maxDurationMs or a manual finish().
-  let audioContext: AudioContext | null = null;
+  // Silence detection via an analyser node on the shared, gesture-unlocked
+  // context. When the context is still suspended (no user gesture yet) the
+  // analyser reads pure silence, so speech gating is skipped and the window
+  // simply uploads what it captured instead of never detecting speech.
+  let audioContext: AudioContext | null = getAnalysisContext();
+  let sourceNode: MediaStreamAudioSourceNode | null = null;
   let meter: ReturnType<typeof setInterval> | null = null;
+  let speechGateReliable = false;
+  let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
   try {
-    const Ctor =
-      window.AudioContext ??
-      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (Ctor) {
-      audioContext = new Ctor();
-      const analyser = audioContext.createAnalyser();
-      analyser.fftSize = 2048;
-      audioContext.createMediaStreamSource(stream).connect(analyser);
-      const buffer = new Uint8Array(analyser.fftSize);
-      meter = setInterval(() => {
-        analyser.getByteTimeDomainData(buffer);
-        let sum = 0;
-        for (let i = 0; i < buffer.length; i += 1) {
-          const v = (buffer[i]! - 128) / 128;
-          sum += v * v;
-        }
-        const rms = Math.sqrt(sum / buffer.length);
-        if (rms > speechThreshold) {
-          detectedSpeech = true;
-          speechMs += METER_INTERVAL_MS;
-          lastSpeechAt = Date.now();
-        } else if (detectedSpeech && Date.now() - lastSpeechAt >= silenceMs) {
-          finish();
-        } else if (!detectedSpeech && Date.now() - startedAt >= noSpeechMs) {
-          // Nobody started speaking — end this take quietly instead of
-          // holding the microphone open until maxDurationMs.
-          finish();
-        }
-      }, METER_INTERVAL_MS);
+    if (audioContext) {
+      if (audioContext.state === "suspended") {
+        // Some browsers keep resume() pending until the next user gesture —
+        // never let that stall the recording, just check the state after a
+        // short grace period.
+        await Promise.race([
+          audioContext.resume().catch(() => undefined),
+          new Promise<void>((resolve) => setTimeout(resolve, 250)),
+        ]);
+      }
+      if (audioContext.state === "running") {
+        const analyser = audioContext.createAnalyser();
+        analyser.fftSize = 2048;
+        sourceNode = audioContext.createMediaStreamSource(stream);
+        sourceNode.connect(analyser);
+        speechGateReliable = true;
+        const buffer = new Uint8Array(analyser.fftSize);
+        meter = setInterval(() => {
+          analyser.getByteTimeDomainData(buffer);
+          let sum = 0;
+          for (let i = 0; i < buffer.length; i += 1) {
+            const v = (buffer[i]! - 128) / 128;
+            sum += v * v;
+          }
+          const rms = Math.sqrt(sum / buffer.length);
+          if (rms > speechThreshold) {
+            detectedSpeech = true;
+            speechMs += METER_INTERVAL_MS;
+            lastSpeechAt = Date.now();
+          } else if (detectedSpeech && Date.now() - lastSpeechAt >= silenceMs) {
+            finish();
+          } else if (!detectedSpeech && Date.now() - startedAt >= noSpeechMs) {
+            // Nobody started speaking — end this take quietly instead of
+            // holding the microphone open until maxDurationMs.
+            finish();
+          }
+        }, METER_INTERVAL_MS);
+      } else {
+        audioContext = null;
+      }
     }
   } catch {
     audioContext = null;
+    speechGateReliable = false;
+    sourceNode = null;
   }
 
   let maxTimer: ReturnType<typeof setTimeout> | null = null;
@@ -198,8 +246,14 @@ export async function startVoiceCapture(opts: {
   const cleanup = () => {
     if (meter !== null) clearInterval(meter);
     if (maxTimer !== null) clearTimeout(maxTimer);
+    if (fallbackTimer !== null) clearTimeout(fallbackTimer);
+    try {
+      sourceNode?.disconnect();
+    } catch {
+      /* already disconnected */
+    }
+    sourceNode = null;
     stream.getTracks().forEach((track) => track.stop());
-    void audioContext?.close().catch(() => undefined);
     if (!released) {
       released = true;
       openCaptures = Math.max(0, openCaptures - 1);
@@ -211,7 +265,7 @@ export async function startVoiceCapture(opts: {
     if (cancelled) return;
     const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
     const longEnough = Date.now() - startedAt >= MIN_RECORDING_MS;
-    const spokeEnough = detectedSpeech && speechMs >= minSpeechMs;
+    const spokeEnough = speechGateReliable ? detectedSpeech && speechMs >= minSpeechMs : true;
     if (!spokeEnough || !longEnough || blob.size === 0) {
       opts.onEmpty?.();
       return;
@@ -246,6 +300,11 @@ export async function startVoiceCapture(opts: {
     for (const listener of captureStartListeners) listener();
   }
   maxTimer = setTimeout(finish, maxDurationMs);
+  if (!speechGateReliable) {
+    // Without a live analyser this window cannot detect silence, so close it
+    // at the "no speech" mark and let the caller decide what to do with it.
+    fallbackTimer = setTimeout(finish, Math.min(noSpeechMs, maxDurationMs));
+  }
 
   return {
     finish,

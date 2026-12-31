@@ -11,6 +11,7 @@ import {
   isVoiceCaptureActive,
   looksLikeEmergency,
   onVoiceCaptureStart,
+  primeAudioAnalysis,
   speak,
   startVoiceCapture,
   stopSpeaking,
@@ -22,17 +23,21 @@ import {
 type HandsFreeState =
   "idle" | "listening" | "transcribing" | "thinking" | "speaking" | "cooling" | "error";
 
-const WAKE_NAMES = "aurollis|aurolis|auralis|aurelis|aurelius|aurora|auris|orolis|arolis";
-const WAKE_TARGETS = `(?:${WAKE_NAMES}|eco\\s*vitals?|ecovitals?)`;
+const WAKE_NAMES =
+  "aurollis|aurolis|auralis|aurelis|aurelius|aurora|auris|orolis|arolis|eurolis|oralis";
+const WAKE_TARGETS = `(?:${WAKE_NAMES}|eco[\\s-]*vitals?|eco[\\s-]*vital|ecovitals?|echo[\\s-]*vitals?)`;
 const WAKE_PATTERNS = [
   new RegExp(`\\b(?:hey|hi|ok|okay|yo)\\s+${WAKE_TARGETS}\\b`, "i"),
   new RegExp(`\\b${WAKE_NAMES}\\b`, "i"),
 ];
 /** Same wake phrases, matched against the raw transcript so punctuation survives. */
 const RAW_WAKE_PREFIX = new RegExp(
-  `^.*?\\b(?:hey|hi|ok|okay|yo)[\\s,.;:!?\\-]+(?:${WAKE_NAMES}|eco[\\s-]*vitals?|ecovitals?)\\b|^.*?\\b(?:${WAKE_NAMES})\\b`,
+  `^.*?\\b(?:hey|hi|ok|okay|yo)[\\s,.;:!?\\-]+(?:${WAKE_NAMES}|eco[\\s-]*vitals?|eco[\\s-]*vital|ecovitals?|echo[\\s-]*vitals?)\\b|^.*?\\b(?:${WAKE_NAMES})\\b`,
   "i",
 );
+
+/** Remembers that the visitor opted into always-on wake listening. */
+const ARMED_STORAGE_KEY = "ecovitals:handsfree-armed";
 
 /** Spoken language hint sent to the Whisper STT endpoint. */
 const STT_LANGUAGE = "en";
@@ -92,6 +97,8 @@ export function HandsFreeMic() {
   const [reply, setReply] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [supported, setSupported] = useState(true);
+  /** Always-on wake listening stays armed across reloads once opted in. */
+  const [armed, setArmed] = useState(false);
   /** Bumped to restart capture when the state alone doesn't change. */
   const [take, setTake] = useState(0);
 
@@ -105,6 +112,9 @@ export function HandsFreeMic() {
 
   const activateRef = useRef(activate);
   activateRef.current = activate;
+
+  /** Latest transcript router, so the ambient wake loop never uses a stale one. */
+  const routeRef = useRef<(text: string) => void>(() => {});
 
   const ecoRef = useRef({ records, baseline, pattern, demoMode });
   ecoRef.current = { records, baseline, pattern, demoMode };
@@ -227,12 +237,14 @@ export function HandsFreeMic() {
             // Wake phrase heard — end the ambient loop and take the mic.
             wakeLoopRef.current = false;
             activeRef.current = true;
-            setHeard("");
+            setHeard(outcome.transcript.trim());
             setReply("");
             setErrorMessage("");
             const command = extractCommand(outcome.transcript);
-            if (command.length > 2) {
-              void askRef.current(command);
+            if (command.length > 1) {
+              // Route through the same path as an armed command so phrases like
+              // "Hey Aurollis, I need help" still open Emergency Mode.
+              routeRef.current(outcome.transcript);
               return;
             }
             setState("speaking");
@@ -270,10 +282,40 @@ export function HandsFreeMic() {
     setSupported(voiceCaptureSupported());
   }, []);
 
-  // Ambient wake listening runs only while idle and the tab is visible, and
-  // pauses whenever another capture holds the microphone.
+  // Always-on wake listening arms itself after the first explicit opt-in (the
+  // mic button) or whenever microphone permission is already granted, so
+  // returning visitors are heard right away without a surprise permission
+  // prompt on a fresh visit.
   useEffect(() => {
-    if (state !== "idle") return;
+    let cancelled = false;
+    let stored = false;
+    try {
+      stored = localStorage.getItem(ARMED_STORAGE_KEY) === "1";
+    } catch {
+      stored = false;
+    }
+    if (stored) {
+      setArmed(true);
+      return;
+    }
+    const permissions = navigator.permissions as Permissions | undefined;
+    if (permissions && typeof permissions.query === "function") {
+      permissions
+        .query({ name: "microphone" as PermissionName })
+        .then((status) => {
+          if (!cancelled && status.state === "granted") setArmed(true);
+        })
+        .catch(() => undefined);
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Ambient wake listening runs only while idle, armed and visible, and pauses
+  // whenever another capture holds the microphone.
+  useEffect(() => {
+    if (state !== "idle" || !armed) return;
     startWakeListener();
     const offCaptureStart = onVoiceCaptureStart(() => wakeYieldRef.current());
     const onVisibility = () => {
@@ -286,7 +328,7 @@ export function HandsFreeMic() {
       offCaptureStart();
       stopWakeListener();
     };
-  }, [state, startWakeListener, stopWakeListener]);
+  }, [state, armed, startWakeListener, stopWakeListener]);
 
   const ask = useCallback(async (command: string) => {
     if (processingRef.current) return;
@@ -358,6 +400,8 @@ export function HandsFreeMic() {
     }
     void askRef.current(command);
   }
+
+  routeRef.current = routeTranscript;
 
   /** One recorded utterance → server transcription → transcript routing. */
   async function handleAudio(blob: Blob) {
@@ -461,6 +505,9 @@ export function HandsFreeMic() {
 
   function enable() {
     stopWakeListener();
+    // This click is a user gesture: unlock the audio analyser for this and
+    // future wake windows.
+    primeAudioAnalysis();
     if (!voiceCaptureSupported()) {
       const message =
         "Voice recognition isn't supported in this browser. Please use a supported browser or type your message instead.";
@@ -469,6 +516,13 @@ export function HandsFreeMic() {
       toast.error(message);
       return;
     }
+    // Remember the opt-in so always-on wake listening resumes on later visits.
+    try {
+      localStorage.setItem(ARMED_STORAGE_KEY, "1");
+    } catch {
+      /* storage blocked — still armed for this session */
+    }
+    setArmed(true);
     setHeard("");
     setReply("");
     setErrorMessage("");
