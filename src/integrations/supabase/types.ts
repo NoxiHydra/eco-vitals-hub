@@ -89,6 +89,7 @@ export type Database = {
           surface_style: string | null;
           theme: string | null;
           username: string | null;
+          voice_settings: Json | null;
           wallpaper: string | null;
         };
         ComputedFields: never;
@@ -101,6 +102,7 @@ export type Database = {
           surface_style?: string | null;
           theme?: string | null;
           username?: string | null;
+          voice_settings?: Json | null;
           wallpaper?: string | null;
         };
         Update: {
@@ -112,6 +114,7 @@ export type Database = {
           surface_style?: string | null;
           theme?: string | null;
           username?: string | null;
+          voice_settings?: Json | null;
           wallpaper?: string | null;
         };
         Relationships: [];

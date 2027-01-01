@@ -467,10 +467,6 @@ export function speechRecognitionSupported(): boolean {
   return getRecognitionCtor() !== null;
 }
 
-export function speechSynthesisSupported(): boolean {
-  return typeof window !== "undefined" && "speechSynthesis" in window;
-}
-
 export interface RecognitionHandle {
   stop: () => void;
 }
@@ -566,122 +562,8 @@ export function startRecognition(opts: {
   };
 }
 
-let speechSession = 0;
-let cancelVoiceWait: (() => void) | null = null;
-
-function selectSpeechVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | undefined {
-  const indianVoices = voices.filter((voice) => /^en[-_]in\b/i.test(voice.lang));
-  return (
-    indianVoices.find((voice) => /natural|neural|enhanced|premium/i.test(voice.name)) ??
-    indianVoices[0] ??
-    voices.find((voice) => /^en[-_]/i.test(voice.lang))
-  );
-}
-
-function speechChunks(text: string): string[] {
-  const clean = text
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-    .replace(/\n\s*[-*]\s+/g, ". ")
-    .replace(/\n+/g, ". ")
-    .replace(/[*_`#>]/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-  if (!clean) return [];
-
-  const chunks: string[] = [];
-  let current = "";
-  for (const sentence of clean.split(/(?<=[.!?])\s+/)) {
-    for (const word of sentence.split(/\s+/)) {
-      if (current && current.length + word.length + 1 > 240) {
-        chunks.push(current);
-        current = "";
-      }
-      current += `${current ? " " : ""}${word}`;
-    }
-    if (current) {
-      chunks.push(current);
-      current = "";
-    }
-  }
-  return chunks;
-}
-
-/** Speaks the full response in an Indian English voice when one is available. */
-export function speak(text: string, onEnd?: () => void): void {
-  stopSpeaking();
-  const chunks = speechChunks(text);
-  if (!speechSynthesisSupported() || chunks.length === 0) {
-    onEnd?.();
-    return;
-  }
-
-  const session = speechSession;
-  const synthesis = window.speechSynthesis;
-  let finished = false;
-  let watchdog: number | null = null;
-  // Speech synthesis can stall silently (missing voices, blocked audio) and
-  // never fire `onend`. Release the caller after the expected spoken length.
-  const estimateMs = Math.min(180_000, 6_000 + chunks.join(" ").length * 140);
-  const finish = () => {
-    if (finished) return;
-    finished = true;
-    if (watchdog !== null) window.clearTimeout(watchdog);
-    watchdog = null;
-    cancelVoiceWait?.();
-    onEnd?.();
-  };
-  watchdog = window.setTimeout(() => {
-    if (session === speechSession) finish();
-  }, estimateMs);
-
-  const start = () => {
-    if (session !== speechSession) return;
-    const voice = selectSpeechVoice(synthesis.getVoices());
-    let index = 0;
-    const speakNext = () => {
-      if (session !== speechSession) return;
-      if (index >= chunks.length) {
-        finish();
-        return;
-      }
-      const utterance = new SpeechSynthesisUtterance(chunks[index++]);
-      utterance.lang = voice?.lang ?? SPEECH_LANG;
-      if (voice) utterance.voice = voice;
-      utterance.rate = 0.95;
-      utterance.pitch = 1;
-      utterance.onend = speakNext;
-      utterance.onerror = () => {
-        if (session === speechSession) finish();
-      };
-      synthesis.speak(utterance);
-    };
-    speakNext();
-  };
-
-  if (synthesis.getVoices().length > 0) {
-    start();
-    return;
-  }
-
-  // Some browsers populate voices asynchronously; never delay speech indefinitely.
-  const ready = () => {
-    cancelVoiceWait?.();
-    start();
-  };
-  const timer = window.setTimeout(ready, 350);
-  synthesis.addEventListener("voiceschanged", ready, { once: true });
-  cancelVoiceWait = () => {
-    window.clearTimeout(timer);
-    synthesis.removeEventListener("voiceschanged", ready);
-    cancelVoiceWait = null;
-  };
-}
-
-export function stopSpeaking(): void {
-  speechSession += 1;
-  cancelVoiceWait?.();
-  if (speechSynthesisSupported()) window.speechSynthesis.cancel();
-}
+// Spoken replies are generated server-side and played by `speech.ts` — this
+// module only covers microphone capture and transcription.
 
 const EMERGENCY_PATTERNS: RegExp[] = [
   /\b(?:aurollis|ecovitals)[, ]+(i )?need help\b/,

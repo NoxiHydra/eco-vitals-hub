@@ -7,6 +7,11 @@ import {
   type Theme,
   type Wallpaper,
 } from "@/lib/eco/appearance";
+import {
+  asVoiceSettings,
+  sanitizeVoiceSettings,
+  type VoiceSettings,
+} from "@/lib/eco/speech-settings";
 
 export interface Profile {
   id: string;
@@ -16,6 +21,7 @@ export interface Profile {
   theme: Theme | null;
   surfaceStyle: Surface | null;
   wallpaper: Wallpaper | null;
+  voiceSettings: VoiceSettings | null;
   createdAt: string | null;
 }
 
@@ -26,10 +32,11 @@ export interface ProfilePatch {
   theme?: Theme | null;
   surfaceStyle?: Surface | null;
   wallpaper?: Wallpaper | null;
+  voiceSettings?: VoiceSettings | null;
 }
 
 const PROFILE_COLUMNS =
-  "id, username, display_name, avatar_url, theme, surface_style, wallpaper, created_at";
+  "id, username, display_name, avatar_url, theme, surface_style, wallpaper, voice_settings, created_at";
 
 export const AVATAR_BUCKET = "avatars";
 export const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
@@ -44,6 +51,7 @@ interface ProfileRow {
   theme: string | null;
   surface_style: string | null;
   wallpaper: string | null;
+  voice_settings: unknown;
   created_at: string | null;
 }
 
@@ -56,6 +64,7 @@ function mapProfile(row: ProfileRow): Profile {
     theme: asTheme(row.theme),
     surfaceStyle: asSurface(row.surface_style),
     wallpaper: asWallpaper(row.wallpaper),
+    voiceSettings: asVoiceSettings(row.voice_settings),
     createdAt: row.created_at,
   };
 }
@@ -70,14 +79,17 @@ export async function fetchProfile(userId: string): Promise<Profile | null> {
   return data ? mapProfile(data as ProfileRow) : null;
 }
 
-function toDbPatch(patch: ProfilePatch): Record<string, string | null> {
-  const db: Record<string, string | null> = {};
+function toDbPatch(patch: ProfilePatch): Record<string, string | null | VoiceSettings> {
+  const db: Record<string, string | null | VoiceSettings> = {};
   if ("displayName" in patch) db["display_name"] = patch.displayName ?? null;
   if ("username" in patch) db["username"] = patch.username ?? null;
   if ("avatarUrl" in patch) db["avatar_url"] = patch.avatarUrl ?? null;
   if ("theme" in patch) db["theme"] = patch.theme ?? null;
   if ("surfaceStyle" in patch) db["surface_style"] = patch.surfaceStyle ?? null;
   if ("wallpaper" in patch) db["wallpaper"] = patch.wallpaper ?? null;
+  if ("voiceSettings" in patch) {
+    db["voice_settings"] = patch.voiceSettings ? sanitizeVoiceSettings(patch.voiceSettings) : null;
+  }
   return db;
 }
 

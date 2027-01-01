@@ -1,6 +1,7 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Link } from "@tanstack/react-router";
 import {
+  AudioLines,
   Database,
   Loader2,
   Palette,
@@ -20,8 +21,9 @@ import { AccountSection } from "./account/AccountSection";
 import { AppearanceSection } from "./account/AppearanceSection";
 import { DataSection } from "./account/DataSection";
 import { ProfileSection } from "./account/ProfileSection";
+import { VoiceSection } from "./account/VoiceSection";
 
-type SectionId = "profile" | "appearance" | "data" | "account";
+type SectionId = "profile" | "appearance" | "voice" | "data" | "account";
 
 interface AccountDialogContextValue {
   open: (section?: SectionId) => void;
@@ -31,7 +33,7 @@ interface AccountDialogContextValue {
 const AccountDialogContext = createContext<AccountDialogContextValue | null>(null);
 
 interface SectionMeta {
-  id: "profile" | "appearance" | "data" | "account";
+  id: SectionId;
   label: string;
   icon: LucideIcon;
   title: string;
@@ -53,6 +55,14 @@ const SECTIONS: readonly [SectionMeta, ...SectionMeta[]] = [
     title: "Appearance",
     description:
       "Choose light or dark, glass or solid surfaces, and a wallpaper for your workspace.",
+  },
+  {
+    id: "voice",
+    label: "Voice & speech",
+    icon: AudioLines,
+    title: "Voice & speech",
+    description:
+      "Pick the voice, language and speed Aurollis uses when it reads answers aloud in the assistant and Hands-Free Mode.",
   },
   {
     id: "data",
@@ -142,18 +152,21 @@ function AccountDialogBody({
   }
 
   if (status !== "signed-in" || !user) {
-    // Appearance is device-level, so it works without an account.
-    if (section === "appearance") {
+    // Appearance and voice are device-level, so they work without an account.
+    if (section === "appearance" || section === "voice") {
       return (
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-7 sm:py-6">
           <header className="mb-5 pr-8">
-            <h2 className="text-lg font-semibold tracking-tight">Appearance</h2>
+            <h2 className="text-lg font-semibold tracking-tight">
+              {section === "voice" ? "Voice & speech" : "Appearance"}
+            </h2>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              Wallpapers, glass tuning and light or dark mode, saved on this device. Sign in to sync
-              your theme and wallpaper across devices.
+              {section === "voice"
+                ? "Choose the voice, language and speed for spoken replies, saved on this device. Sign in to sync them across devices."
+                : "Wallpapers, glass tuning and light or dark mode, saved on this device. Sign in to sync your theme and wallpaper across devices."}
             </p>
           </header>
-          <AppearanceSection />
+          {section === "voice" ? <VoiceSection /> : <AppearanceSection />}
           <div className="mt-6">
             <Button variant="outline" size="sm" asChild>
               <Link to="/login" onClick={onClose}>
@@ -251,6 +264,7 @@ function AccountDialogBody({
         </header>
         {section === "profile" && <ProfileSection />}
         {section === "appearance" && <AppearanceSection />}
+        {section === "voice" && <VoiceSection />}
         {section === "data" && <DataSection />}
         {section === "account" && <AccountSection onClose={onClose} />}
       </div>

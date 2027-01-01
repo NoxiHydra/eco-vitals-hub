@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AuthProvider } from "@/lib/auth/provider";
 import { EcoDataProvider } from "@/lib/eco/provider";
+import { VoiceSettingsProvider } from "@/lib/eco/voice-settings-provider";
 import { EmergencyProvider } from "@/lib/eco/emergency-provider";
 import { HandsFreeMic } from "@/components/eco/HandsFreeMic";
 import { InstallPrompt } from "@/components/eco/InstallPrompt";
@@ -149,21 +150,23 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <ThemeProvider>
-          <EcoDataProvider>
-            <AccountDialogProvider>
-              <EmergencyProvider>
-                <CursorLight />
-                {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-                <Outlet />
-                <EasterEggs />
-                <AppUpdater />
-                <HandsFreeMic />
-                <InstallPrompt />
-                <PageLoader />
-                <Toaster />
-              </EmergencyProvider>
-            </AccountDialogProvider>
-          </EcoDataProvider>
+          <VoiceSettingsProvider>
+            <EcoDataProvider>
+              <AccountDialogProvider>
+                <EmergencyProvider>
+                  <CursorLight />
+                  {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+                  <Outlet />
+                  <EasterEggs />
+                  <AppUpdater />
+                  <HandsFreeMic />
+                  <InstallPrompt />
+                  <PageLoader />
+                  <Toaster />
+                </EmergencyProvider>
+              </AccountDialogProvider>
+            </EcoDataProvider>
+          </VoiceSettingsProvider>
         </ThemeProvider>
       </AuthProvider>
     </QueryClientProvider>
