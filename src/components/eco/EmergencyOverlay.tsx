@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useEmergency } from "@/lib/eco/emergency-provider";
-import { speak, stopSpeaking } from "@/lib/eco/voice";
+import { speak, stopSpeaking } from "@/lib/eco/speech";
 
 const CONTACT_KEY = "ecovitals:trustedContact";
 
@@ -58,6 +58,7 @@ export function EmergencyOverlay() {
     setSpokenFor(record.id);
     speak(
       "Emergency mode is on. Your location and health summary are saved. Stay where you are if it is safe, and call your local emergency number if anyone is in danger.",
+      { force: true, onError: () => undefined },
     );
   }, [phase, record, spokenFor]);
 

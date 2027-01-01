@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
-import { Loader2, Mic, Send, Square, Volume2, VolumeX } from "lucide-react";
+import { AudioLines, Loader2, Mic, Send, Square, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { useAccountDialog } from "@/components/eco/AccountDialog";
 import { AppShell } from "@/components/eco/AppShell";
 import { DottedNumber } from "@/components/eco/DottedNumber";
 import { RichText } from "@/components/eco/RichText";
@@ -13,10 +14,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { buildAiContext } from "@/lib/eco/aiContext";
 import { askAssistant } from "@/lib/eco/assistant.functions";
 import { useEco } from "@/lib/eco/provider";
+import { speak, stopSpeaking } from "@/lib/eco/speech";
 import {
-  speak,
   startVoiceCapture,
-  stopSpeaking,
   transcribeBlob,
   voiceCaptureSupported,
   type VoiceCaptureHandle,
@@ -55,6 +55,7 @@ type VoiceState = "idle" | "listening" | "transcribing";
 
 function AssistantPage() {
   const { records, baseline, pattern, demoMode } = useEco();
+  const { open: openAccountDialog } = useAccountDialog();
   const ask = useServerFn(askAssistant);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Msg[]>([
@@ -102,8 +103,14 @@ function AssistantPage() {
       if (!result.error && result.reply) {
         lastReplyRef.current = result.reply;
         if (voiceOriginRef.current) {
-          setSpeaking(true);
-          speak(result.reply, () => setSpeaking(false));
+          speak(result.reply, {
+            onStart: () => setSpeaking(true),
+            onEnd: () => setSpeaking(false),
+            onError: (message) => {
+              setSpeaking(false);
+              toast.error(message, { id: "tts-error" });
+            },
+          });
         }
       }
       voiceOriginRef.current = false;
@@ -203,8 +210,17 @@ function AssistantPage() {
     const last = [...messages].reverse().find((m) => m.role === "assistant");
     const text = lastReplyRef.current || last?.content || "";
     if (!text) return;
+    // An explicit tap on "read aloud" plays even if automatic spoken replies are off.
     setSpeaking(true);
-    speak(text, () => setSpeaking(false));
+    speak(text, {
+      force: true,
+      onStart: () => setSpeaking(true),
+      onEnd: () => setSpeaking(false),
+      onError: (message) => {
+        setSpeaking(false);
+        toast.error(message, { id: "tts-error" });
+      },
+    });
   }
 
   return (
@@ -340,6 +356,25 @@ function AssistantPage() {
                 </li>
               ))}
             </ul>
+          </div>
+          <div className="glass-panel p-5">
+            <h2 className="font-display text-base font-medium tracking-tight">
+              Voice &amp; speech
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              Spoken replies use the voice, language and speed you choose. Test a voice or switch
+              automatic reading off in Voice &amp; speech settings.
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="mt-3"
+              onClick={() => openAccountDialog("voice")}
+            >
+              <AudioLines className="size-4" aria-hidden />
+              Voice &amp; speech settings
+            </Button>
           </div>
           <div className="glass-panel p-5 text-sm text-muted-foreground">
             <h2 className="font-display text-base font-medium tracking-tight text-foreground">

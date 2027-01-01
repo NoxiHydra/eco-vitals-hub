@@ -1,20 +1,21 @@
-import { Loader2, Mic, MicOff, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
+import { AudioLines, Loader2, Mic, MicOff, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { useAccountDialog } from "@/components/eco/AccountDialog";
 import { buildAiContext } from "@/lib/eco/aiContext";
 import { askAssistant } from "@/lib/eco/assistant.functions";
 import { getDeviceId } from "@/lib/eco/emergency";
 import { useEmergency } from "@/lib/eco/emergency-provider";
 import { useEco } from "@/lib/eco/provider";
+import { speak, stopSpeaking } from "@/lib/eco/speech";
+import { useVoiceSettings } from "@/lib/eco/voice-settings-provider";
 import {
   isVoiceCaptureActive,
   looksLikeEmergency,
   onVoiceCaptureStart,
   primeAudioAnalysis,
-  speak,
   startVoiceCapture,
-  stopSpeaking,
   transcribeBlob,
   voiceCaptureSupported,
   type VoiceCaptureHandle,
@@ -92,6 +93,10 @@ const STATE_COPY: Record<Exclude<HandsFreeState, "idle">, string> = {
 export function HandsFreeMic() {
   const { records, baseline, pattern, demoMode } = useEco();
   const { activate, phase } = useEmergency();
+  const { open: openAccountDialog } = useAccountDialog();
+  const { settings: voiceSettings } = useVoiceSettings();
+  const spokenEnabledRef = useRef(voiceSettings.spokenEnabled);
+  spokenEnabledRef.current = voiceSettings.spokenEnabled;
   const [state, setState] = useState<HandsFreeState>("idle");
   const [heard, setHeard] = useState("");
   const [reply, setReply] = useState("");
@@ -247,10 +252,18 @@ export function HandsFreeMic() {
               routeRef.current(outcome.transcript);
               return;
             }
-            setState("speaking");
-            speak(GREETING, () => {
-              setState((current) => (current === "speaking" ? "listening" : current));
-            });
+            if (spokenEnabledRef.current) {
+              setState("speaking");
+              speak(GREETING, {
+                onStart: () => setState("speaking"),
+                onEnd: () =>
+                  setState((current) => (current === "speaking" ? "listening" : current)),
+                onError: (message) => toast.error(message, { id: "tts-error" }),
+              });
+            } else {
+              // Spoken replies are switched off — stay silent and keep listening.
+              setState("listening");
+            }
           });
         },
         onEmpty: () => {
@@ -333,6 +346,7 @@ export function HandsFreeMic() {
   const ask = useCallback(async (command: string) => {
     if (processingRef.current) return;
     processingRef.current = true;
+    stopSpeaking();
     setState("thinking");
     const ctx = ecoRef.current;
     try {
@@ -362,10 +376,17 @@ export function HandsFreeMic() {
         return;
       }
       setReply(text);
-      setState("speaking");
-      speak(text, () => {
-        setState((current) => (current === "speaking" ? "listening" : current));
-      });
+      if (spokenEnabledRef.current) {
+        setState("speaking");
+        speak(text, {
+          onStart: () => setState("speaking"),
+          onEnd: () => setState((current) => (current === "speaking" ? "listening" : current)),
+          onError: (message) => toast.error(message, { id: "tts-error" }),
+        });
+      } else {
+        // Spoken replies are switched off — show the answer, then listen again.
+        setState("listening");
+      }
     } catch {
       if (!activeRef.current) return;
       const message = "Aurollis AI is temporarily unavailable.";
@@ -626,6 +647,14 @@ export function HandsFreeMic() {
           <p className="mt-3 text-[0.7rem] leading-relaxed text-muted-foreground">
             Say “Aurollis, I need help” to open Emergency Mode.
           </p>
+          <button
+            type="button"
+            onClick={() => openAccountDialog("voice")}
+            className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2 py-1 text-[0.7rem] font-medium text-primary underline-offset-2 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <AudioLines className="size-3.5" aria-hidden />
+            Voice &amp; speech settings
+          </button>
         </div>
       ) : null}
 
