@@ -4,11 +4,13 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { clearAccountData } from "@/lib/auth/account.functions";
+import { useHealth } from "@/lib/eco/health/provider";
 import { useEco } from "@/lib/eco/provider";
 import { DangerConfirm } from "./DangerConfirm";
 
 export function DataSection() {
   const { syncStatus, syncReady, retrySync, purgeLocalData } = useEco();
+  const { clearLocalState } = useHealth();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,6 +37,7 @@ export function DataSection() {
         return;
       }
       purgeLocalData();
+      clearLocalState();
       setConfirming(false);
       toast.success("All health data deleted.");
     } catch {

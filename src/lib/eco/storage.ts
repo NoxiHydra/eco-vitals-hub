@@ -1,3 +1,4 @@
+import { HEALTH_LOCAL_KEYS } from "./health/local";
 import type { AidReport, BmiRecord, DailyRecord, EcoDataset } from "./types";
 
 const KEY = "ecovitals:dataset:v2";
@@ -85,6 +86,7 @@ const DEVICE_DATA_KEYS = [
   "bmiRecords",
   "reports",
   "ecovitals:trustedContact",
+  ...HEALTH_LOCAL_KEYS,
 ] as const;
 
 /** Removes health data and emergency contact saved in this browser. */
