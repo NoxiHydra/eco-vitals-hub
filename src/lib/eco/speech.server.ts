@@ -1,7 +1,7 @@
 /**
  * Server-side text-to-speech backed by a Kokoro-compatible OpenAI-style API
- * (Kokoro-FastAPI or any deployment that serves /v1/audio/voices and
- * /v1/audio/speech).
+ * (Kokoro-FastAPI, or an OpenAI-style audio router that lists its speech models
+ * — and their voices — on GET /v1/audio/speech).
  *
  * Environment:
  * - KOKORO_TTS_URL      base URL of the voice server, e.g. https://tts.example.com
@@ -183,20 +183,54 @@ function groupLanguages(voices: VoiceOption[]): LanguageOption[] {
     .sort((a, b) => a.label.localeCompare(b.label));
 }
 
-interface VoiceCache {
+interface ProviderCatalog {
+  voices: VoiceOption[];
+  /** Speech model id the provider expects on /audio/speech, when it reports one. */
+  model?: string;
+}
+
+interface VoiceCache extends ProviderCatalog {
   at: number;
   root: string;
-  voices: VoiceOption[];
   languages: LanguageOption[];
 }
 
 let voiceCache: VoiceCache | null = null;
 
-async function fetchVoicesFrom(root: string): Promise<VoiceOption[]> {
-  const url = `${root}/audio/voices`;
+/**
+ * Reads the model list some OpenAI-style audio routers publish on the speech
+ * endpoint itself: each entry names a speech model and the voices it supports.
+ */
+function parseSpeechModelCatalog(payload: unknown): ProviderCatalog | null {
+  if (typeof payload !== "object" || payload === null) return null;
+  const record = payload as Record<string, unknown>;
+  const list = Array.isArray(record["data"])
+    ? (record["data"] as unknown[])
+    : Array.isArray(payload)
+      ? (payload as unknown[])
+      : null;
+  if (!list) return null;
+
+  for (const entry of list) {
+    if (typeof entry !== "object" || entry === null) continue;
+    const model = entry as Record<string, unknown>;
+    const rawVoices = Array.isArray(model["voices"])
+      ? model["voices"]
+      : Array.isArray(model["voice"])
+        ? model["voice"]
+        : [];
+    const voices = parseVoicePayload(rawVoices);
+    if (voices.length === 0) continue;
+    const id = typeof model["id"] === "string" ? model["id"].trim() : "";
+    return id ? { voices, model: id } : { voices };
+  }
+  return null;
+}
+
+async function fetchSpeechModelCatalog(root: string): Promise<ProviderCatalog> {
   let response: Response;
   try {
-    response = await fetch(url, {
+    response = await fetch(`${root}/audio/speech`, {
       headers: providerHeaders({ Accept: "application/json" }),
       signal: AbortSignal.timeout(VOICE_LIST_TIMEOUT_MS),
     });
@@ -219,21 +253,54 @@ async function fetchVoicesFrom(root: string): Promise<VoiceOption[]> {
       502,
     );
   }
-  const voices = parseVoicePayload(payload);
-  if (voices.length === 0) {
+  const catalog = parseSpeechModelCatalog(payload);
+  if (!catalog) {
     throw new SpeechServerError(
       "voice-unavailable",
       "The voice server reported no available voices.",
       502,
     );
   }
-  return voices;
+  return catalog;
+}
+
+async function fetchCatalogFrom(root: string): Promise<ProviderCatalog> {
+  let response: Response;
+  try {
+    response = await fetch(`${root}/audio/voices`, {
+      headers: providerHeaders({ Accept: "application/json" }),
+      signal: AbortSignal.timeout(VOICE_LIST_TIMEOUT_MS),
+    });
+  } catch {
+    throw new SpeechServerError(
+      "network",
+      "Couldn't reach the voice server. Check KOKORO_TTS_URL and that the server is running.",
+      502,
+    );
+  }
+
+  if (response.ok) {
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      payload = null;
+    }
+    const voices = parseVoicePayload(payload);
+    if (voices.length > 0) return { voices };
+    return fetchSpeechModelCatalog(root);
+  }
+  if (response.status !== 404 && response.status !== 405 && response.status !== 501) {
+    throw statusToError(response.status);
+  }
+  return fetchSpeechModelCatalog(root);
 }
 
 /** Voice + language catalog straight from the TTS provider (short-lived cache). */
 export async function listVoiceCatalog(opts: { refresh?: boolean } = {}): Promise<{
   voices: VoiceOption[];
   languages: LanguageOption[];
+  model?: string;
 }> {
   const roots = apiRoots();
   if (roots.length === 0) {
@@ -245,16 +312,20 @@ export async function listVoiceCatalog(opts: { refresh?: boolean } = {}): Promis
     Date.now() - voiceCache.at < VOICE_LIST_TTL_MS &&
     roots.includes(voiceCache.root)
   ) {
-    return { voices: voiceCache.voices, languages: voiceCache.languages };
+    return {
+      voices: voiceCache.voices,
+      languages: voiceCache.languages,
+      ...(voiceCache.model ? { model: voiceCache.model } : {}),
+    };
   }
 
   let lastError: SpeechServerError | null = null;
   for (const root of roots) {
     try {
-      const voices = await fetchVoicesFrom(root);
+      const { voices, model } = await fetchCatalogFrom(root);
       const languages = groupLanguages(voices);
-      voiceCache = { at: Date.now(), root, voices, languages };
-      return { voices, languages };
+      voiceCache = { at: Date.now(), root, voices, languages, ...(model ? { model } : {}) };
+      return { voices, languages, ...(model ? { model } : {}) };
     } catch (error) {
       lastError =
         error instanceof SpeechServerError
@@ -315,13 +386,13 @@ export async function synthesizeSpeech(input: {
     );
   }
   const speed = clampVoiceSpeed(input.speed);
-  const model = (process.env["KOKORO_TTS_MODEL"] ?? "").trim() || DEFAULT_MODEL;
 
   // Only voices the provider itself lists are allowed through.
-  const { voices } = await listVoiceCatalog();
+  const { voices, model: catalogModel } = await listVoiceCatalog();
   if (!voices.some((option) => option.id === voice)) {
     throw new SpeechServerError("voice-unavailable", SPEECH_MESSAGES["voice-unavailable"], 400);
   }
+  const model = (process.env["KOKORO_TTS_MODEL"] ?? "").trim() || catalogModel || DEFAULT_MODEL;
 
   let lastError: SpeechServerError | null = null;
   for (const root of roots) {
