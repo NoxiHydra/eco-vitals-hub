@@ -1,4 +1,12 @@
 import type { BaselineResult } from "./baseline";
+import {
+  CHECKIN_SCALES,
+  CHECKIN_SCALE_KEYS,
+  scaleLabel,
+  severityLabel,
+  type Checkin,
+  type Symptom,
+} from "./health/types";
 import type { PatternResult } from "./patterns";
 import { METRICS, METRIC_KEYS, type DailyRecord } from "./types";
 
@@ -11,6 +19,8 @@ export function buildAiContext(input: {
   baseline: BaselineResult;
   pattern: PatternResult;
   demoMode: boolean;
+  checkins?: Checkin[];
+  symptoms?: Symptom[];
 }): string {
   const { records, baseline, pattern, demoMode } = input;
   const lines: string[] = [];
@@ -45,6 +55,42 @@ export function buildAiContext(input: {
     lines.push(
       `- ${r.date}: sleep ${r.sleepHours ?? "n/a"} h, steps ${r.steps ?? "n/a"}, water ${r.waterMl ?? "n/a"} ml, resting HR ${r.restingHr ?? "n/a"} BPM`,
     );
+  }
+
+  const checkins = input.checkins ?? [];
+  lines.push("SELF-REPORTED DAILY CHECK-INS (most recent first):");
+  if (checkins.length === 0) {
+    lines.push("- none logged");
+  } else {
+    for (const c of checkins.slice(0, 7)) {
+      const parts: string[] = [];
+      if (typeof c.sleepHours === "number") parts.push(`sleep ${c.sleepHours.toFixed(1)} h`);
+      for (const key of CHECKIN_SCALE_KEYS) {
+        const value = c[key];
+        if (typeof value === "number") {
+          parts.push(`${CHECKIN_SCALES[key].label} ${value}/5 (${scaleLabel(key, value)})`);
+        }
+      }
+      const note = c.notes?.trim();
+      lines.push(
+        `- ${c.date}: ${parts.length > 0 ? parts.join(", ") : "no ratings"}${note ? ` — note: "${note}"` : ""}`,
+      );
+    }
+  }
+
+  const symptoms = input.symptoms ?? [];
+  lines.push("SELF-REPORTED SYMPTOMS (observations, not diagnoses):");
+  if (symptoms.length === 0) {
+    lines.push("- none logged");
+  } else {
+    for (const s of symptoms.slice(0, 8)) {
+      const duration =
+        typeof s.durationDays === "number" ? `lasted ${s.durationDays} day(s)` : "duration not set";
+      const note = s.notes?.trim();
+      lines.push(
+        `- ${s.startedOn}: ${s.name}, severity ${s.severity}/5 (${severityLabel(s.severity)}), ${duration}${note ? ` — note: "${note}"` : ""}`,
+      );
+    }
   }
 
   return lines.join("\n");

@@ -10,6 +10,7 @@ import { MobileNav } from "./MobileNav";
 import { Logo } from "./Logo";
 import { NAV } from "./nav";
 import { ScrollFX } from "./ScrollFX";
+import { AlertsBell } from "./health/AlertsBell";
 
 const DOCK_ITEMS = [
   { to: "/", label: "Home", icon: LayoutDashboard },
@@ -103,7 +104,10 @@ export function AppShell({
             <Link to="/" aria-label="Aurollis home" className="min-w-0">
               <Logo size="sm" showTagline={false} />
             </Link>
-            <ThemeToggle />
+            <div className="flex items-center gap-1">
+              <AlertsBell />
+              <ThemeToggle />
+            </div>
           </div>
         </header>
 
@@ -113,13 +117,16 @@ export function AppShell({
               Aurollis <span className="mx-1.5 text-muted-foreground/50">/</span>
               <span className="font-medium text-foreground">{title}</span>
             </p>
-            <Link
-              to="/assistant"
-              className="dashboard-pill inline-flex items-center gap-2 text-xs font-medium"
-            >
-              <Sparkles className="size-3.5" aria-hidden />
-              Ask Aurollis
-            </Link>
+            <div className="flex items-center gap-2">
+              <AlertsBell />
+              <Link
+                to="/assistant"
+                className="dashboard-pill inline-flex items-center gap-2 text-xs font-medium"
+              >
+                <Sparkles className="size-3.5" aria-hidden />
+                Ask Aurollis
+              </Link>
+            </div>
           </div>
         </header>
 

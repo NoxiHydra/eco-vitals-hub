@@ -190,10 +190,24 @@ export const clearAccountData = createServerFn({ method: "POST" }).handler(async
     if (!userId) return { ok: false as const, message: SESSION_EXPIRED_MESSAGE };
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: documentFiles } = await supabaseAdmin.storage
+      .from("health-documents")
+      .list(userId);
+    const documentPaths = (documentFiles ?? []).map((file) => `${userId}/${file.name}`);
+    if (documentPaths.length > 0) {
+      const { error: documentError } = await supabaseAdmin.storage
+        .from("health-documents")
+        .remove(documentPaths);
+      if (documentError) console.error("[v0] clearing account documents failed", documentError);
+    }
     const deletions = await Promise.all([
       supabaseAdmin.from("health_daily_records").delete().eq("user_id", userId),
       supabaseAdmin.from("health_bmi_records").delete().eq("user_id", userId),
       supabaseAdmin.from("health_aid_reports").delete().eq("user_id", userId),
+      supabaseAdmin.from("health_checkins").delete().eq("user_id", userId),
+      supabaseAdmin.from("health_symptoms").delete().eq("user_id", userId),
+      supabaseAdmin.from("health_documents").delete().eq("user_id", userId),
+      supabaseAdmin.from("health_notification_preferences").delete().eq("user_id", userId),
     ]);
     const failed = deletions.find((result) => result.error);
     if (failed?.error) {
@@ -255,10 +269,26 @@ export const deleteAccount = createServerFn({ method: "POST" })
         if (storageError) console.error("[v0] delete account avatar cleanup failed", storageError);
       }
 
+      const { data: documentFiles } = await supabaseAdmin.storage
+        .from("health-documents")
+        .list(userId);
+      const documentPaths = (documentFiles ?? []).map((file) => `${userId}/${file.name}`);
+      if (documentPaths.length > 0) {
+        const { error: documentError } = await supabaseAdmin.storage
+          .from("health-documents")
+          .remove(documentPaths);
+        if (documentError)
+          console.error("[v0] delete account document cleanup failed", documentError);
+      }
+
       const dataDeletions = await Promise.all([
         supabaseAdmin.from("health_daily_records").delete().eq("user_id", userId),
         supabaseAdmin.from("health_bmi_records").delete().eq("user_id", userId),
         supabaseAdmin.from("health_aid_reports").delete().eq("user_id", userId),
+        supabaseAdmin.from("health_checkins").delete().eq("user_id", userId),
+        supabaseAdmin.from("health_symptoms").delete().eq("user_id", userId),
+        supabaseAdmin.from("health_documents").delete().eq("user_id", userId),
+        supabaseAdmin.from("health_notification_preferences").delete().eq("user_id", userId),
       ]);
       const failedDataDeletion = dataDeletions.find((result) => result.error);
       if (failedDataDeletion?.error) {

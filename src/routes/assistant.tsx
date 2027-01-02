@@ -12,6 +12,7 @@ import { RichText } from "@/components/eco/RichText";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { buildAiContext } from "@/lib/eco/aiContext";
+import { useHealth } from "@/lib/eco/health/provider";
 import { askAssistant } from "@/lib/eco/assistant.functions";
 import { useEco } from "@/lib/eco/provider";
 import { speak, stopSpeaking } from "@/lib/eco/speech";
@@ -55,6 +56,7 @@ type VoiceState = "idle" | "listening" | "transcribing";
 
 function AssistantPage() {
   const { records, baseline, pattern, demoMode } = useEco();
+  const { checkins, symptoms } = useHealth();
   const { open: openAccountDialog } = useAccountDialog();
   const ask = useServerFn(askAssistant);
   const [input, setInput] = useState("");
@@ -92,7 +94,7 @@ function AssistantPage() {
         ...messages.filter((m, i) => i > 0),
         { role: "user", content: question },
       ];
-      const context = buildAiContext({ records, baseline, pattern, demoMode });
+      const context = buildAiContext({ records, baseline, pattern, demoMode, checkins, symptoms });
       return ask({ data: { context, messages: history } });
     },
     onSuccess: (result) => {

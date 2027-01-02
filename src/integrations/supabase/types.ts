@@ -79,6 +79,148 @@ export type Database = {
         };
         Relationships: [];
       };
+      health_checkins: {
+        Row: {
+          created_at: string;
+          date: string;
+          energy: number | null;
+          mood: number | null;
+          notes: string | null;
+          sleep_hours: number | null;
+          sleep_quality: number | null;
+          stress: number | null;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          date: string;
+          energy?: number | null;
+          mood?: number | null;
+          notes?: string | null;
+          sleep_hours?: number | null;
+          sleep_quality?: number | null;
+          stress?: number | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          date?: string;
+          energy?: number | null;
+          mood?: number | null;
+          notes?: string | null;
+          sleep_hours?: number | null;
+          sleep_quality?: number | null;
+          stress?: number | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      health_documents: {
+        Row: {
+          category: string;
+          created_at: string;
+          document_date: string;
+          id: string;
+          mime_type: string;
+          size_bytes: number;
+          storage_path: string;
+          title: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category?: string;
+          created_at?: string;
+          document_date: string;
+          id?: string;
+          mime_type: string;
+          size_bytes: number;
+          storage_path: string;
+          title: string;
+          user_id: string;
+        };
+        Update: {
+          category?: string;
+          created_at?: string;
+          document_date?: string;
+          id?: string;
+          mime_type?: string;
+          size_bytes?: number;
+          storage_path?: string;
+          title?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      health_notification_preferences: {
+        Row: {
+          checkin_reminder_enabled: boolean;
+          checkin_reminder_time: string;
+          custom_reminders: Json;
+          unusual_reading_alerts: boolean;
+          updated_at: string;
+          user_id: string;
+          weekly_recap_enabled: boolean;
+        };
+        ComputedFields: never;
+        Insert: {
+          checkin_reminder_enabled?: boolean;
+          checkin_reminder_time?: string;
+          custom_reminders?: Json;
+          unusual_reading_alerts?: boolean;
+          updated_at?: string;
+          user_id: string;
+          weekly_recap_enabled?: boolean;
+        };
+        Update: {
+          checkin_reminder_enabled?: boolean;
+          checkin_reminder_time?: string;
+          custom_reminders?: Json;
+          unusual_reading_alerts?: boolean;
+          updated_at?: string;
+          user_id?: string;
+          weekly_recap_enabled?: boolean;
+        };
+        Relationships: [];
+      };
+      health_symptoms: {
+        Row: {
+          created_at: string;
+          duration_days: number | null;
+          id: string;
+          name: string;
+          notes: string | null;
+          severity: number;
+          started_on: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          duration_days?: number | null;
+          id?: string;
+          name: string;
+          notes?: string | null;
+          severity: number;
+          started_on: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          duration_days?: number | null;
+          id?: string;
+          name?: string;
+          notes?: string | null;
+          severity?: number;
+          started_on?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       health_profiles: {
         Row: {
           avatar_url: string | null;

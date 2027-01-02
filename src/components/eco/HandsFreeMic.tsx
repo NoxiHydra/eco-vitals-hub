@@ -7,6 +7,7 @@ import { buildAiContext } from "@/lib/eco/aiContext";
 import { askAssistant } from "@/lib/eco/assistant.functions";
 import { getDeviceId } from "@/lib/eco/emergency";
 import { useEmergency } from "@/lib/eco/emergency-provider";
+import { useHealth } from "@/lib/eco/health/provider";
 import { useEco } from "@/lib/eco/provider";
 import { speak, stopSpeaking } from "@/lib/eco/speech";
 import { useVoiceSettings } from "@/lib/eco/voice-settings-provider";
@@ -92,6 +93,7 @@ const STATE_COPY: Record<Exclude<HandsFreeState, "idle">, string> = {
  */
 export function HandsFreeMic() {
   const { records, baseline, pattern, demoMode } = useEco();
+  const { checkins, symptoms } = useHealth();
   const { activate, phase } = useEmergency();
   const { open: openAccountDialog } = useAccountDialog();
   const { settings: voiceSettings } = useVoiceSettings();
@@ -121,8 +123,8 @@ export function HandsFreeMic() {
   /** Latest transcript router, so the ambient wake loop never uses a stale one. */
   const routeRef = useRef<(text: string) => void>(() => {});
 
-  const ecoRef = useRef({ records, baseline, pattern, demoMode });
-  ecoRef.current = { records, baseline, pattern, demoMode };
+  const ecoRef = useRef({ records, baseline, pattern, demoMode, checkins, symptoms });
+  ecoRef.current = { records, baseline, pattern, demoMode, checkins, symptoms };
 
   const captureRef = useRef<VoiceCaptureHandle | null>(null);
   const wakeCaptureRef = useRef<VoiceCaptureHandle | null>(null);

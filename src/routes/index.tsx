@@ -13,6 +13,7 @@ import { StatusHero } from "@/components/eco/StatusHero";
 import { TrustPanel } from "@/components/eco/TrustPanel";
 import { WhatChangedPanel } from "@/components/eco/WhatChangedPanel";
 import { WhyPanel } from "@/components/eco/WhyPanel";
+import { HealthInsightsCard } from "@/components/eco/health/HealthInsightsCard";
 import { levelChip } from "@/components/eco/status";
 import { Button } from "@/components/ui/button";
 import { useEco } from "@/lib/eco/provider";
@@ -125,6 +126,10 @@ function Index() {
                 ))}
               </div>
             )}
+          </section>
+
+          <section aria-label="Health Intelligence">
+            <HealthInsightsCard />
           </section>
 
           {(actionsOpen || pattern.status === "important") && (
